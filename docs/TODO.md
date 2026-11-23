@@ -68,6 +68,7 @@ v [PLAN.md](PLAN.md). Větší celky se z toho stávají etapou.
 - **Albert a Lidl: neověřené dlaždice PDF** (R86, R87) — balení 1 kg / 1 l / 1 ks bez ceny za jednotku, „cena za 100 g“, konzervy s cenou z hmotnosti po odkapání (Albert ~30 %, Lidl ~40 % velkých cen); případně ověřit polohou jako Penny (R85) nebo LLM
 - **Lidl: leták zmizí ze seznamu dřív, než jeho akce skončí** (R86) — akce z PDF by se označily jako stažené obchodem (R16); sledovat
 - **Zmínky bez ceny (R27):** ověřit, jestli najdou něco u položek z katalogu — zmínky hledají celá slova, pravidla katalogu jsou začátky slov („eidamsk“), takže nejspíš ne (revize 4. 10. 2026); u zmínky ukázat, které slovo ji našlo; víc frází pro stránky bez akcí (recepty, soutěže); zmínky i pro Kaufland (`keyWords` v API letáků Schwarz) a Tesco (seznam produktů letáku)
+- **Norma: PDF z iLovePDF s menším písmem** (R187) — leták 2026-49 (od 30. 11. 2026) má výšky slov dlaždic ~0,89× proti Distilleru, parser ověří 28 akcí místo ~100; **do 30. 11. přepočítat hranice výšek podle letáku** (třeba podle nejčastější výšky popisu), jinak ten den stažení Normy selže na pojistce `pdf_min_offers`. Měřit na celém letáku 48 i 49 (ZDROJE_DAT.md, Norma)
 - **Lidl: nepotravinové akce** (R25) — dnes se ukládají jen `category: Food`
 - **Penny: neověřené dlaždice letáku** (R26, R85) — ~85 cen z ~575 (nepotraviny bez balení, velké dlaždice ovoce a zeleniny, drogerie na tmavém pozadí)
 - **Tesco „Super ceny“ z letáku** (R17): položky letáku bez akce v e-shopu chybí — doplnit z obrázků stránek letáku (vision LLM, etapa 6)

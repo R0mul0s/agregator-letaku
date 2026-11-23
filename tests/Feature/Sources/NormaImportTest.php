@@ -11,6 +11,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Sources\Exceptions\SourceResponseChanged;
 use App\Enums\Chain;
 use App\Enums\LeafletKind;
 use App\Enums\OfferType;
@@ -19,6 +20,7 @@ use App\Models\Leaflet;
 use App\Models\Offer;
 use App\Models\ScrapeRun;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 
@@ -102,7 +104,9 @@ it('stránka bez odkazu na PDF je změna odpovědi a stažení selže, hláška 
     'bez titulku' => ['<html><body><h3>Nabídka na týden</h3></body></html>', 'žádný'],
 ]);
 
-it('leták s málo ověřenými akcemi ukončí stažení chybou a akce neoznačí jako stažené (R16)', function (): void {
+it('platný leták s málo ověřenými akcemi ukončí stažení chybou a akce neoznačí jako stažené (R16)', function (): void {
+    // Leták 2026-44 platí od pondělí 26. 10.
+    $this->travelTo('2026-10-26 10:00:00');
     fakeNorma();
     fakeNormaPdfText();
     config(['letaky.sources.norma.pdf_min_offers' => 40]);
@@ -114,4 +118,18 @@ it('leták s málo ověřenými akcemi ukončí stažení chybou a akce neoznač
         ->status->toBe(ScrapeStatus::Failed)
         ->error->toContain('ověřených akcí')
         ->and($previous->fresh()?->withdrawn_at)->toBeNull();
+});
+
+it('leták, který ještě nezačal, s málo ověřenými akcemi stažení nezastaví — uloží ověřené a chybu nahlásí', function (): void {
+    // 22. 11. 2026: leták 2026-49 (menší písmo z iLovePDF) měl 28 ověřených akcí a shodil i platný 2026-48
+    Exceptions::fake();
+    fakeNorma();
+    fakeNormaPdfText();
+    config(['letaky.sources.norma.pdf_min_offers' => 40]);
+
+    $this->artisan('letaky:import-offers', ['chain' => ['norma']])->assertSuccessful();
+
+    expect(Leaflet::query()->where('chain', Chain::Norma)->orderBy('external_id')->pluck('external_id')->all())->toBe(['2026-44', '2026-45'])
+        ->and(Offer::query()->where('chain', Chain::Norma)->count())->toBeGreaterThan(0);
+    Exceptions::assertReported(fn (SourceResponseChanged $error): bool => str_contains($error->getMessage(), 'ověřených akcí'));
 });

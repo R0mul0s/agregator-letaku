@@ -111,9 +111,15 @@ final class NormaOfferSource implements OfferSource
             $validity,
             config()->string('letaky.sources.norma.offers_page_url'),
         );
-        // Leták má ~110 ověřených akcí (měření R166); méně = změněné rozvržení nebo rozbitý parser
+        // Leták má ~110 ověřených akcí (měření R166); méně = změněné rozvržení nebo rozbitý parser.
+        // Leták, který ještě nezačal, stažení nezastaví — uloží se ověřené akce a chyba se jen nahlásí
+        // (leták 2026-49 s menším písmem: 28 akcí shodilo 22. 11. stažení i platného letáku 2026-48)
         if (count($offers) < config()->integer('letaky.sources.norma.pdf_min_offers')) {
-            throw SourceResponseChanged::because(Chain::Norma, "leták {$number}: jen ".count($offers).' ověřených akcí');
+            $error = SourceResponseChanged::because(Chain::Norma, "leták {$number}: jen ".count($offers).' ověřených akcí');
+            if ($validity[0]->lessThanOrEqualTo($this->calendar->today())) {
+                throw $error;
+            }
+            report($error);
         }
 
         return new SourceBatch(

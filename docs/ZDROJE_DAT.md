@@ -872,12 +872,18 @@ Platnost letáku je týden pondělí–neděle podle čísla týdne v názvu sou
 - `pdftotext -layout` slepí ceny do jednoho slova („34,9049,90“) — jen `-bbox-layout`.
 
 Měření 25. 10. 2026: leták 2026-44 112 ověřených ze 185 cen, 2026-45 98 ze 228 (strany 2 a 3 jsou hlavně
-nepotraviny); stažení obou ~13 s, 210 akcí, 130 přiřazených ke katalogu. Leták pod `pdf_min_offers` (40)
-ověřenými akcemi = chyba (R16). Obrázky produktů nejsou, odkaz akce vede na stránku nabídky.
+nepotraviny); stažení obou ~13 s, 210 akcí, 130 přiřazených ke katalogu. Platný leták pod `pdf_min_offers` (40)
+ověřenými akcemi = chyba (R16); leták, který ještě nezačal, se uloží s ověřenými akcemi a chyba se jen nahlásí (R187). Obrázky produktů nejsou, odkaz akce vede na stránku nabídky.
 
 Stránka nabídky 2. 11. 2026 v 6:20 (pondělí, výměna týdne) odpověděla úspěšně, ale bez odkazů na PDF; o pár hodin
 později je měla (týdny 45 a 46) a stažení by prošlo. Co tehdy obsahovala, není známo — chybová hláška proto uvádí
 velikost a titulek stránky, ať se další výskyt dá posoudit (normální stránka má ~52 kB).
+
+**Leták 2026-49 (od 30. 11. 2026) prošel iLovePDF** (`Producer: iLovePDF` místo Acrobat Distiller, 10 stran, hodně
+nepotravin): textová vrstva má jiné metriky písma — výšky slov dlaždic ~0,89× (názvy 10,0 b. místo 11,2, popis 6,7 místo
+7,6, cenovky 40 místo 43 b.), poloha slov stejná. Názvy pak spadnou pod `NAME_MIN_HEIGHT` (10,95) a dlaždice nevzniknou:
+ověřeno 28 z 194 cen (leták 2026-48 z Distilleru 90 z 196). Pevné hranice výšek oba druhy nepokryjí (popis bývá až
+10,8 b.), parser to bude potřebovat přepočítat podle letáku (TODO.md).
 
 ## COOP
 
