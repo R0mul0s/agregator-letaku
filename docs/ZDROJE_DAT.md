@@ -883,7 +883,11 @@ velikost a titulek stránky, ať se další výskyt dá posoudit (normální str
 nepotravin): textová vrstva má jiné metriky písma — výšky slov dlaždic ~0,89× (názvy 10,0 b. místo 11,2, popis 6,7 místo
 7,6, cenovky 40 místo 43 b.), poloha slov stejná. Názvy pak spadnou pod `NAME_MIN_HEIGHT` (10,95) a dlaždice nevzniknou:
 ověřeno 28 z 194 cen (leták 2026-48 z Distilleru 90 z 196). Pevné hranice výšek oba druhy nepokryjí (popis bývá až
-10,8 b.), parser to bude potřebovat přepočítat podle letáku (TODO.md).
+10,8 b.). **Parser proto zkusí celý leták s hranicemi výšek 1,0× i 0,89× (`HEIGHT_SCALES`) a vezme měřítko s víc
+ověřenými akcemi** (R188): 2026-49 pak 96 ze 194, 2026-48 dál 90 z 196 s 1,0×. Měřítko po stranách ne — na straně 6
+letáku 2026-48 dalo 0,89× o akci víc, ale spojilo názvy dvou výrobků („Krajanka Moje chvilka/Krémová zakysaná smetana“).
+Část přeškrtnutých cen iLovePDF z textové vrstvy vypustil — slevu u takové dlaždice ověřit nejde (dlaždice se štítkem slevy bez
+přeškrtnuté ceny se neuloží, R166); úprava pravidla by na letáku 2026-49 přidala jen 1 akci, proto zůstává.
 
 ## COOP
 

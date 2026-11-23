@@ -4,6 +4,7 @@
  * Dlaždice PDF letáku Normy (R166) — strany 1, 3, 6 a 7 letáku 2026-44 (26. 10.–1. 11. 2026) a strana 4
  * letáku 2026-45: natočená cena složená ze znaků, ověření cenou za jednotku v závorce, sleva
  * s přeškrtnutou cenou, balení v názvu, platnost víkendové strany.
+ * Strana 6 letáku 2026-49 z iLovePDF s menším písmem (R188).
  *
  * @author Roman Hlaváček
  *
@@ -124,4 +125,21 @@ it('oblečení a zboží bez ceny za jednotku neuloží a počítá nalezené ce
         ->and($parser->lastStats())
         ->candidates->toBe(22)
         ->verified->toBe(9);
+});
+
+it('přečte leták z iLovePDF s menším písmem — měřítko výšek vybere leták (R188)', function (): void {
+    // Leták 2026-49: názvy 10,0 b. místo 11,2 b.; s hranicemi Distilleru by z dlaždic nebylo nic
+    $offers = normaLeafletOffers('norma/pdf-2026-49-2026-11-23-strana-6.html', '2026-11-30');
+
+    expect($offers)->toHaveCount(23)
+        ->and($offers['Poděbradka s příchutí pomeranč'])
+        ->price->toBe(1490)
+        ->packageText->toBe('1,5 l')
+        ->and($offers['Madeta Zakysaná smetana'])
+        ->price->toBe(2190)
+        ->originalPrice->toBe(2890);
+
+    // Leták z Distilleru zůstane u svých hranic — stejně akcí jako před měřítkem (na letáku 2026-48
+    // by menší měřítko spojilo názvy dvou výrobků: „Krajanka Moje chvilka/Krémová zakysaná smetana“)
+    expect(normaLeafletOffers('norma/pdf-2026-44-2026-10-25-strana-6.html'))->toHaveCount(21);
 });
