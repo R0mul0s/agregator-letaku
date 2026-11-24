@@ -215,7 +215,7 @@ final class MyOffers
     /**
      * Nabídky položky s vlastními slovy podle jejích pravidel.
      *
-     * @param  list<array{offer: Offer, prepared: array{text: string, isPetFood: bool}}>  $candidates
+     * @param  list<array{offer: Offer, prepared: array{text: string, group: string|null}}>  $candidates
      * @return list<array{offer: Offer, status: MatchStatus}>
      */
     private function matchByRule(WatchRule $rule, array $candidates): array
@@ -322,7 +322,7 @@ final class MyOffers
      *
      * @param  Collection<int, FollowedChain>  $followed
      * @param  array<int, WatchRule>  $rules
-     * @return list<array{offer: Offer, prepared: array{text: string, isPetFood: bool}}>
+     * @return list<array{offer: Offer, prepared: array{text: string, group: string|null}}>
      */
     private function candidates(Collection $followed, array $rules, ?CarbonImmutable $endedSince = null): array
     {

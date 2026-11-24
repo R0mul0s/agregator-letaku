@@ -90,7 +90,7 @@ return [
         'directory' => 'legal',
         'terms_version' => 1,
         'marketing_consent_version' => 1,
-        'effective_from' => '2026-11-08',
+        'effective_from' => '2026-11-24',
     ],
 
     /*
@@ -211,8 +211,8 @@ return [
     | a jeho už uložené akce zmizí ze všech výpisů, souhrnů, upozornění a sitemapy (scope
     | Offer::active); v databázi zůstávají a po odebrání z proměnné se zase ukážou.
     |
-    | Zapnuté obchody (R180): obchod s `enabled_by_default` false u zdroje (Rohlík — do písemného
-    | souhlasu obchodu) je vypnutý, dokud není v `LETAKY_ENABLED_CHAINS=rohlik`. Vypnutí přes
+    | Zapnuté obchody (R180): obchod s `enabled_by_default` false u zdroje (např. nový obchod do písemného
+    | souhlasu, jako dřív Rohlík) je vypnutý, dokud není v `LETAKY_ENABLED_CHAINS`. Vypnutí přes
     | LETAKY_DISABLED_CHAINS má přednost. Obojí čte App\Enums\Chain::disabled().
     */
     'disabled_chains' => array_values(array_filter(array_map(
@@ -553,9 +553,8 @@ return [
             // Online supermarket (R180): JSON API webu — ID akcí po odděleních, k nim ceny s typy akcí
             // a detaily produktů po dávkách (~180 požadavků, ~3 100 produktů v akci)
             'offers_source' => RohlikOfferSource::class,
-            // Obchodní podmínky Rohlik.cz (čl. 2 c) zakazují bez písemného souhlasu automatizované získávání
-            // obsahu — vypnutý, dokud souhlas nepřijde; zapne ho LETAKY_ENABLED_CHAINS=rohlik
-            'enabled_by_default' => false,
+            // Obchodní podmínky Rohlik.cz (čl. 2 c) zakazují automatizované získávání obsahu bez písemného
+            // souhlasu — souhlas obchodu přišel v listopadu 2026, do té doby byl vypnutý (R180, R189)
             'has_store_formats' => false,
             // Všechno jsou akce s doručením (online_only) — přepínač „akce jen z e-shopu“ jako u Košíku ne
             'has_eshop' => false,
@@ -1108,30 +1107,68 @@ return [
     ],
 
     /*
-    | Krmivo pro zvířata (R50, App\Domain\Matching\PetFood). Hlídání „hovězí“ by jinak našlo
-    | „Friskies hovězí v želé“ — krmivo se ukáže jen u hlídání, které je samo o zvířatech.
-    | Krmivo pozná kategorie obchodu, nebo začátek slova v textu akce (bez diakritiky; mezera
-    | na konci = celé slovo). Pozor na dvojznačná slova: „podestýlk“ (vejce z podestýlky),
-    | „dog“ (Bull Dog sprej) — ověřeno na všech akcích 3. 10. 2026.
+    | Skupiny akcí (R50, R189, App\Domain\Matching\OfferGroups): akce ze skupiny se ukáže jen
+    | u hlídání ze stejné skupiny. Hlídání „hovězí“ by jinak našlo „Friskies hovězí v želé“
+    | i „HiPP BIO Dýně, brambory a hovězí maso“, „Exotické ovoce“ osvěžovač Air Wick „maracuja
+    | a tropické mango“. Akce patří do první skupiny (v tomto pořadí), jejíž kategorie obchodu
+    | nebo slovo v textu sedí (`offer_words`: začátek slova bez diakritiky a interpunkce, mezera
+    | na konci = celé slovo) a žádné z `except_words` ne; hlídání do skupiny, když jeho hledané slovo začíná slovem
+    | z `rule_words`. Pozor na dvojznačná slova: „podestýlk“ (vejce z podestýlky), „dog“
+    | (Bull Dog sprej) — krmivo ověřeno na všech akcích 3. 10. 2026, ostatní 24. 11. 2026.
     */
-    'pet_food' => [
-        'categories' => [
-            'Pro kočky', 'Pro psy', 'Pro hlodavce', 'Pro ptáky',                  // Tesco
-            'Krmivo pro kocky', 'Krmivo pro psy', 'Hlodavci, ptaci, akvaristika',   // Globus
-            'Konzervy a kapsičky', 'Suché krmivo', 'Pamlsky a jiné',                // Billa (Mazlíčci)
+    'offer_groups' => [
+        // Krmivo pro zvířata (R50)
+        'pets' => [
+            'categories' => [
+                'Pro kočky', 'Pro psy', 'Pro hlodavce', 'Pro ptáky',                  // Tesco
+                'Krmivo pro kocky', 'Krmivo pro psy', 'Hlodavci, ptaci, akvaristika',   // Globus
+                'Konzervy a kapsičky', 'Suché krmivo', 'Pamlsky a jiné',                // Billa (Mazlíčci)
+                'Zvíře', 'Mazlíčci',                                                    // Rohlík, Košík (oddělení)
+            ],
+            'offer_words' => [
+                'pro psy', 'pro psa', 'pro pejsk', 'pro kocky', 'pro kocku', 'pro kocicky', 'pro kotata',
+                'pro stenata', 'pro hlodavce', 'pro ptaky', 'pro morcata', 'krmivo', 'granule', 'pamlsek',
+                'pamlsky', 'stelivo', 'friskies', 'cesar ', 'felix ', 'whiskas', 'pedigree', 'sheba', 'kitekat',
+                'purina', 'dreamies', 'perfect fit', 'darling', 'chappi', 'frolic', 'adventuros', 'akinu',
+                'meat care', 'vitakraft', 'catsan', 'gourmet gold',
+            ],
+            // Hlídání je o zvířatech, když některé hledané slovo začíná takhle
+            'rule_words' => [
+                'krmiv', 'granul', 'pamlsk', 'kock', 'kocic', 'kotat', 'pes', 'psi', 'psy', 'pejsk', 'stenat',
+                'hlodav', 'ptac', 'ptak', 'steliv', 'friskies', 'cesar', 'felix', 'whiskas', 'pedigree', 'sheba',
+                'kitekat', 'purina', 'dreamies', 'darling', 'chappi', 'frolic', 'vitakraft', 'brit',
+            ],
         ],
-        'offer_words' => [
-            'pro psy', 'pro psa', 'pro pejsk', 'pro kocky', 'pro kocku', 'pro kocicky', 'pro kotata',
-            'pro stenata', 'pro hlodavce', 'pro ptaky', 'pro morcata', 'krmivo', 'granule', 'pamlsek',
-            'pamlsky', 'stelivo', 'friskies', 'cesar ', 'felix ', 'whiskas', 'pedigree', 'sheba', 'kitekat',
-            'purina', 'dreamies', 'perfect fit', 'darling', 'chappi', 'frolic', 'adventuros', 'akinu',
-            'meat care', 'vitakraft', 'catsan', 'gourmet gold',
+        // Dětská výživa (R189): značky a slova příkrmů — patří jen k hlídání dětské výživy a kapsiček.
+        // Dětské svačiny (Mogli, Goodies) ne — jsou to běžné křupky a preclíky. Ne „kojen“ (kojenecká
+        // voda, prací prostředek na kojenecké prádlo) ani „měsíců“ (sýr zrající 16 měsíců); „hipp “ jako
+        // celé slovo (Kinder Happy Hippo). Kosmetika těchže značek (HiPP Babysanft) do skupiny nepatří
+        'baby_food' => [
+            'categories' => [],
+            'offer_words' => [
+                'hipp ', 'babybio', 'beggs', 'ella s kitchen', 'smileat', 'salvest', 'bionek', 'gerber',
+                'nutrilon', 'sunar', 'hami ', 'bebivita', 'bebevita', 'beba ', 'deva bio', 'prikrm', 'presnidav',
+                'kasick', 'mesice ',
+            ],
+            'except_words' => [
+                'babysanft', 'ubrous', 'sampon', 'sprchov', 'pletov', 'toaletni', 'zubni', 'praci', 'plen', 'mydl',
+            ],
+            'rule_words' => [
+                'prikrm', 'presnid', 'kasick', 'hami', 'sunar', 'gerber', 'hipp', 'nutrilon', 'bebivita',
+                'bebevita', 'smootik', 'beba', 'kojen', 'kapsick',
+            ],
         ],
-        // Hlídání je o zvířatech, když některé hledané slovo začíná takhle
-        'rule_words' => [
-            'krmiv', 'granul', 'pamlsk', 'kock', 'kocic', 'kotat', 'pes', 'psi', 'psy', 'pejsk', 'stenat',
-            'hlodav', 'ptac', 'ptak', 'steliv', 'friskies', 'cesar', 'felix', 'whiskas', 'pedigree', 'sheba',
-            'kitekat', 'purina', 'dreamies', 'darling', 'chappi', 'frolic', 'vitakraft', 'brit',
+        // Vůně do domácnosti (R189): osvěžovače, difuzéry a vonné svíčky „s vůní manga“ patří jen
+        // k hlídání osvěžovačů, svíček a perliček
+        'home_fragrance' => [
+            'categories' => [],
+            'offer_words' => ['air wick', 'airwick', 'ambi pur', 'glade ', 'osvezovac', 'difuz', 'vonn', 'yankee candle'],
+            // I produkty, ke kterým vonné zboží patří: čistič WC (Ambi Pur WC), dezinfekce (Sanytol osvěžovač),
+            // aviváž (Lenor vonné perličky), myčka (osvěžovač myčky), sezónní výzdoba (halloweenská svíčka)
+            'rule_words' => [
+                'osvezovac', 'glade', 'wick', 'ambi', 'difuz', 'svick', 'perlick', 'vonn', 'wc', 'toalet',
+                'dezinf', 'avivaz', 'lenor', 'myck', 'cistic', 'halloween', 'vanoc', 'advent',
+            ],
         ],
     ],
 

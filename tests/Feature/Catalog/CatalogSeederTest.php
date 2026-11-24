@@ -54,7 +54,7 @@ it('každý produkt katalogu má slovo dost dlouhé pro předvýběr (R54)', fun
     expect(array_column($tooShort, 'name'))->toBe([]);
 });
 
-it('pravidla energetického nápoje a Fanty nechytají slova se stejným začátkem', function (string $product, string $name, bool $matches): void {
+it('pravidla produktů nechytají slova se stejným začátkem z drogerie a domácnosti', function (string $product, string $name, bool $matches): void {
     $normalizer = app(TextNormalizer::class);
     $data = collect(require database_path('seeders/data/catalog-products.php'))->firstWhere('name', $product);
     $rule = WatchRule::fromText($data['keywords'], $data['variant_keywords'], $data['exclude_keywords'], $normalizer);
@@ -80,4 +80,17 @@ it('pravidla energetického nápoje a Fanty nechytají slova se stejným začát
     'Felix Fantastic' => ['Fanta', 'Felix Fantastic kapsičky pro kočky hovězí, kuře v želé 4 x 85g', false],
     'Monster Fantasy' => ['Fanta', 'Monster Energy Ultra Fantasy Ruby Red 500ml', false],
     'Fantaisie' => ['Fanta', 'Custo Fantaisie kryt volantu', false],
+    // Rohlík a Košík (R189): drogerie a domácnost u potravin
+    'Varta Energy' => ['Energetický nápoj', 'Varta Energy AA Alkaline baterie', false],
+    'Pesca' => ['Krmivo pro psy', 'San Pellegrino Pesca Clementina zero plech (broskev a mandarinka)', false],
+    'Pedigree' => ['Krmivo pro psy', 'Pedigree Denta Stix pro psy', true],
+    'vatové polštářky' => ['Cereálie', 'Bel Vatové polštářky', false],
+    'mýdlo s vůní hrušky' => ['Hrušky', 'ATTITUDE Super Leaves Kids Dětské pěnivé mýdlo na ruce s vůní vanilky a hrušky', false],
+    'čistič s vůní maliny' => ['Maliny, borůvky a jahody', 'Jelen Octový čistič s vůní maliny', false],
+    'Rohlik.cz vývar' => ['Rohlíky', 'Rohlik.cz Hovězí vývar', false],
+    'rohlík' => ['Rohlíky', 'Rohlík tukový 43 g', true],
+    'tělové máslo' => ['Máslo', 'Weleda Tělové máslo proti striím', false],
+    'veselá limetka' => ['Tavený sýr', 'Weleda 2 v 1 sprchový krém a šampon veselá limetka', false],
+    'Veselá kráva' => ['Tavený sýr', 'Veselá kráva Lahodná Tavený sýr (8 ks)', true],
+    'na fleky' => ['Těstoviny', 'Jelen Na fleky odstraňovač skvrn', false],
 ]);

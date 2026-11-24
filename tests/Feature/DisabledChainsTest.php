@@ -105,13 +105,10 @@ it('obchod vypnutý ve výchozím stavu zapne LETAKY_ENABLED_CHAINS, vypnutí m�
     config(['letaky.sources.kaufland.enabled_by_default' => false]);
 
     expect(Chain::Kaufland->isDisabled())->toBeTrue()
-        ->and(app(SourceRegistry::class)->chainsWithOffers())->not->toContain(Chain::Kaufland)
-        // Rohlík je vypnutý, dokud nepřijde souhlas obchodu
-        ->and(Chain::Rohlik->isDisabled())->toBeTrue();
+        ->and(app(SourceRegistry::class)->chainsWithOffers())->not->toContain(Chain::Kaufland);
 
-    config(['letaky.enabled_chains' => ['Kaufland ', 'rohlik']]);
+    config(['letaky.enabled_chains' => ['Kaufland ']]);
     expect(Chain::Kaufland->isDisabled())->toBeFalse()
-        ->and(Chain::Rohlik->isDisabled())->toBeFalse()
         ->and(listedOfferNames())->toBe(['Vejce Kaufland', 'Vejce Tesco']);
 
     config(['letaky.disabled_chains' => ['kaufland']]);
@@ -122,8 +119,7 @@ it('obchod vypnutý ve výchozím stavu zapne LETAKY_ENABLED_CHAINS, vypnutí m�
 it('neznámou hodnotu a velká písmena v proměnné snese', function (): void {
     config(['letaky.disabled_chains' => ['Tesco', 'makro']]);
 
-    // Rohlík je vypnutý ve výchozím stavu (R180)
-    expect(Chain::disabled())->toBe([Chain::Tesco, Chain::Rohlik])
+    expect(Chain::disabled())->toBe([Chain::Tesco])
         ->and(Chain::Tesco->isDisabled())->toBeTrue()
         ->and(Chain::enabled())->not->toContain(Chain::Tesco);
 });

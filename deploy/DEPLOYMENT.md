@@ -134,7 +134,7 @@ pole *Opakovat* je zápis cronu (`minuta hodina den měsíc den_v_týdnu`). URL 
 | Slevohlídka – Norma | `20 6,14 * * *` | `…/cron/import-offers?chain=norma&token=…` (~15 s; PDF letáků tohoto a příštího týdne po ~30 MB, R166) |
 | Slevohlídka – COOP | `30 6,14 * * *` | `…/cron/import-offers?chain=coop&token=…` (~20 s; RSS a PDF celostátního a regionálních letáků Čech, R167) |
 | Slevohlídka – Košík | `40 6,14 * * *` | `…/cron/import-offers?chain=kosik&token=…` (~30 s; ~70 stránek JSON API e-shopu po odděleních akcí, R179) |
-| Slevohlídka – Rohlík | `50 6,14 * * *` | `…/cron/import-offers?chain=rohlik&token=…` (~1,5 min odhadem) — **zakládat až po zapnutí** `LETAKY_ENABLED_CHAINS=rohlik` (R180; do písemného souhlasu Rohlíku vypnutý, cron by odpovídal „Obchod … je vypnutý“) |
+| Slevohlídka – Rohlík | `50 6,14 * * *` | `…/cron/import-offers?chain=rohlik&token=…` (~75 s; ID akcí po odděleních, ceny a detaily po dávkách, R180; zapnuto po souhlasu obchodu R189) |
 | Slevohlídka – COOP prodejny | `40 */3 * * *` | `…/cron/import-stores?chain=coop&token=…` (~1,5 min; seznam prodejen a letáky 120 nejdéle neobnovených prodejen, R169 — obnova všech ~1,5 dne; po nasazení pustit ručně asi 13× za sebou) |
 | Slevohlídka – kategorie | `0 4 1 * *` | `…/cron/import-categories?token=…` — strom kategorií (stačí občas) |
 | Slevohlídka – souhrn | `30 6-22 * * *` | `…/cron/send-digests?token=…` — e-mailové souhrny a okamžitá upozornění nových akcí (R42, R58) a upozornění v telefonu (R66); jedno volání = dávka 100 uživatelů na e-mail a 200 na telefon, kterým je čas a od jejichž souhrnu doběhlo stažení (R54) |
@@ -390,7 +390,7 @@ stránky, týdne a našeptávače do hodiny (cache). Cron URL obchodu odpoví 20
 cron ve WebAdminu pak vypni. Data zůstávají; odebráním hodnoty z proměnné se obchod vrátí.
 
 **Zapnutí obchodu vypnutého ve výchozím stavu (R180):** obchod s `enabled_by_default` false u zdroje
-(Rohlík — do písemného souhlasu obchodu) zapne `LETAKY_ENABLED_CHAINS=rohlik` v `.env` (víc obchodů čárkou),
+(nový obchod do písemného souhlasu, jako do R189 Rohlík) zapne `LETAKY_ENABLED_CHAINS=<obchod>` v `.env` (víc obchodů čárkou),
 pak založ jeho cron z tabulky výše. `LETAKY_DISABLED_CHAINS` má přednost.
 
 ## Limit odesílání e-mailů
@@ -484,6 +484,7 @@ migraci ztratila změny od té doby (registrace, hlídané položky, nákupní s
 | `migrations-2026-10-25-indexy-upozorneni.sql` | indexy pro cron upozornění a úklid (R170): `users.push_sent_at`, `digest_sent_at`, `notified_at`, `notifications.created_at`; opakovatelný, pustit kdykoli (stará verze kódu s ním běží) | 2026-10-25 |
 | `migrations-2026-10-25-hledani-bez-vysledku.sql` | hledání bez výsledků (R171): tabulka `search_misses`; opakovatelný, pustit **před** nahráním kódu (komentář sloupce `source` na produkci bez zpětných lomítek, opraveno ve skriptu po nasazení — jen kosmetika) | 2026-10-25 |
 | `data-2026-10-25-katalog-rozsireni.sql` | rozšíření katalogu (R174): 32 nových produktů, nová pravidla 28 a kategorie 12 nepotravinových z oddělení „Domov a zábava“; kategorie, na které produkty odkazují, založí s nadřazenými (`INSERT IGNORE` podle `source_id`), produkty podle názvu; opakovatelný, nezávisí na kódu ani na cronu kategorií | 2026-10-25 |
+| `data-2026-11-24-katalog-vylouceni.sql` | vyloučená slova 21 produktů katalogu proti chybným shodám drogerie a domácnosti u potravin (R189: Varta Energy, vatové polštářky, „s vůní hrušky“, „Rohlik.cz …“ u Rohlíků, Fanta „fantasy“) — `UPDATE` podle jedinečného názvu, opakovatelný, pustit kdykoli (přepíše ruční úpravy vyloučených slov těchto produktů) | |
 
 ## Nasazené verze
 

@@ -1091,7 +1091,7 @@ oblasti doručení: anonymní návštěvník Rohlíku dostal sklad 8799 (Praha 8
 | Obchod | Zdroj | Akcí | Původní cena | Platnost | Požadavků | Podmínky webu |
 |---|---|---|---|---|---|---|
 | **Košík** | JSON API `/api/front/…` po odděleních — **implementováno (R179)** | ~1 330 (+ 456 lékárna Dr. Max) | ano | jen „do 10. 11.“ textem | ~70 | obecné „pro svou potřebu“ |
-| **Rohlík** | JSON API `/api/v1/…` po odděleních — **implementováno, vypnuté do souhlasu (R180)** | ~3 150 (z toho 945 týdenních) | ano | `validTill` strojově | ~180 | **výslovný zákaz automatizovaného získávání** |
+| **Rohlík** | JSON API `/api/v1/…` po odděleních — **implementováno (R180), zapnuto po souhlasu (R189)** | ~3 150 (z toho 945 týdenních) | ano | `validTill` strojově | ~180 | **výslovný zákaz automatizovaného získávání** |
 
 ### Košík
 
@@ -1134,9 +1134,9 @@ Pasti:
 
 ### Rohlík
 
-**Implementováno (R180), ve výchozím stavu vypnuté** (`enabled_by_default` false) kvůli obchodním podmínkám níže —
-zapne ho `LETAKY_ENABLED_CHAINS=rohlik` až po písemném souhlasu Rohlíku. `RohlikOfferSource` a `RohlikParser`, konfigurace
-`letaky.sources.rohlik`. Bere `sale` a `longtermAction` (kusová cena, nižší vyhrává) a `multipack` jako akci na množství.
+**Implementováno (R180), zapnuto 24. 11. 2026 po písemném souhlasu Rohlíku (R189)** — do té doby vypnuté kvůli obchodním
+podmínkám níže. `RohlikOfferSource` a `RohlikParser`, konfigurace `letaky.sources.rohlik`. Skutečné stažení 24. 11.: 3 246 akcí
+za 74 s (3 002 slev, 244 na množství), všechny s obrázkem a odkazem. Bere `sale` a `longtermAction` (kusová cena, nižší vyhrává) a `multipack` jako akci na množství.
 
 `robots.txt` pro `*` zakazuje jen `/regal/*` (výslovně povoluje i `ClaudeBot`, `GPTBot` aj.). Web je Next.js,
 data stránky jsou v `__NEXT_DATA__` (`dehydratedState.queries[].queryKey` ukazuje volaná API).
@@ -1174,7 +1174,10 @@ Pasti:
 - **Všeobecné obchodní podmínky** (`https://cdn.rohlik.cz/files/vop/VOP_VP_2026_01_19_CZ2.pdf`, čl. 2 c): zákazník
   se zavazuje, že nebude „bez písemného souhlasu Rohlik.cz získávat, sledovat nebo kopírovat jakýkoli obsah nebo
   informace poskytované prostřednictvím e-shopu Rohlik.cz (a to včetně jakýchkoliv automatizovaných prostředků …)
-  pro jakýkoli účel“. Nejpřísnější ze všech obchodů — **bez písemného souhlasu Rohlíku nestahovat** ([O6](PLAN.md#7-otevřené-otázky)).
+  pro jakýkoli účel“. Nejpřísnější ze všech obchodů — **stahuje se jen díky písemnému souhlasu Rohlíku** (listopad 2026, R189;
+  [O6](PLAN.md#7-otevřené-otázky)) — souhlas uschovat; když ho Rohlík odvolá, vypnout `LETAKY_DISABLED_CHAINS=rohlik`.
+- Oddělení „Dítě“ má ~650 akcí, velkou část dětské výživy (HiPP, Babybio, Beggs…) — bez skupiny dětské výživy (R189) by se
+  „HiPP BIO Jablka s banány“ přiřadily k Banánům a Jablkům.
 
 ---
 

@@ -16,8 +16,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Catalog\Actions;
 
+use App\Domain\Matching\OfferGroups;
 use App\Domain\Matching\OfferPrefilter;
-use App\Domain\Matching\PetFood;
 use App\Domain\Matching\TextNormalizer;
 use App\Domain\Matching\WatchItemMatcher;
 use App\Domain\Matching\WatchRule;
@@ -44,7 +44,7 @@ final class AssignProducts
         private readonly TextNormalizer $normalizer,
         private readonly WatchItemMatcher $matcher,
         private readonly LocalCalendar $calendar,
-        private readonly PetFood $petFood,
+        private readonly OfferGroups $groups,
     ) {}
 
     /**
@@ -111,9 +111,9 @@ final class AssignProducts
         $rows = [];
         foreach ($offers as $offer) {
             $text = $this->matcher->offerText($offer);
-            $isPetFood = $this->petFood->isPetOffer($offer->source_category, $text);
+            $group = $this->groups->groupOf($offer->source_category, $text);
             foreach ($rules as $productId => $rule) {
-                $status = isset($skip[$offer->id.':'.$productId]) ? null : $this->matcher->matchText($rule, $text, $offer->variant_note !== null, $isPetFood);
+                $status = isset($skip[$offer->id.':'.$productId]) ? null : $this->matcher->matchText($rule, $text, $offer->variant_note !== null, $group);
                 if ($status !== null) {
                     $rows[] = [
                         'offer_id' => $offer->id,

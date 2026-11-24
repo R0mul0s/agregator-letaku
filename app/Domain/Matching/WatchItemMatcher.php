@@ -22,7 +22,7 @@ final class WatchItemMatcher
 {
     public function __construct(
         private readonly TextNormalizer $normalizer,
-        private readonly PetFood $petFood,
+        private readonly OfferGroups $groups,
     ) {}
 
     /**
@@ -34,26 +34,27 @@ final class WatchItemMatcher
     }
 
     /**
-     * Normalizovaný text nabídky a příznak krmiva (R50) — pro párování jedné nabídky s více
-     * pravidly (matchPrepared), kde by normalizace pro každé pravidlo znovu stála nejvíc času.
+     * Normalizovaný text nabídky a její skupina (krmivo, dětská výživa…, R50, R189) — pro párování
+     * jedné nabídky s více pravidly (matchPrepared), kde by normalizace pro každé pravidlo znovu
+     * stála nejvíc času.
      *
-     * @return array{text: string, isPetFood: bool}
+     * @return array{text: string, group: string|null}
      */
     public function prepare(Offer $offer): array
     {
         $text = $this->offerText($offer);
 
-        return ['text' => $text, 'isPetFood' => $this->petFood->isPetOffer($offer->source_category, $text)];
+        return ['text' => $text, 'group' => $this->groups->groupOf($offer->source_category, $text)];
     }
 
     /**
      * Stav shody nabídky s pravidly nad výsledkem prepare.
      *
-     * @param  array{text: string, isPetFood: bool}  $prepared
+     * @param  array{text: string, group: string|null}  $prepared
      */
     public function matchPrepared(WatchRule $rule, Offer $offer, array $prepared): ?MatchStatus
     {
-        return $this->matchText($rule, $prepared['text'], $offer->variant_note !== null, $prepared['isPetFood']);
+        return $this->matchText($rule, $prepared['text'], $offer->variant_note !== null, $prepared['group']);
     }
 
     /**
@@ -69,11 +70,12 @@ final class WatchItemMatcher
      * proti více pravidlům, kde se text normalizuje jen jednou.
      *
      * @param  bool  $hasVariantNote  Nabídka je souhrnná („různé druhy“)
-     * @param  bool  $isPetFood  Nabídka je krmivo pro zvířata (R50) — patří jen k hlídání o zvířatech
+     * @param  string|null  $offerGroup  Skupina nabídky (OfferGroups::groupOf — krmivo, dětská výživa…,
+     *                                   R50, R189) — patří jen k hlídání ze stejné skupiny
      */
-    public function matchText(WatchRule $rule, string $text, bool $hasVariantNote, bool $isPetFood = false): ?MatchStatus
+    public function matchText(WatchRule $rule, string $text, bool $hasVariantNote, ?string $offerGroup = null): ?MatchStatus
     {
-        if ($rule->keywords === [] || ($isPetFood && ! $this->petFood->isPetRule($rule))) {
+        if ($rule->keywords === [] || ! $this->groups->allows($rule, $offerGroup)) {
             return null;
         }
 

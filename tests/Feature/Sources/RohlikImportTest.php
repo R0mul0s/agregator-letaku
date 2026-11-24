@@ -2,8 +2,7 @@
 
 /**
  * Import akcí e-shopu Rohlik.cz — ID akcí po odděleních, ceny s typy akcí a detaily produktů po dávkách
- * (R180, ZDROJE_DAT.md, Rohlík). Obchod je ve výchozím stavu vypnutý (obchodní podmínky), testy ho
- * zapínají přes `letaky.enabled_chains`.
+ * (R180, ZDROJE_DAT.md, Rohlík).
  *
  * @author Roman Hlaváček
  *
@@ -12,7 +11,6 @@
 
 declare(strict_types=1);
 
-use App\Domain\Sources\SourceRegistry;
 use App\Enums\Chain;
 use App\Enums\LeafletKind;
 use App\Enums\OfferType;
@@ -65,17 +63,10 @@ function rohlikOffer(string $name): Offer
 beforeEach(function (): void {
     $this->travelTo('2026-11-08 10:00:00');
     config([
-        'letaky.enabled_chains' => ['rohlik'],
         // Fixtures: ovoce a zelenina (11), maso (7) a trvanlivé s ukázkami typů akcí (5)
         'letaky.sources.rohlik.departments' => [300102000 => 'Ovoce a zelenina', 300103000 => 'Maso a ryby', 300106000 => 'Trvanlivé'],
         'letaky.sources.rohlik.page_size' => 11,
     ]);
-});
-
-it('bez zapnutí v LETAKY_ENABLED_CHAINS se nestahuje', function (): void {
-    config(['letaky.enabled_chains' => []]);
-
-    expect(app(SourceRegistry::class)->chainsWithOffers())->not->toContain(Chain::Rohlik);
 });
 
 it('uloží akce pro všechny z oddělení a vynechá akce jen pro Xtra, při doručení dnes a skončené', function (): void {
