@@ -24,9 +24,12 @@ use Illuminate\Support\Facades\Http;
 
 const ROHLIK_NBSP = "\u{00A0}";
 
+/** Cookie relace, kterou podvržené nastavení skladu vrátí (R190). */
+const ROHLIK_SESSION = 'test-relace-8799';
+
 /**
- * Falešné odpovědi Rohlíku z fixtures: ID akcí oddělení podle čísla v adrese, ceny a detaily jen pro
- * produkty z dotazu (`?products=1&products=2`).
+ * Falešné odpovědi Rohlíku z fixtures: nastavení skladu s cookie relace (R190), ID akcí oddělení podle
+ * čísla v adrese, ceny a detaily jen pro produkty z dotazu (`?products=1&products=2`).
  *
  * @param  (Closure(array<mixed>, string): array<mixed>)|null  $modify  Úprava odpovědi (data, cesta)
  */
@@ -37,6 +40,11 @@ function fakeRohlik(?Closure $modify = null): void
         parse_str(str_replace('products=', 'products[]=', (string) parse_url($request->url(), PHP_URL_QUERY)), $query);
         $ids = array_map(intval(...), (array) ($query['products'] ?? []));
 
+        if (preg_match('#/warehouse/(\d+)/set$#', $path) === 1) {
+            return Http::response(responseFixture('rohlik/warehouse-set-8799-2026-11-25.json'), 200, [
+                'Set-Cookie' => 'PHPSESSION='.ROHLIK_SESSION.'; Path=/; Domain=.rohlik.cz; Secure; HttpOnly',
+            ]);
+        }
         if (preg_match('#/categories/sales/(\d+)/products$#', $path, $m) === 1) {
             $data = jsonResponseFixture("rohlik/sales-{$m[1]}-2026-11-08.json");
             // Jediná stránka — další by API vrátilo prázdnou
@@ -176,9 +184,28 @@ it('chybějící detaily produktů stažení zastaví', function (): void {
 });
 
 it('změněný tvar odpovědi stažení zastaví', function (): void {
-    Http::fake(['*' => Http::response(['items' => []])]);
+    fakeRohlik(fn (array $data, string $path): array => str_contains($path, '/categories/sales/') ? ['items' => []] : $data);
 
     $this->artisan('letaky:import-offers', ['chain' => ['rohlik']])->assertFailed();
 
     expect(ScrapeRun::query()->sole()->error)->toContain('nemají productIds');
+});
+
+it('na začátku nastaví pevný sklad a všechny další požadavky pošle s jeho relací (R190)', function (): void {
+    fakeRohlik();
+
+    $this->artisan('letaky:import-offers', ['chain' => ['rohlik']])->assertSuccessful();
+
+    $sent = Http::recorded()->map(fn (array $pair): Request => $pair[0]);
+    expect($sent->first()->method())->toBe('PATCH')
+        ->and($sent->first()->url())->toBe('https://www.rohlik.cz/services/frontend-service/warehouse/8799/set')
+        ->and($sent->skip(1)->reject(fn (Request $request): bool => str_contains($request->header('Cookie')[0] ?? '', 'PHPSESSION='.ROHLIK_SESSION)))->toBeEmpty();
+});
+
+it('když se sklad nenastaví, stažení skončí chybou — jinak by ukazovalo oblast podle IP serveru', function (): void {
+    Http::fake(['*' => Http::response(['status' => 200, 'messages' => null, 'data' => ['store' => ['storeId' => 8791]]])]);
+
+    $this->artisan('letaky:import-offers', ['chain' => ['rohlik']])->assertFailed();
+
+    expect(ScrapeRun::query()->sole()->error)->toContain('sklad 8799 se relaci nenastavil');
 });

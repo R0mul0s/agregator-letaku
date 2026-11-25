@@ -128,3 +128,12 @@ it('neuloží prodejnu, která neexistuje, ani víc prodejen, než je limit', fu
         'loyalty_programs' => [],
     ])->assertSessionHasErrors('chains.0.store_codes');
 });
+
+it('u Rohlíku ukáže, pro jakou oblast doručení akce platí, u ostatních obchodů nic (R190)', function (): void {
+    $this->get(route('preferences'))->assertInertia(function (Assert $page): void {
+        $chains = collect($page->toArray()['props']['chains'])->keyBy('value');
+
+        expect($chains['rohlik']['note'])->toContain('Čechy – Východ')
+            ->and($chains['kaufland']['note'])->toBeNull();
+    });
+});

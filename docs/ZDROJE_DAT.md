@@ -1085,8 +1085,8 @@ v kamenných prodejnách, „na e-shopu se nabídka může lišit“ — ve vzor
 
 Ověřeno skutečnými požadavky s naším User-Agentem. Oba mají veřejné JSON API backendu webu, žádnou ochranu
 proti robotům, cookies nejsou potřeba. Akce platí jen pro nákup s doručením — šly by jako e-shop
-s `online_only` (jako e-shop Tesca, [R4](ROZHODNUTI.md)). **(předpoklad)** Ceny a nabídka se mohou lišit podle
-oblasti doručení: anonymní návštěvník Rohlíku dostal sklad 8799 (Praha 8), neověřeno.
+s `online_only` (jako e-shop Tesca, [R4](ROZHODNUTI.md)). Nabídka Rohlíku se liší podle oblasti doručení (sklad) —
+ověřeno 24. 11. 2026, viz kapitola Rohlík (R190); u Košíku neověřeno.
 
 | Obchod | Zdroj | Akcí | Původní cena | Platnost | Požadavků | Podmínky webu |
 |---|---|---|---|---|---|---|
@@ -1138,6 +1138,24 @@ Pasti:
 podmínkám níže. `RohlikOfferSource` a `RohlikParser`, konfigurace `letaky.sources.rohlik`. Skutečné stažení 24. 11.: 3 246 akcí
 za 74 s (3 002 slev, 244 na množství), všechny s obrázkem a odkazem. Bere `sale` a `longtermAction` (kusová cena, nižší vyhrává) a `multipack` jako akci na množství.
 
+**Oblasti nabídky (sklady, R190).** Nepřihlášenému návštěvníkovi bez cookies Rohlík přiřadí sklad podle IP — hosting
+(Websupport) dostal 8791 „Čechy – Západ“ (Praha 7), vývojový počítač 8799 „Čechy – Východ“ (Praha 8). Sklad drží cookie
+relace `PHPSESSION` a jde nastavit bez přihlášení:
+
+| Účel | Požadavek |
+|---|---|
+| Nastavit sklad relaci | `PATCH /services/frontend-service/warehouse/{id}/set` — `{"data":{"store":{"storeId":8799}}}` a `Set-Cookie: PHPSESSION=…` |
+| Náhled skladu | `GET /services/frontend-service/warehouse/{id}/check` — u jiného skladu, než má relace, zpráva „Přecházíte na nabídku pro oblast …“; neznámé ID = 400 |
+| Zóny doručení | `GET /services/frontend-service/delivery-address/coords` — jen polygon oblasti doručení (skoro celé Česko), bez skladů |
+| Adresa doručení | `POST /services/frontend-service/delivery-address/check` (`addressId`, `zoneId`) — nepoužíváme |
+
+Sklady 24. 11. 2026 (rozsah 8700–8870): 8799 a 8810 Čechy – Východ, 8791 a 8801 Čechy – Západ, 8793 Morava – Brno,
+8802 Morava – Ostrava. Porovnání akcí (všechna oddělení): Východ 3 294, Západ 3 324 (3 135 společných), Brno 3 063
+(2 898 společných s Východem), Ostrava 3 051 (2 872). Liší se hlavně doprodeje a regionální zboží; ceny společných akcí
+ve vzorku 150 produktů stejné až na 0–4 (běžná cena o pár korun). Import nastaví pevný sklad
+`letaky.sources.rohlik.warehouse_id` (8799, Čechy – Východ) a v Mých obchodech o tom je poznámka. Akce po všech
+oblastech jako „prodejny“ (jako Globus) jsou v TODO.
+
 `robots.txt` pro `*` zakazuje jen `/regal/*` (výslovně povoluje i `ClaudeBot`, `GPTBot` aj.). Web je Next.js,
 data stránky jsou v `__NEXT_DATA__` (`dehydratedState.queries[].queryKey` ukazuje volaná API).
 
@@ -1170,6 +1188,9 @@ Pasti:
 - **Filtr `?filter=options:sales` u `categories/normal/…` API tiše ignoruje** (i jiné tvary) a vrátí celý katalog —
   17 432 produktů, 557 požadavků. Správně je typ kategorie `sales` v cestě. `categories/sale/…` vrací 400.
 - Začátek akce API nemá, jen `validTill` (místní čas s posunem).
+- **Bez nastaveného skladu závisí nabídka na IP serveru** (R190) — doprodej „Bestway Voděodolný opravný set −75 %“
+  byl ve skladu hostingu skladem, ve skladu 8799 archivovaný a vyprodaný. Všechny požadavky stažení musí nést cookie
+  relace, které import na začátku nastavil sklad.
 - Celý katalog (`categories/normal`) by dal i **běžné ceny mimo akci** (`price` bez `sales`) — ~560 požadavků.
 - **Všeobecné obchodní podmínky** (`https://cdn.rohlik.cz/files/vop/VOP_VP_2026_01_19_CZ2.pdf`, čl. 2 c): zákazník
   se zavazuje, že nebude „bez písemného souhlasu Rohlik.cz získávat, sledovat nebo kopírovat jakýkoli obsah nebo

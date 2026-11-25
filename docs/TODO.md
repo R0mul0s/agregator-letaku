@@ -57,7 +57,8 @@ v [PLAN.md](PLAN.md). Větší celky se z toho stávají etapou.
   - drogerie rozšiřuje záběr nad potraviny (Lidl ukládá jen potraviny, R25) — rozhodnout před implementací
 - **Online supermarkety — průzkum 2026-11-08** ([ZDROJE_DAT.md](ZDROJE_DAT.md#online-supermarkety-košík-a-rohlík-průzkum-2026-11-08)):
   - **Košík** — hotový (R179); dál: ověřit, jestli se nabídka liší podle oblasti doručení, a co znamená štítek „Klub Plná péče“ (cena pro členy?)
-  - **Rohlík** — zapnutý po písemném souhlasu (R189, 24. 11. 2026); ověřit, jestli se nabídka liší podle oblasti doručení
+  - **Rohlík** — zapnutý po písemném souhlasu (R189); dnes jedna oblast Čechy – Východ (R190). Dál: akce po všech 4 oblastech jako „prodejny“ (jako Globus R131) — ID akcí po oblastech, odlišná cena = vlastní akce, oblasti v `stores` migrací, uživatel si vybere oblast v Mých obchodech; ~500 požadavků souběžně (`SourceHttp::pool`). Ověřit totéž u Košíku
+  - **Kvalita dat katalogu** — mezi oddělením obchodu (`source_category` Rohlíku a Košíku) a oddělením produktu katalogu jde chybné shody najít dotazem (R190); šlo by z toho udělat přehled v `/kvalita-dat`
   - u Rohlíku rozhodnout, jestli akce jen pro předplatitele Xtra zobrazovat jako cenu s kartou
 - **Makro** — průzkum 2026-10-02: makro.cz je za ochranou proti robotům (403 i `robots.txt`), jinde jen agregátory (R1). Čeká na oficiální přístup, viz [ZDROJE_DAT.md](ZDROJE_DAT.md#makro-průzkum-2026-10-02--zatím-bez-zdroje).
 

@@ -83,6 +83,7 @@ s novým datem.
 | `rohlik/sales-300102000-2026-11-08.json`, `sales-300103000-…` | `www.rohlik.cz/api/v1/categories/sales/{oddělení}/products?page=0&size=100` | celé seznamy ID akcí oddělení ovoce a zelenina (11) a maso a ryby (7) (R180) |
 | `rohlik/sales-300106000-2026-11-08.json` | tvar téže odpovědi | **složená** stránka s 5 ID z dat průzkumu 8. 11. (Kofola s týdenní i dlouhodobou akcí, máslo s dlouhodobou a Xtra, Jar s dlouhodobou a „Kup 2“, müsli „Kup 3“, polévka jen Xtra) — skutečné oddělení se kvůli podmínkám Rohlíku nestahovalo |
 | `rohlik/prices-2026-11-08.json`, `products-…` | `…/api/v1/products/prices?products=…` a `…/api/v1/products?products=…` | ceny s `sales[]` a detaily všech 23 produktů: týdenní akce, vážené zboží „cca“ (batát, husa), sleva při doručení dnes (rybíz), akce končící dnes (batát fialový) a ukázky výše |
+| `rohlik/warehouse-set-8799-2026-11-25.json` | `PATCH www.rohlik.cz/services/frontend-service/warehouse/8799/set` | celá odpověď nastavení skladu relaci (R190); cookie `PHPSESSION` přidává test do hlavičky odpovědi |
 
 Fixtures vygeneroval jednorázový skript z odpovědí uložených při průzkumu. Položky jsou
 beze změny; skript jen vybral podmnožinu a akce e-shopu Tesco přeskládal po 5 na stránku

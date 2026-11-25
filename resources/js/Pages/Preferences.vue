@@ -123,6 +123,8 @@ function submit() {
                         </label>
                     </div>
 
+                    <p v-if="chain.available && chain.note" class="chain-card__note">{{ chain.note }}</p>
+
                     <div v-if="chain.available && chainSettings[chain.value].followed && (chain.hasStoreFormats || chain.hasEshop || chain.loyaltyProgram || chain.stores.length)" class="chain-card__settings">
                         <div v-if="chain.hasStoreFormats" class="chain-card__setting">
                             <label :for="`format-${chain.value}`" class="chain-card__setting-label">{{ t('preferences.store_format') }}</label>

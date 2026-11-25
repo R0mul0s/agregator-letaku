@@ -16,6 +16,7 @@ use App\Domain\Sources\SourceRegistry;
 use App\Enums\Chain;
 use App\Enums\LoyaltyProgram;
 use App\Models\Store;
+use Illuminate\Support\Facades\Lang;
 
 final class ChainCatalog
 {
@@ -97,6 +98,23 @@ final class ChainCatalog
         $withStores = Store::query()->distinct()->pluck('chain')->map(fn (Chain $chain): string => $chain->value)->all();
 
         return array_values(array_filter(Chain::enabled(), fn (Chain $chain): bool => in_array($chain->value, $withStores, true)));
+    }
+
+    /**
+     * Poznámka k nabídce obchodu pro Moje obchody (`app.ui.preferences.chain_notes.<obchod>`), nebo null.
+     * Rohlík: akce platí pro jednu oblast doručení (sklad, R190) — název oblasti z konfigurace zdroje.
+     */
+    public function note(Chain $chain): ?string
+    {
+        $key = 'app.ui.preferences.chain_notes.'.$chain->value;
+        $area = config("letaky.sources.{$chain->value}.warehouse_name");
+
+        if (! Lang::has($key)) {
+            return null;
+        }
+        $note = __($key, ['area' => is_string($area) ? $area : '']);
+
+        return is_string($note) ? $note : null;
     }
 
     /**

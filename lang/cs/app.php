@@ -810,6 +810,11 @@ return [
                 // Prodejny COOP mají různé letáky podle družstva (R169) — stačí najít svou prodejnu
                 'coop' => 'Které letáky v prodejně COOP platí, záleží na družstvu, které ji provozuje — najděte svou prodejnu a uvidíte jen akce, které v ní platí. Bez výběru uvidíte akce všech prodejen.',
             ],
+            // Poznámka k nabídce obchodu pod hlavičkou karty (ChainCatalog::note); :area = oblast z konfigurace
+            'chain_notes' => [
+                // Rohlík má nabídku po oblastech doručení (sklady, R190) — stahujeme jednu
+                'rohlik' => 'Akce ukazujeme pro oblast doručení :area (třeba Praha 8). V jiné oblasti může část doprodejů chybět nebo stát jinak.',
+            ],
             'stores_search' => 'Hledat prodejnu nebo město',
             // Pole výběru prodejen (StoreSelect, R168) — klepnutí rozbalí seznam, psaní ho filtruje
             'stores_pick' => 'Vyberte nebo hledejte prodejnu',

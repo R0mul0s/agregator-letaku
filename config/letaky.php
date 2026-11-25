@@ -569,6 +569,14 @@ return [
             'prices_path' => '/api/v1/products/prices',
             'products_path' => '/api/v1/products',
             'product_url' => 'https://www.rohlik.cz/%d-%s',
+            // Oblast nabídky (R190): sklad nastavený relaci na začátku stažení — bez něj Rohlík přiřadí
+            // sklad podle IP serveru. Oblasti 24. 11. 2026: 8799 a 8810 Čechy – Východ (Praha 8…),
+            // 8791 a 8801 Čechy – Západ (Praha 7…), 8793 Morava – Brno, 8802 Morava – Ostrava
+            'warehouse_id' => 8799,
+            'warehouse_name' => 'Čechy – Východ',
+            'warehouse_set_path' => '/services/frontend-service/warehouse/%d/set',
+            'session_cookie' => 'PHPSESSION',
+            'cookie_domain' => 'www.rohlik.cz',
             // Web nemá stránku všech akcí — zdroj odkazuje na úvodní stránku
             'offers_page_url' => 'https://www.rohlik.cz/',
             'page_size' => 100,
@@ -1148,7 +1156,7 @@ return [
             'offer_words' => [
                 'hipp ', 'babybio', 'beggs', 'ella s kitchen', 'smileat', 'salvest', 'bionek', 'gerber',
                 'nutrilon', 'sunar', 'hami ', 'bebivita', 'bebevita', 'beba ', 'deva bio', 'prikrm', 'presnidav',
-                'kasick', 'mesice ',
+                'kasick', 'mesice ', 'hamanek',
             ],
             'except_words' => [
                 'babysanft', 'ubrous', 'sampon', 'sprchov', 'pletov', 'toaletni', 'zubni', 'praci', 'plen', 'mydl',

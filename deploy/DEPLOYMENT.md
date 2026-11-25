@@ -485,6 +485,7 @@ migraci ztratila změny od té doby (registrace, hlídané položky, nákupní s
 | `migrations-2026-10-25-hledani-bez-vysledku.sql` | hledání bez výsledků (R171): tabulka `search_misses`; opakovatelný, pustit **před** nahráním kódu (komentář sloupce `source` na produkci bez zpětných lomítek, opraveno ve skriptu po nasazení — jen kosmetika) | 2026-10-25 |
 | `data-2026-10-25-katalog-rozsireni.sql` | rozšíření katalogu (R174): 32 nových produktů, nová pravidla 28 a kategorie 12 nepotravinových z oddělení „Domov a zábava“; kategorie, na které produkty odkazují, založí s nadřazenými (`INSERT IGNORE` podle `source_id`), produkty podle názvu; opakovatelný, nezávisí na kódu ani na cronu kategorií | 2026-10-25 |
 | `data-2026-11-24-katalog-vylouceni.sql` | vyloučená slova 21 produktů katalogu proti chybným shodám drogerie a domácnosti u potravin (R189: Varta Energy, vatové polštářky, „s vůní hrušky“, „Rohlik.cz …“ u Rohlíků, Fanta „fantasy“) — `UPDATE` podle jedinečného názvu, opakovatelný, pustit kdykoli (přepíše ruční úpravy vyloučených slov těchto produktů) | |
+| `data-2026-11-25-katalog-kvalita-dat.sql` | kontrola kvality dat po Rohlíku a Košíku (R190): hledaná a vyloučená slova 59 produktů — omalovánky „Veselá pastelka“ u Taveného sýra (hledá teď „kráva“), ledový salát u Ledového čaje, „Rohlíkův nanuk“ u Rohlíků, „Vanilka Bourbon“ u Whisky, punčocháče „tělové“ u Tělového mléka… — `UPDATE` podle jedinečného názvu, opakovatelný, pustit kdykoli (přepíše ruční úpravy pravidel těchto produktů) | |
 
 ## Nasazené verze
 

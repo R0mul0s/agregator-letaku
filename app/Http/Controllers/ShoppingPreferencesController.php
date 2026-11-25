@@ -55,6 +55,8 @@ class ShoppingPreferencesController extends Controller
                 // Prodejny k výběru (R49) — jen obchod, jehož akce se liší po prodejnách
                 'stores' => $catalog->stores($chain),
                 'storeCodes' => $followed->get($chain->value)->store_codes ?? [],
+                // Poznámka k nabídce obchodu (oblast doručení Rohlíku, R190), jinak null
+                'note' => $catalog->note($chain),
             ], Chain::enabled()),
             'maxSelectedStores' => config()->integer('letaky.stores.max_selected'),
             'storeFormats' => array_map(fn (StoreFormat $format): array => [
