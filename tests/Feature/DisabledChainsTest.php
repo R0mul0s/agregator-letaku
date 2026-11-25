@@ -113,13 +113,14 @@ it('obchod vypnutý ve výchozím stavu zapne LETAKY_ENABLED_CHAINS, vypnutí m�
 
     config(['letaky.disabled_chains' => ['kaufland']]);
     expect(Chain::Kaufland->isDisabled())->toBeTrue()
-        ->and(Chain::disabled())->toBe([Chain::Kaufland]);
+        ->and(Chain::disabled())->toBe([Chain::Kaufland, Chain::Kosik, Chain::Rohlik]);
 });
 
 it('neznámou hodnotu a velká písmena v proměnné snese', function (): void {
     config(['letaky.disabled_chains' => ['Tesco', 'makro']]);
 
-    expect(Chain::disabled())->toBe([Chain::Tesco])
+    // Košík a Rohlík jsou vypnuté ve výchozím stavu (R191)
+    expect(Chain::disabled())->toBe([Chain::Tesco, Chain::Kosik, Chain::Rohlik])
         ->and(Chain::Tesco->isDisabled())->toBeTrue()
         ->and(Chain::enabled())->not->toContain(Chain::Tesco);
 });

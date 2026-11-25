@@ -90,7 +90,7 @@ return [
         'directory' => 'legal',
         'terms_version' => 1,
         'marketing_consent_version' => 1,
-        'effective_from' => '2026-11-24',
+        'effective_from' => '2026-11-25',
     ],
 
     /*
@@ -505,6 +505,9 @@ return [
             // Všechny akce jsou jen s doručením (online_only) — přepínač „akce jen z e-shopu“ v Mých
             // obchodech by u čistého e-shopu nedával smysl, skrýt je jde filtrem „Bez e-shopu“
             'offers_source' => KosikOfferSource::class,
+            // Vypnutý (R191): Košík dává nepřihlášenému ceník a akce podle IP a oblast doručení jde nastavit jen
+            // přes chráněný našeptávač adres — server dostával jinou oblast než Praha. Zapne LETAKY_ENABLED_CHAINS=kosik
+            'enabled_by_default' => false,
             'has_store_formats' => false,
             'has_eshop' => false,
             // Akce nemá začátek, jen „Akce platí do 10. 11.“ — začátek je den stažení a pokračující akce
@@ -555,6 +558,9 @@ return [
             'offers_source' => RohlikOfferSource::class,
             // Obchodní podmínky Rohlik.cz (čl. 2 c) zakazují automatizované získávání obsahu bez písemného
             // souhlasu — souhlas obchodu přišel v listopadu 2026, do té doby byl vypnutý (R180, R189)
+            // Vypnutý (R191): nabídka po 4 oblastech doručení se liší o 5–13 % a pevná oblast (R190) neodpovídá
+            // každému uživateli — kvalita dat víc škodila, než pomáhala. Zapne LETAKY_ENABLED_CHAINS=rohlik
+            'enabled_by_default' => false,
             'has_store_formats' => false,
             // Všechno jsou akce s doručením (online_only) — přepínač „akce jen z e-shopu“ jako u Košíku ne
             'has_eshop' => false,

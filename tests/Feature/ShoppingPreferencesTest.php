@@ -130,6 +130,9 @@ it('neuloží prodejnu, která neexistuje, ani víc prodejen, než je limit', fu
 });
 
 it('u Rohlíku ukáže, pro jakou oblast doručení akce platí, u ostatních obchodů nic (R190)', function (): void {
+    // Rohlík je vypnutý ve výchozím stavu (R191)
+    config(['letaky.enabled_chains' => ['rohlik']]);
+
     $this->get(route('preferences'))->assertInertia(function (Assert $page): void {
         $chains = collect($page->toArray()['props']['chains'])->keyBy('value');
 

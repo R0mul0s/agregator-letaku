@@ -71,6 +71,8 @@ function rohlikOffer(string $name): Offer
 beforeEach(function (): void {
     $this->travelTo('2026-11-08 10:00:00');
     config([
+        // Rohlík je vypnutý ve výchozím stavu (R191) — zdroj se zkouší zapnutý
+        'letaky.enabled_chains' => ['rohlik'],
         // Fixtures: ovoce a zelenina (11), maso (7) a trvanlivé s ukázkami typů akcí (5)
         'letaky.sources.rohlik.departments' => [300102000 => 'Ovoce a zelenina', 300103000 => 'Maso a ryby', 300106000 => 'Trvanlivé'],
         'letaky.sources.rohlik.page_size' => 11,

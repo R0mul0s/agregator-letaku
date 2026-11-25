@@ -24,7 +24,7 @@
 ## 2. Co služba dělá
 
 1. Služba shromažďuje veřejně dostupné akční nabídky obchodů Albert, Billa, COOP, Globus, Hruška,
-   Kaufland, Košík.cz, Lidl, Norma, Penny, Rohlik.cz a Tesco a ukazuje je přehledně podle vašeho výběru obchodů,
+   Kaufland, Lidl, Norma, Penny a Tesco a ukazuje je přehledně podle vašeho výběru obchodů,
    prodejen a hlídaných položek.
 2. **Služba není oficiálním webem žádného z obchodů** a s obchody nijak nespolupracujeme,
    pokud u konkrétní nabídky není uvedeno jinak. Názvy a loga obchodů jsou ochranné

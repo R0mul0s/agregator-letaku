@@ -1095,6 +1095,13 @@ ověřeno 24. 11. 2026, viz kapitola Rohlík (R190); u Košíku neověřeno.
 
 ### Košík
 
+**Vypnuto (R191).** Košík dává nepřihlášenému návštěvníkovi ceník i akce podle oblasti, kterou přidělí IP — bez cookie
+relace, u každého požadavku znovu. Diagnostika 25. 11. 2026: Coca-Cola Zero 4×1,5 l (SAP 1070257,
+`GET /api/front/products/sapid?sap_ids[]=1070257`) pro hosting 95 Kč v akci −34 % z 144,90 Kč, pro Prahu 149,90 Kč
+bez akce; akcí nápojů 98 proti 94. Oblast jde nastavit adresou doručení (`GET /api/front/address/v2/autocomplete`,
+`POST /api/front/address/delivery`), ale našeptávač adres vrací robotům chybovou stránku 406 (ochrana proti
+robotům) — neobcházet.
+
 **Implementováno (R179):** `KosikOfferSource` a `KosikParser`, konfigurace `letaky.sources.kosik`. Skutečné stažení
 8. 11. 2026: 1 331 akcí za 29 s (~70 požadavků s pauzou 0,5 s), všechny se slevou.
 
@@ -1133,6 +1140,8 @@ Pasti:
   tam není ([O6](PLAN.md#7-otevřené-otázky)).
 
 ### Rohlík
+
+**Vypnuto (R191)** — pevná oblast (R190) neodpovídá uživatelům z jiných oblastí; zdroj i souhlas obchodu zůstávají.
 
 **Implementováno (R180), zapnuto 24. 11. 2026 po písemném souhlasu Rohlíku (R189)** — do té doby vypnuté kvůli obchodním
 podmínkám níže. `RohlikOfferSource` a `RohlikParser`, konfigurace `letaky.sources.rohlik`. Skutečné stažení 24. 11.: 3 246 akcí

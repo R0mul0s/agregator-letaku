@@ -1,7 +1,7 @@
 # Slevohlídka (agregátor letáků)
 
 Webová aplikace **Slevohlídka** („Rychlý lovec slev“, R34), která hlídá akční nabídky z letáků obchodů **Kaufland, Tesco,
-Albert, Lidl, Penny, Globus, Billa, Hruška, Norma a COOP** a e-shopů **Košík.cz a Rohlik.cz**. Uživatel si vybere obchody a hlídané položky (konkrétní
+Albert, Lidl, Penny, Globus, Billa, Hruška, Norma a COOP**. Uživatel si vybere obchody a hlídané položky (konkrétní
 produkt nebo kategorii) a vidí, kde a za kolik jsou ve slevě. Osobní projekt
 Romana Hlaváčka (IČO), připravuje se zveřejnění pro cizí uživatele (R51, [docs/ZVEREJNENI.md](docs/ZVEREJNENI.md)).
 
@@ -39,7 +39,7 @@ Hotové etapy a funkce jsou v PLAN.md (tabulka *Co platí a co ne*, kap. 6 Etapy
 
 Produkce běží na `https://slevohlidka.cz` (nasazeno 2026-10-02, přestěhováno ze `slevohlidka.rhsoft.cz` R93, naposledy `329cbd2` 2026-11-24);
 postup aktualizace a nasazené verze jsou v `deploy/DEPLOYMENT.md`, poznámky k dřívějším nasazením
-v `deploy/HISTORIE_NASAZENI.md`. Sleduje se 12 obchodů (COOP jen Čechy, Košík.cz a Rohlik.cz jako e-shopy); Makro zatím nejde (ochrana proti robotům).
+v `deploy/HISTORIE_NASAZENI.md`. Sleduje se 10 obchodů (COOP jen Čechy); e-shopy Košík.cz a Rohlik.cz jsou hotové, ale vypnuté (nabídka podle oblasti doručení, R191); Makro zatím nejde (ochrana proti robotům).
 Etapa 6 (LLM) jen když bude potřeba.
 
 Vývojový uživatel ze seederu: `test@example.com` / `password` (admin katalogu; seeder

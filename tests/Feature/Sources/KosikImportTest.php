@@ -53,6 +53,8 @@ beforeEach(function (): void {
     $this->travelTo('2026-11-08 10:00:00');
     // Fixtures mají jen dvě oddělení a lékárnu (celkem 9 akcí v úvodní stránce „akce“)
     config([
+        // Košík je vypnutý ve výchozím stavu (R191) — zdroj se zkouší zapnutý
+        'letaky.enabled_chains' => ['kosik'],
         'letaky.sources.kosik.departments' => ['mlecne-a-chlazene', 'ovoce-a-zelenina'],
         'letaky.sources.kosik.excluded_departments' => ['lekarna-dr-max'],
     ]);
