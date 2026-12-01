@@ -371,12 +371,15 @@ v GraphQL má `potentialPromotions` vždy prázdné, takže **není zdrojem akc�
 Použitelný je nanejvýš pro párování produktů (kód, obrázek, kategorie).
 
 ### Endpointy
-Seznam letáků (ad-hoc dotaz funguje, persisted query není potřeba):
+Seznam letáků (ad-hoc dotaz funguje, persisted query není potřeba). **Od 1. 12. 2026 musí být operace pojmenovaná** —
+`operationName` v těle a stejná hodnota v hlavičce `X-Apollo-Operation-Name`, jinak 400 „A named operation and a matching
+X-Apollo-Operation-Name header are required.“ (stažení Albertu 1. 12. v 5:40 i 13:40 selhalo):
 ```
 POST https://www.albert.cz/api/v1/
 Content-Type: application/json
+X-Apollo-Operation-Name: Leaflets
 
-{"query":"{ getLeaflets(locationType:\"SUPERMARKET\", onlyDefault:false){ leaflets { id isDefault title locationType validityStartDate validityEndDate viewUrl downloadUrl stores { localizedName } } } }"}
+{"operationName":"Leaflets","query":"query Leaflets($locationType: String) { getLeaflets(locationType: $locationType, onlyDefault: false){ leaflets { id isDefault title locationType validityStartDate validityEndDate viewUrl downloadUrl stores { localizedName } } } }","variables":{"locationType":"SUPERMARKET"}}
 ```
 ```json
 {"id":"3382787","isDefault":true,"locationType":"SUPERMARKET",

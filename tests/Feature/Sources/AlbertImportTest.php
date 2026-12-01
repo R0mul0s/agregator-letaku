@@ -34,6 +34,11 @@ function fakeAlbert(array $data = []): void
 {
     Http::fake(function (Request $request) use ($data) {
         if (str_starts_with($request->url(), 'https://www.albert.cz/api/v1/')) {
+            // Od 1. 12. 2026 GraphQL bez pojmenované operace v těle i v hlavičce vrátí 400
+            $operation = $request->data()['operationName'] ?? null;
+            if ($operation === null || $request->header('X-Apollo-Operation-Name') !== [$operation]) {
+                return Http::response(['errors' => [['message' => 'A named operation and a matching X-Apollo-Operation-Name header are required.']]], 400);
+            }
             $type = strtolower((string) ($request->data()['variables']['locationType'] ?? ''));
 
             return Http::response(responseFixture("albert/leaflets-{$type}-2026-10-02.json"));

@@ -32,6 +32,15 @@ final class AlbertOfferSource implements OfferSource
     /** Dotaz na seznam letáků jednoho typu prodejny (ad-hoc, persisted query není potřeba). */
     private const LEAFLETS_QUERY = 'query Leaflets($locationType: String) { getLeaflets(locationType: $locationType, onlyDefault: false) { leaflets { id isDefault title locationType validityStartDate validityEndDate viewUrl } } }';
 
+    /**
+     * Název operace dotazu — od 1. 12. 2026 ho GraphQL vyžaduje v těle i v hlavičce
+     * `X-Apollo-Operation-Name`, jinak vrátí 400 („A named operation and a matching
+     * X-Apollo-Operation-Name header are required.“).
+     */
+    private const LEAFLETS_OPERATION = 'Leaflets';
+
+    private const OPERATION_HEADER = 'X-Apollo-Operation-Name';
+
     public function __construct(
         private readonly SourceHttp $http,
         private readonly AlbertParser $parser,
@@ -61,7 +70,9 @@ final class AlbertOfferSource implements OfferSource
         $leaflets = [];
         foreach ($this->locationTypes() as $locationType => $format) {
             $response = $this->http->request($this->delay())
+                ->withHeaders([self::OPERATION_HEADER => self::LEAFLETS_OPERATION])
                 ->post(config()->string('letaky.sources.albert.api_url'), [
+                    'operationName' => self::LEAFLETS_OPERATION,
                     'query' => self::LEAFLETS_QUERY,
                     'variables' => ['locationType' => $locationType],
                 ])
