@@ -43,11 +43,13 @@ it('hlavička má ověření pro Seznam Webmaster, prázdný kód značku vynech
     expect($this->get('/')->getContent())->not->toContain('seznam-wmt');
 });
 
-it('Všechny akce: obchod a stránka v canonical, rozsah a hledání ne; hledání se neindexuje', function (): void {
+it('Všechny akce: obchod a stránka v canonical, rozsah a hledání ne; hledání ani další stránka se neindexuje', function (): void {
     $html = $this->get('/akce/kaufland?od=1&strana=2')->getContent();
+    // Další stránka (R192): canonical sama na sebe, ale noindex — robot po ní dál chodí
     expect($html)->toContain('<link rel="canonical" href="'.url('/akce/kaufland').'?strana=2">')
-        ->and(metaContent($html, 'robots'))->toBe('index, follow')
+        ->and(metaContent($html, 'robots'))->toBe('noindex, follow')
         ->and(metaContent($html, 'og:title'))->toBe('Akce z letáku Kauflandu tento týden · Slevohlídka');
+    expect(metaContent($this->get('/akce/kaufland')->getContent(), 'robots'))->toBe('index, follow');
 
     // Hledání (noindex) odkazuje samo na sebe, ne na výpis bez hledání (R68)
     $search = $this->get('/akce/lidl?q=vejce')->getContent();
@@ -83,6 +85,14 @@ it('titulky a popisy veřejných stránek mají délku vhodnou pro výsledky hle
     expect(mb_strlen(__("app.seo.pages.{$page}.title", $replace)))->toBeLessThanOrEqual(65)
         ->and(mb_strlen(__("app.seo.pages.{$page}.description", $replace)))->toBeLessThanOrEqual(160);
 })->with(['home', 'offers', 'offers_chain', 'weekly', 'terms', 'privacy']);
+
+it('popisy s výčtem obchodů jmenují každý zapnutý obchod (R192)', function (string $page): void {
+    $description = __("app.seo.pages.{$page}.description");
+
+    foreach (Chain::enabled() as $chain) {
+        expect($description)->toContain($chain->genitive());
+    }
+})->with(['home', 'offers', 'offers_product', 'weekly', 'register']);
 
 it('přihlášení se neindexuje, stránky za přihlášením ani nesledují', function (): void {
     expect(metaContent($this->get('/prihlaseni')->getContent(), 'robots'))->toBe('noindex, follow');

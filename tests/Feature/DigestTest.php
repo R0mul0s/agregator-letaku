@@ -103,7 +103,9 @@ it('e-mail má předmět s počtem akcí a odkazy na Moje slevy a nastavení', f
         $mail->assertHasSubject('Slevohlídka: 1 nová akce na hlídané zboží');
         $mail->assertSeeInHtml('Máslo 250 g');
         $mail->assertSeeInHtml('39,90');
-        $mail->assertSeeInHtml(route('account').'#souhrn');
+        // Odkazy do aplikace s UTM (R192), kotva nastavení až za parametry
+        $mail->assertSeeInHtml(route('account').'?utm_source=digest&utm_medium=email&utm_campaign=daily#souhrn');
+        $mail->assertSeeInHtml(route('home').'?utm_source=digest&utm_medium=email&utm_campaign=daily');
 
         return true;
     });

@@ -26,12 +26,12 @@ return [
             'home' => [
                 'title' => 'Slevohlídka — akce z letáků Kauflandu, Tesca, Lidlu a dalších',
                 'heading' => 'Slevy z letáků na to, co opravdu kupujete',
-                'description' => 'Akce z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu a Billy na jednom místě. Hlídá, co kupujete, a ukáže nejnižší cenu za kilo nebo litr. Zdarma.',
+                'description' => 'Akce z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu, Billy, Hrušky, Normy a COOP. Hlídáme, co kupujete, a ukážeme cenu za kilo nebo litr. Zdarma.',
             ],
             'offers' => [
                 'title' => 'Všechny akce z letáků · Slevohlídka',
                 'heading' => 'Všechny akce z letáků',
-                'description' => 'Aktuální akce z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu a Billy na jednom místě — s cenou za kilo nebo litr a cenou s věrnostní kartou.',
+                'description' => 'Aktuální akce z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu, Billy, Hrušky, Normy a COOP — s cenou za kilo nebo litr a cenou s kartou.',
             ],
             'offers_chain' => [
                 'title' => 'Akce z letáku :chain tento týden · Slevohlídka',
@@ -42,7 +42,7 @@ return [
             'offers_product' => [
                 'title' => ':product v akci — kde je nejlevněji · Slevohlídka',
                 'heading' => ':product v akci',
-                'description' => ':product v akci: kde je právě nejlevněji a za kolik. Aktuální ceny z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu a Billy, i za kilo nebo litr.',
+                'description' => ':product v akci: kde je nejlevněji a za kolik. Ceny z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu, Billy, Hrušky, Normy a COOP, i za kilo nebo litr.',
                 // S dnes platnou akcí (R158, ProductOfferSummary): nejnižší cena a počet akcí,
                 // v popisu nejvýhodnější akce podle ceny za jednotku a další obchody
                 'title_offers' => ':product v akci od :price — :count akce · Slevohlídka|:product v akci od :price — :count akce · Slevohlídka|:product v akci od :price — :count akcí · Slevohlídka',
@@ -75,7 +75,7 @@ return [
             'weekly' => [
                 'title' => 'Nejlepší slevy :number. týdne :year · Slevohlídka',
                 'heading' => 'Nejlepší slevy týdne :range',
-                'description' => 'Nejvyšší slevy z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu a Billy v týdnu :range — žebříček a nejlepší slevy každého obchodu.',
+                'description' => 'Nejvyšší slevy z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu, Billy, Hrušky, Normy a COOP v týdnu :range — žebříček obchodů.',
             ],
             // Přihlášení a registrace (noindex) — titulek a nadpis i pro roboty bez JS (R123)
             'login' => [
@@ -86,7 +86,7 @@ return [
             'register' => [
                 'title' => 'Registrace · Slevohlídka',
                 'heading' => 'Začněte hlídat slevy',
-                'description' => 'Registrace do Slevohlídky je zdarma. Řeknete, co kupujete, a my pohlídáme akce z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu a Billy.',
+                'description' => 'Registrace je zdarma. Řeknete, co kupujete, a my pohlídáme akce z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu, Billy, Hrušky, Normy a COOP.',
             ],
             'default' => [
                 'title' => 'Slevohlídka',

@@ -25,6 +25,7 @@ import { ABORTED, createLatestRequest } from '@/lib/latestRequest';
 import { useListbox } from '@/lib/listbox';
 import { useRotatingPlaceholder } from '@/lib/placeholder';
 import { forgetSearch, recentSearches } from '@/lib/search';
+import { WATCH_PLACEMENT } from '@/lib/watchIntent';
 import { usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
@@ -388,6 +389,7 @@ onBeforeUnmount(() => {
                                 <WatchOfferButton
                                     :target="{ productId: option.product.id, name: option.product.name, watched: option.product.watched }"
                                     :urls="watchUrls"
+                                    :placement="WATCH_PLACEMENT.SUGGEST"
                                     tabindex="-1"
                                 />
                             </span>

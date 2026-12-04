@@ -9,7 +9,7 @@
  * upozornění na nepřečtené záznamy (nové akce, končící akce ze seznamu, dnes začínající akce
  * (R76), zprávy od nás se zaškrtnutým „i do telefonu“ — každý
  * druh zvlášť), které vznikly po jeho posledním upozornění, nejvýš jednou za `letaky.push.interval_hours`.
- * Klepnutí otevře záznam v centru (víc záznamů = celé centrum), číslo na ikoně aplikace
+ * Klepnutí otevře záznam v centru (víc záznamů = celé centrum; adresa s UTM, R192), číslo na ikoně aplikace
  * je počet nepřečtených záznamů — stejné jako u zvonku v hlavičce.
  *
  * Po dávkách jako souhrny (R54): jedno volání zpracuje nejvýš `letaky.push.users_per_run` uživatelů
@@ -34,9 +34,11 @@ use App\Domain\Offers\UserPricing;
 use App\Domain\Push\PushMessage;
 use App\Domain\Push\PushSubscriptions;
 use App\Domain\Push\Vapid;
+use App\Enums\Campaign;
 use App\Enums\NotificationKind;
 use App\Models\Offer;
 use App\Models\User;
+use App\Support\CampaignUrl;
 use App\Support\Deadline;
 use App\Support\PriceFormatter;
 use App\Support\ShortDate;
@@ -222,9 +224,9 @@ final class SendPushNotifications
         return new PushMessage(
             title: $this->presenter->title($kind, $titleGroups, $count, in_array($offers[0]->id, $lowest, true)),
             body: implode("\n", $lines),
-            url: $single === null
+            url: CampaignUrl::tag($single === null
                 ? route('notifications.index', absolute: false)
-                : route('notifications.show', $single->id, absolute: false),
+                : route('notifications.show', $single->id, absolute: false), Campaign::Push, $kind->pushTag()),
             tag: $kind->pushTag(),
             badge: $unreadCount,
         );
@@ -248,7 +250,7 @@ final class SendPushNotifications
         return new PushMessage(
             title: $announcement['title'],
             body: Str::limit(AnnouncementText::plain($announcement['body']), config()->integer('letaky.notifications.announcement_excerpt')),
-            url: route('notifications.show', $latest->id, absolute: false),
+            url: CampaignUrl::tag(route('notifications.show', $latest->id, absolute: false), Campaign::Push, NotificationKind::Announcement->pushTag()),
             tag: NotificationKind::Announcement->pushTag(),
             badge: $unreadCount,
         );

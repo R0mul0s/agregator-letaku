@@ -2,7 +2,7 @@
     „Hlídat“ u karty akce ve Všech akcích (R60). Akce přiřazená k produktu katalogu ho začne
     hlídat jedním klepnutím a stránka zůstane, kde byla; akce bez produktu otevře Hlídám
     s jejím názvem jako vlastními slovy. Nepřihlášeného vede na registraci — produkt se pak
-    začne hlídat hned po ní.
+    začne hlídat hned po ní; klepnutí měří událost `watch_intent` s místem tlačítka (R192).
 
     @author Roman Hlaváček
     @created 2026-10-04
@@ -11,6 +11,7 @@
 import { vibrateTap } from '@/lib/feedback';
 import { useTranslations } from '@/lib/i18n';
 import { showToast } from '@/lib/toast';
+import { trackWatchIntent, WATCH_PLACEMENT } from '@/lib/watchIntent';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -21,6 +22,8 @@ const props = defineProps({
     urls: { type: Object, required: true },
     /** Velké žluté tlačítko v červeném pruhu stránky produktu (R158) místo malého na kartě. */
     hero: { type: Boolean, default: false },
+    /** Kde tlačítko je (WATCH_PLACEMENT) — parametr události `watch_intent` nepřihlášeného (R192). */
+    placement: { type: String, default: WATCH_PLACEMENT.CARD },
 });
 
 const t = useTranslations();
@@ -63,7 +66,7 @@ function watchProduct() {
 
 <template>
     <span v-if="target.watched" class="watch-offer watch-offer--done" :class="{ 'watch-offer--hero': hero, 'watch-offer--pop': justWatched }">{{ t('offers.watch.watched', { name: target.name }) }}</span>
-    <Link v-else-if="isGuest" :href="registerHref" :class="buttonClass">
+    <Link v-else-if="isGuest" :href="registerHref" :class="buttonClass" @click="trackWatchIntent(placement)">
         {{ target.productId ? t('offers.watch.product', { name: target.name }) : t('offers.watch.own') }}
     </Link>
     <button v-else-if="target.productId" type="button" :class="buttonClass" :disabled="processing" @click="watchProduct">

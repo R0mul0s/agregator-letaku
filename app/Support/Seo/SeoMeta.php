@@ -316,7 +316,7 @@ final class SeoMeta
 
     /**
      * Pravidlo pro roboty: veřejné stránky indexovat (kromě podmínek a zásad, R121), výsledky hledání ne (nekonečně
-     * kombinací, slabý obsah), produkt bez akcí ne (prázdná stránka), přihlášení
+     * kombinací, slabý obsah), další stránky výpisu ne (R192), produkt bez akcí ne (prázdná stránka), přihlášení
      * a registraci ne, vše ostatní ani sledovat. Týden bez slev (jen aktuální, archiv je jen se
      * slevami — R128) ne.
      *
@@ -328,7 +328,9 @@ final class SeoMeta
             return ($props['top'] ?? []) === [] && ($props['chainSections'] ?? []) === [] ? self::NOINDEX_FOLLOW : self::INDEX;
         }
         if ($page === 'home' || $this->isOffers($routeName)) {
-            if ($this->isFiltered($request)) {
+            // Další stránka výpisu (R192): stejný titulek jako první, ve výsledcích se neprokliká —
+            // robot ji dál projde a dojde po odkazech dál
+            if ($this->isFiltered($request) || $request->integer(OffersRequest::PAGE) > 1) {
                 return self::NOINDEX_FOLLOW;
             }
 

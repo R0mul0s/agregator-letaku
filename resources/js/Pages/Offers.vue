@@ -49,6 +49,7 @@ import { rememberSearch } from '@/lib/search';
 import { readStored, writeStored } from '@/lib/storage';
 import { updatedLabel } from '@/lib/updated';
 import { useCompactView } from '@/lib/viewMode';
+import { WATCH_PLACEMENT } from '@/lib/watchIntent';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 
@@ -636,7 +637,7 @@ onBeforeUnmount(() => liveSearch.cancel());
                             {{ productLead }}
                             {{ t('offers.product_hero.count', { count: productSummary.count }) }}
                         </p>
-                        <WatchOfferButton :target="productWatch" :urls="watchUrls" hero />
+                        <WatchOfferButton :target="productWatch" :urls="watchUrls" hero :placement="WATCH_PLACEMENT.HERO" />
                         <p v-if="!productWatch.watched" class="offers-hero__product-note">
                             {{ t('offers.product_hero.note', { name: productWatch.name }) }}
                         </p>
@@ -910,7 +911,12 @@ onBeforeUnmount(() => liveSearch.cancel());
             <div v-if="offers.data.length === 0" class="search-empty">
                 <EmptyState :text="filters.q ? t('search.empty_text', { text: filters.q }) : t('offers.empty')" />
                 <!-- Co teď v akci není, jde pohlídat — upozorní, až bude (R71) -->
-                <WatchOfferButton v-if="filters.q" :target="{ productId: null, name: filters.q.trim(), watched: false }" :urls="watchUrls" />
+                <WatchOfferButton
+                    v-if="filters.q"
+                    :target="{ productId: null, name: filters.q.trim(), watched: false }"
+                    :urls="watchUrls"
+                    :placement="WATCH_PLACEMENT.SEARCH"
+                />
             </div>
             <!-- Kompaktní řádky (R82): víc akcí na obrazovku, obchod u každého řádku -->
             <template v-else-if="compact">

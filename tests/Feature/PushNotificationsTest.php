@@ -248,7 +248,8 @@ describe('upozornění na nové akce', function (): void {
         $message = $sender->sent[0]['message'];
         expect($message->title)->toBe('V akci: Máslo')
             ->and($message->body)->toBe("Máslo 250 g — 39,90\u{00A0}Kč, Kaufland")
-            ->and($message->url)->toBe('/upozorneni/'.$this->user->notifications()->sole()->id)
+            // UTM (R192): návrat z upozornění GA pozná podle druhu upozornění
+            ->and($message->url)->toBe('/upozorneni/'.$this->user->notifications()->sole()->id.'?utm_source=notification&utm_medium=push&utm_campaign=new-offers')
             ->and($message->badge)->toBe(1)
             ->and($this->user->fresh()?->push_sent_at?->toDateTimeString())->toBe('2026-10-02 06:30:00');
     });
@@ -367,7 +368,7 @@ describe('upozornění na nové akce', function (): void {
             // Odkaz v textu (R175) do telefonu jen jako slova
             ->and($message->body)->toBe('Od dneška hlídáme i Makro v Mých obchodech.')
             ->and($message->tag)->toBe('announcement')
-            ->and($message->url)->toStartWith('/upozorneni/')
+            ->and($message->url)->toStartWith('/upozorneni/')->toEndWith('?utm_source=notification&utm_medium=push&utm_campaign=announcement')
             ->and($message->badge)->toBe(2);
     });
 

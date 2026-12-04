@@ -24,6 +24,7 @@ import { ABORTED, createLatestRequest } from '@/lib/latestRequest';
 import { discountPercent, MATCH_MAYBE, offerStoresLabel, packageLabel, startsLabel } from '@/lib/offer';
 import { closeOfferDetail, offerDetailState } from '@/lib/offerDetail';
 import { showStoresDialog } from '@/lib/storesDialog';
+import { WATCH_PLACEMENT } from '@/lib/watchIntent';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
@@ -122,7 +123,7 @@ const showHistory = computed(() => (history.value?.points?.length ?? 0) >= MIN_H
                     {{ t(offer.sourceIsLeaflet ? 'offers.source_leaflet' : 'offers.source') }}
                 </a>
                 <ShoppingToggle v-if="!offer.ended" :offer-id="offer.id" />
-                <WatchOfferButton v-if="canWatch" :target="offer.watchTarget" :urls="page.props.watchUrls" />
+                <WatchOfferButton v-if="canWatch" :target="offer.watchTarget" :urls="page.props.watchUrls" :placement="WATCH_PLACEMENT.DETAIL" />
                 <OfferShareButton :offer="offer" />
                 <!-- „Tohle ne“ a hlášení chyby jako všude jinde — tři tečky (R125, R163) -->
                 <OfferMenuButton :offer="offer" :watch-item="offerDetailState.watchItem" />

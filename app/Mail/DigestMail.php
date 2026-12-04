@@ -16,8 +16,10 @@ declare(strict_types=1);
 namespace App\Mail;
 
 use App\Domain\Account\MailingSubscriptions;
+use App\Enums\Campaign;
 use App\Enums\MailingList;
 use App\Models\User;
+use App\Support\CampaignUrl;
 use App\Support\CzechVocative;
 use App\Support\PriceFormatter;
 use App\Support\ShortDate;
@@ -85,10 +87,19 @@ class DigestMail extends Mailable
                 'more' => max(0, count($item['offers']) - $limit),
             ], $this->groups),
             'frequency' => $this->user->digest_frequency->label(),
-            'homeUrl' => route('home'),
-            'accountUrl' => route('account').'#souhrn',
+            // Odkazy do aplikace s UTM (R192) — odhlášení ne, je podepsané
+            'homeUrl' => $this->campaignUrl(route('home')),
+            'accountUrl' => $this->campaignUrl(route('account').'#souhrn'),
             'unsubscribeUrl' => $this->unsubscribeUrl(),
         ]);
+    }
+
+    /**
+     * Odkaz do aplikace s UTM souhrnu (R192), kampaň = frekvence souhrnu.
+     */
+    private function campaignUrl(string $url): string
+    {
+        return CampaignUrl::tag($url, Campaign::Digest, $this->user->digest_frequency->value);
     }
 
     /**
