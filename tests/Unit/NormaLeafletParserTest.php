@@ -4,7 +4,7 @@
  * Dlaždice PDF letáku Normy (R166) — strany 1, 3, 6 a 7 letáku 2026-44 (26. 10.–1. 11. 2026) a strana 4
  * letáku 2026-45: natočená cena složená ze znaků, ověření cenou za jednotku v závorce, sleva
  * s přeškrtnutou cenou, balení v názvu, platnost víkendové strany.
- * Strana 6 letáku 2026-49 z iLovePDF s menším písmem (R188).
+ * Strana 6 letáku 2026-49 z iLovePDF s menším písmem (R188) a 2026-51 z Adobe PDF Library s větším (R193).
  *
  * @author Roman Hlaváček
  *
@@ -142,4 +142,16 @@ it('přečte leták z iLovePDF s menším písmem — měřítko výšek vybere 
     // Leták z Distilleru zůstane u svých hranic — stejně akcí jako před měřítkem (na letáku 2026-48
     // by menší měřítko spojilo názvy dvou výrobků: „Krajanka Moje chvilka/Krémová zakysaná smetana“)
     expect(normaLeafletOffers('norma/pdf-2026-44-2026-10-25-strana-6.html'))->toHaveCount(21);
+});
+
+it('přečte leták s větším písmem z Adobe PDF Library (R193)', function (): void {
+    // Leták 2026-51: strana 708,7 b. široká, názvy 12,8 b. — nad hranicí názvu, s 1,0 i 0,89 z dlaždic nic
+    $offers = normaLeafletOffers('norma/pdf-2026-51-2026-12-06-strana-6.html', '2026-12-14');
+
+    expect($offers)->toHaveCount(22)
+        ->and($offers['Vinselekt Michlovský pozdní sběr'])
+        ->price->toBe(11990)
+        ->originalPrice->toBe(16990)
+        ->packageText->toBe('0,75 l')
+        ->and($offers['Magnesia přírodní']->price)->toBe(1490);
 });

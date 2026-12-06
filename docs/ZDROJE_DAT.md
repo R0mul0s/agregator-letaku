@@ -891,6 +891,7 @@ ověřenými akcemi** (R188): 2026-49 pak 96 ze 194, 2026-48 dál 90 z 196 s 1,0
 letáku 2026-48 dalo 0,89× o akci víc, ale spojilo názvy dvou výrobků („Krajanka Moje chvilka/Krémová zakysaná smetana“).
 Část přeškrtnutých cen iLovePDF z textové vrstvy vypustil — slevu u takové dlaždice ověřit nejde (dlaždice se štítkem slevy bez
 přeškrtnuté ceny se neuloží, R166); úprava pravidla by na letáku 2026-49 přidala jen 1 akci, proto zůstává.
+**Leták 2026-51 (od 14. 12. 2026) z Adobe PDF Library** (`Creator: Adobe Acrobat`, strana 708,7 × 1218,9 b. místo 722,8):výšky slov dlaždic naopak ~1,14× (názvy 12,8 b. místo 11,2, popis 9,3 místo 8,1) — názvy nad `NAME_MAX_HEIGHT` (12,6) az dlaždic nic, 6. 12. „jen 0 ověřených akcí“. `HEIGHT_SCALES` má i 1,14 (R193): 2026-51 75 ze 218, ostatní letákybeze změny (2026-48 90, 2026-49 96, 2026-50 z Acrobatu v běžné velikosti 89 s 1,0).
 
 ## COOP
 

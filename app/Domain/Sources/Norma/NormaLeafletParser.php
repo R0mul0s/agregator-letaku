@@ -77,11 +77,12 @@ final class NormaLeafletParser
     private const DETAIL_MAX_HEIGHT = 10.95;
 
     /**
-     * Měřítka hranic výšky názvu a popisu, která se na letáku zkusí: PDF z Acrobat Distilleru (1,0)
-     * a z iLovePDF (leták 2026-49: jiné metriky písma, výšky slov dlaždic ~0,89×, R188). Leták
-     * vezme měřítko s nejvíc ověřenými akcemi — každou ověřila cena za jednotku.
+     * Měřítka hranic výšky názvu a popisu, která se na letáku zkusí: PDF z Acrobat Distilleru (1,0),
+     * z iLovePDF (leták 2026-49: jiné metriky písma, výšky slov dlaždic ~0,89×, R188) a z Adobe PDF
+     * Library na užší straně (leták 2026-51: ~1,14×, názvy 12,8 b., R193). Leták vezme měřítko
+     * s nejvíc ověřenými akcemi — každou ověřila cena za jednotku.
      */
-    private const HEIGHT_SCALES = [1.0, 0.89];
+    private const HEIGHT_SCALES = [1.0, 0.89, 1.14];
 
     /** Slova jednoho řádku: odchylka horního okraje a největší mezera mezi slovy. */
     private const ROW_TOLERANCE = 1.5;
