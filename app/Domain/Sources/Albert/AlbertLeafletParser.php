@@ -73,6 +73,14 @@ final class AlbertLeafletParser
 
     private const DETAIL_MAX_HEIGHT = 11.5;
 
+    /**
+     * Měřítka hranic výšky názvu a popisu, která se na letáku zkusí: PDF z InDesignu (1,0) a PDF
+     * prošlé Ghostscriptem (leták 50SM 9.–15. 12. 2026: popis 8,9 místo 10,5, názvy 12,3 místo
+     * 14,6, ~0,85×, R194). Leták vezme měřítko s nejvíc ověřenými akcemi, při shodě první —
+     * jako u Normy (R188), měřítko platí pro celý leták.
+     */
+    private const HEIGHT_SCALES = [1.0, 0.85];
+
     /** Nejmenší výška korun akční ceny (31–50; „+ 1“ a body kreditu mají ~25 bez haléřů). */
     private const PRICE_MIN_HEIGHT = 24.0;
 
@@ -207,7 +215,8 @@ final class AlbertLeafletParser
 
     /**
      * Ověřené akce celého letáku; stejná akce na více stranách (titulní strana opakuje
-     * další, některé strany jsou v letáku dvakrát) se vrátí jednou — z první strany.
+     * další, některé strany jsou v letáku dvakrát) se vrátí jednou — z první strany. Leták se
+     * projde s každým měřítkem výšek písma (`HEIGHT_SCALES`) a vyhraje to s nejvíc ověřenými akcemi.
      *
      * @param  list<PdfPage>  $pages
      * @param  array{CarbonImmutable, CarbonImmutable}  $validity  Platnost letáku
@@ -216,30 +225,41 @@ final class AlbertLeafletParser
      */
     public function offers(array $pages, array $validity, string $pageUrl): array
     {
-        $this->resetTileCount();
-        $offers = [];
-        foreach ($pages as $page) {
-            foreach ($this->pageOffers($page, $validity, sprintf($pageUrl, $page->number)) as $offer) {
-                $offers[$offer->key()] ??= $offer;
+        $best = null;
+        $bestStats = null;
+        foreach (self::HEIGHT_SCALES as $scale) {
+            $this->resetTileCount();
+            $offers = [];
+            foreach ($pages as $page) {
+                foreach ($this->pageOffers($page, $validity, sprintf($pageUrl, $page->number), $scale) as $offer) {
+                    $offers[$offer->key()] ??= $offer;
+                }
+            }
+            if ($best === null || count($offers) > count($best)) {
+                $best = $offers;
+                $bestStats = $this->lastStats();
             }
         }
 
-        return array_values($offers);
+        $this->resetTileCount();
+        $this->countTiles($bestStats->candidates, $bestStats->verified);
+
+        return array_values($best);
     }
 
     /**
-     * Ověřené akce jedné stránky.
+     * Ověřené akce jedné stránky s daným měřítkem výšek písma.
      *
      * @param  array{CarbonImmutable, CarbonImmutable}  $validity  Platnost letáku
      * @return list<OfferData>
      */
-    private function pageOffers(PdfPage $page, array $validity, string $pageUrl): array
+    private function pageOffers(PdfPage $page, array $validity, string $pageUrl, float $scale): array
     {
         $words = $page->words();
         $prices = $this->prices($words);
         $big = array_values(array_filter($prices, fn (PdfBox $price): bool => $price->height() >= self::PRICE_MIN_HEIGHT));
         $crossedPrices = $this->crossedPrices($words);
-        $tiles = $this->tiles($words, [...$prices, ...$crossedPrices]);
+        $tiles = $this->tiles($words, [...$prices, ...$crossedPrices], $scale);
         $crossed = PdfLayout::nearest($big, $crossedPrices, $this->crossedDistance(...));
         $percents = PdfLayout::nearest($big, $this->percents($words), $this->percentDistance(...));
         $context = $this->validityContext($page, $validity);
@@ -495,13 +515,14 @@ final class AlbertLeafletParser
      *
      * @param  list<PdfWord>  $words
      * @param  list<PdfBox>  $prices  Ceny a přeškrtnuté ceny — jejich slova do textu dlaždice nepatří
+     * @param  float  $scale  Měřítko hranic výšky názvu a popisu (`HEIGHT_SCALES`)
      * @return list<PdfTile>
      */
-    private function tiles(array $words, array $prices): array
+    private function tiles(array $words, array $prices, float $scale): array
     {
         $text = array_values(array_filter($words, fn (PdfWord $word): bool => ! PdfLayout::isInside($word, $prices)));
-        $names = PdfLayout::rows(PdfLayout::byHeight($text, self::NAME_MIN_HEIGHT, self::NAME_MAX_HEIGHT), self::ROW_TOLERANCE, self::WORD_GAP);
-        $details = PdfLayout::rows(PdfLayout::byHeight($text, self::DETAIL_MIN_HEIGHT, self::DETAIL_MAX_HEIGHT), self::ROW_TOLERANCE, self::WORD_GAP);
+        $names = PdfLayout::rows(PdfLayout::byHeight($text, self::NAME_MIN_HEIGHT * $scale, self::NAME_MAX_HEIGHT * $scale), self::ROW_TOLERANCE, self::WORD_GAP);
+        $details = PdfLayout::rows(PdfLayout::byHeight($text, self::DETAIL_MIN_HEIGHT * $scale, self::DETAIL_MAX_HEIGHT * $scale), self::ROW_TOLERANCE, self::WORD_GAP);
 
         $usedNames = [];
         $usedDetails = [];

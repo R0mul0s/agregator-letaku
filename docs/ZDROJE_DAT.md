@@ -405,6 +405,10 @@ text s polohou dá `PdfTextReader` (pdftotext) a akce přidá do dávky letáku 
 - **Dlaždice:** název písmem ~14,6 b., pod ním popis ~10,5 b. s odrážkami — balení, cena za jednotku
   („100 ml = 33,27 Kč“, „1 ks od 4,99 Kč“, „1 dávka = 1,11 Kč“), „vybrané druhy“, „platí do 13. 10. 2026“
   a **▼ nejnižší cena za 30 dní** („▼ 44,90 Kč“ — není to akční cena, do popisu se neukládá).
+- **PDF prošlé Ghostscriptem** (`Producer: GPL Ghostscript`, leták SM 50/2026 od 9. 12. 2026) má menší výšky písma —
+  popis 8,9 b., názvy 12,3 b. (~0,85×), cenovky 27 b. — a s pevnými hranicemi z něj nevznikla žádná dlaždice (0 ověřených
+  ze 457). Parser zkusí celý leták s hranicemi výšek 1,0× i 0,85× (`HEIGHT_SCALES`, R194): 50SM 310 ověřených ze 457,
+  50HM a 49HM beze změny. Slova rozdělená na konci řádku („meruň- kovou“) parser nespojuje — ID akce je otisk názvu.
 - **Akční cena** ~31–50 b.: koruny a haléře jako dvě slova („49“ „90“, haléře menší a nahoře, někdy dva bloky)
   nebo „599,“ „-“. **Přeškrtnutá / běžná cena** („BĚŽNÁ CENA“ je obrázek) je jedno slovo bez dalšího za sebou:
   „69,90“, „169,-“, „1199,-/“. Sleva „- 50 %“ jsou tři slova; Albert procento uřezává (37,6 % → „- 37 %“).

@@ -5,7 +5,8 @@
  * (Mlynářské pečivo s aplikací): cena ověřená cenou za jednotku, sleva v procentech, cena
  * s aplikací, cena nad názvem, platnost z dlaždice a z oddílu „PLATÍ POUZE PÁ–NE“. Dlaždice
  * 1 kg / 1 ks bez ceny za jednotku (R107) na stranách 8, 14 a 19 letáku HM 41/2026 a 17 letáku SM,
- * cena mezi dlaždicí a sousedem s vlastní cenou (R142) na titulní straně letáku HM 42/2026.
+ * cena mezi dlaždicí a sousedem s vlastní cenou (R142) na titulní straně letáku HM 42/2026. Strana 6
+ * letáku SM 50/2026 prošlého Ghostscriptem s menším písmem (R194).
  *
  * @author Roman Hlaváček
  *
@@ -230,4 +231,19 @@ it('cenu v řádku mezi dvěma dlaždicemi přiřadí, když sousední dlaždice
     // Božkova, který má cenu ověřenou cenou za jednotku — dlaždice prvního kola sousedem zůstávají
     expect($offers)->not->toHaveKey('Losos čerstvý – filet s kůží')
         ->not->toHaveKey('Vepřová pečeně bez kosti – v celku');
+});
+
+it('přečte leták prošlý Ghostscriptem s menším písmem — měřítko výšek vybere leták (R194)', function (): void {
+    // Leták SM 50/2026: popis 8,9 b. místo 10,5, názvy 12,3 místo 14,6 — s hranicemi 1,0 ani jedna dlaždice
+    $offers = albertLeafletOffers(responseFixture('albert/pdf-50sm-2026-12-10-strana-6.html'));
+
+    expect($offers)->toHaveCount(6)
+        ->and($offers['Král Sýrů Hermelín'])
+        ->price->toBe(3490)
+        ->loyaltyPrice->toBe(2990)
+        ->originalPrice->toBe(5990)
+        ->packageText->toBe('120 g')
+        ->and($offers['Madeta Jihočeský tvaroh polotučný'])
+        ->price->toBe(1890)
+        ->originalPrice->toBe(2990);
 });
