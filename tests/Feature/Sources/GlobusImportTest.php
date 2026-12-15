@@ -12,6 +12,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Sources\Globus\GlobusParser;
 use App\Enums\Chain;
 use App\Enums\LeafletKind;
 use App\Enums\LoyaltyProgram;
@@ -118,6 +119,33 @@ it('slevu uloží s původní cenou a zboží na váhu za kilogram', function ()
         // Eidam je na druhé stránce katalogu
         ->and(globusOffer('Sýr Eidam 30%'))->price->toBe(11900);
 });
+
+it('balení opraví podle ceny za kilogram a počtu kusů v názvu (R196)', function (string $name, string $size, float $price, float $comparisonPrice, string $comparisonUnit, string $packageText, float $quantity): void {
+    $offer = app(GlobusParser::class)->offer([
+        'vanr' => '02286806000',
+        'name' => $name,
+        'sellUnitSizeText' => $size,
+        'productInHouse' => [
+            'priceType' => 'VKA0',
+            'actualPrice' => $price,
+            'priceValidFrom' => '2026-11-24T00:00:00.000+01:00',
+            'priceValidTo' => '2027-01-04T23:59:59.000+01:00',
+            'baseComparisonPrice' => $comparisonPrice,
+            'baseComparisonSaleUnitSizeText' => $comparisonUnit,
+        ],
+    ], []);
+
+    expect($offer)
+        ->packageText->toBe($packageText)
+        ->package->quantity->toBe($quantity);
+})->with([
+    // Skutečné položky z 15. 12. 2026
+    'sýr z pultu za cenu kilogramu' => ['Sýr Cheddar Red s jalapenjo 50% 100g', '100g', 299, 299, '1 kg', '1 kg', 1000.0],
+    'sýr opravdu za 100 g' => ['Sýr 100g', '100g', 29.9, 299, '1 kg', '100g', 100.0],
+    'multipack' => ['Pilsner Urquell 6x0,33l sklo', '0,33 l', 145.9, 73.69, '1,00 l', '6x0,33l', 1980.0],
+    // Chybný údaj obchodu u velkého balení balení nezmění
+    'dvoulitrová lahev' => ['Kvas Taras Chlebový 2l', '2l', 49.9, 49.9, '1,00 l', '2l', 2000.0],
+]);
 
 it('cenu s aplikací Můj Globus uloží vedle běžné, jen když je nižší', function (): void {
     fakeGlobus();

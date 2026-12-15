@@ -16,6 +16,12 @@ use App\Enums\PackageUnit;
 
 final class UnitPrice
 {
+    /** Skupina zboží na jeden kus — s balením po víc kusech se neporovnává. */
+    public const SINGLE_PIECE_GROUP = 'single-piece';
+
+    /** Skupina zboží bez balení — cenu za jednotku nemá. */
+    public const NO_PACKAGE_GROUP = '';
+
     /**
      * Cena za jednotku v haléřích; null, když chybí cena nebo množství.
      */
@@ -26,5 +32,18 @@ final class UnitPrice
         }
 
         return (int) round($price * $unit->unitPriceBase() / $quantity);
+    }
+
+    /**
+     * Skupina zboží, ve které jde porovnat cenu za jednotku: jednotka balení, jeden kus zvlášť
+     * (dílek stavebnice za 1 Kč se s jednou hračkou neporovnává, R195).
+     */
+    public static function comparisonGroup(?float $quantity, ?PackageUnit $unit): string
+    {
+        return match (true) {
+            $unit === null || $quantity === null || $quantity <= 0 => self::NO_PACKAGE_GROUP,
+            $unit === PackageUnit::Piece && $quantity === 1.0 => self::SINGLE_PIECE_GROUP,
+            default => $unit->value,
+        };
     }
 }

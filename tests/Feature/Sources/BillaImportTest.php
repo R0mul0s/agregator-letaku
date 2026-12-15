@@ -245,6 +245,36 @@ it('u váženého zboží s cenou za 100 g uloží cenu za kilogram (R195)', fun
         ->and($parser->catalogProduct($product, '')?->usualPrice)->toBe(18900);
 });
 
+it('u multipacku s velikostí jednoho kusu doplní počet z názvu, pokud neváží jako jeden kus (R196)', function (
+    string $name, string $amount, string $unit, float $weight, string $packageText, float $quantity,
+): void {
+    $product = [
+        'sku' => '82-375783',
+        'name' => $name,
+        'weight' => $weight,
+        'weightPieceArticle' => false,
+        'amount' => $amount,
+        'volumeLabelShort' => $unit,
+        'price' => [
+            'baseUnitShort' => 'l',
+            'basePriceFactor' => '1',
+            'regular' => ['perStandardizedQuantity' => 45980, 'tags' => ['pt-aktion'], 'value' => 22990],
+            'standard' => ['perStandardizedQuantity' => 57980, 'value' => 28990],
+        ],
+    ];
+    $day = CarbonImmutable::today();
+
+    expect(app(BillaParser::class)->offer($product, $day, $day, 'https://www.billa.cz/produkt/'))
+        ->price->toBe(22990)
+        ->packageText->toBe($packageText)
+        ->package->quantity->toBe($quantity);
+})->with([
+    // Skutečná balení a hmotnosti z 15. 12. 2026
+    'pivo s půllitrem' => ['Krušovice Bohém pivo ležák světlý 8 x 500ml + půllitr', '0.5', 'l', 5.1, '8 x 500ml', 4000.0],
+    'kapesníky na kusy' => ['BILLA Hygienické kapesníky 3-vrstvé 10 x 10 ks', '10', 'ks', 0.203, '10 x 10 ks', 100.0],
+    'karton, cena za kus' => ['ACTIVIA Kefír Borůvka 8x280g', '280', 'g', 0.302, '280 g', 280.0],
+]);
+
 it('akci jen z e-shopu označí a „přeškrtnutou“ cenu nižší než akční nebere jako slevu', function (): void {
     fakeBilla();
 

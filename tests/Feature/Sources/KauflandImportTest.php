@@ -190,6 +190,24 @@ it('balení delší než sloupec zkrátí a stažení neshodí (20. 10. 2026)', 
         ->and($packageText)->toStartWith('3,96 l=88 pracích dávek/')->toEndWith('…');
 });
 
+it('hmotnost zboží na váhu opraví podle ceny za kilogram (R196)', function (string $unit, string $basePrice, string $packageText, float $quantity): void {
+    // Borůvky z ukázky stojí 84,90 Kč
+    $page = str_replace('"basePrice":"(=1 kg 283,00)","unit":"300 g balení"', '"basePrice":"'.$basePrice.'","unit":"'.$unit.'"', responseFixture('kaufland/prehled-2026-10-02.html'));
+    Http::fake([KAUFLAND_OFFERS_URL => Http::response($page)]);
+
+    $this->artisan('letaky:import-offers', ['chain' => ['kaufland']])->assertSuccessful();
+
+    expect(kauflandOffer('00135885'))
+        ->package_text->toBe($packageText)
+        ->quantity->toBe($quantity)
+        ->unit->toBe(PackageUnit::Gram);
+})->with([
+    'steak za cenu kilogramu' => ['cena za 100 g', '(=1 kg 84,90)', '1 kg', 1000.0],
+    'mražená krůta za cenu kusu' => ['cena za 1 kg', '(=1 kg 24,97)', '3,4 kg', 3400.0],
+    'salám opravdu za 100 g' => ['cena za 100 g', '(=1 kg 849,00)', 'cena za 100 g', 100.0],
+    'cena za jinou jednotku' => ['cena za 100 g', '(=100 g 84,90)', 'cena za 100 g', 100.0],
+]);
+
 it('opakovaný import nabídky nezdvojí, jen aktualizuje', function (): void {
     Http::fake([KAUFLAND_OFFERS_URL => Http::response(responseFixture('kaufland/prehled-2026-10-02.html'))]);
 

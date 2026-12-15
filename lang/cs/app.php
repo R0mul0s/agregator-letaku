@@ -1801,6 +1801,31 @@ return [
             ],
             'chart_label' => 'Vývoj za posledních :count stažení: :values',
             'chart_gap' => 'nestaženo',
+            // Ceny za jednotku, které se liší od ostatních akcí produktu (R196)
+            'outliers' => [
+                'title' => 'Podezřelé ceny',
+                'intro' => 'Akce, které mají cenu za kilo, litr nebo kus výrazně jinou než ostatní akce téhož produktu. Bývá za tím špatně přečtená cena nebo balení, případně cizí zboží v produktu — to vyřadíte v katalogu. Některé ceny jsou v pořádku, třeba šafrán mezi kořením.',
+                'empty' => 'Žádné podezřelé ceny jsme nenašli.',
+                'kinds' => [
+                    'cheap' => 'Podezřele levné (:count)',
+                    'expensive' => 'Podezřele drahé (:count)',
+                ],
+                'shown' => 'Zobrazujeme :shown s největším rozdílem.',
+                'columns' => [
+                    'offer' => 'Akce',
+                    'product' => 'Produkt',
+                    'price' => 'Cena',
+                    'unit_price' => 'Za jednotku',
+                    'usual' => 'Obvykle',
+                    'ratio' => 'Rozdíl',
+                ],
+                'package' => 'za :package',
+                'similar' => 'a :count další se stejnou cenou|a :count další se stejnou cenou|a :count dalších se stejnou cenou',
+                'ratio' => [
+                    'cheap' => ':ratio× levnější',
+                    'expensive' => ':ratio× dražší',
+                ],
+            ],
         ],
 
         // Nejlepší slevy týdne (R128, Weekly.vue) — ISO týden po–ne, archiv po týdnech

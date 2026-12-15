@@ -893,6 +893,11 @@ return [
     | - v poslední den platnosti letáku se propad akcí nehlásí — obchod odebírá skončené akce (R176);
     |   akce letáku, které od porovnávaných stažení normálně skončily (valid_to před dneškem), se
     |   k dnešnímu počtu přičtou — trvalé dávky (e-shop Tesca, akční nabídka Globusu) po výměně týdne (R178).
+    |
+    | Podezřelé ceny (price_outliers, R196; jen přehled, upozornění nechodí): cena za jednotku aspoň
+    | min_ratio× nižší nebo vyšší než medián akcí produktu se stejnou jednotkou, a zároveň dál než
+    | spread_factor obvyklých rozptylů cen produktu. Produkt s méně než min_offers akcemi se
+    | neposuzuje, vypíše se nejvýš shown levných a shown drahých.
     */
     'data_quality' => [
         'history_runs' => 14,
@@ -904,6 +909,12 @@ return [
         'verified_baseline_days' => 14,
         'min_candidates' => 20,
         'special_leaflet_pattern' => '/katalog/iu',
+        'price_outliers' => [
+            'min_offers' => 5,
+            'min_ratio' => 3.0,
+            'spread_factor' => 3.5,
+            'shown' => 50,
+        ],
     ],
 
     /*

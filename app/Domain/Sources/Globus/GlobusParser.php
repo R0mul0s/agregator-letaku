@@ -40,6 +40,15 @@ final class GlobusParser
     /** Jednotky, u kterých `unitAmount` + `unitId` udává balení (zboží na váhu bez `sellUnitSizeText`). */
     private const MEASURED_UNITS = ['g', 'kg', 'ml', 'l'];
 
+    /** Údaj o balení zboží na váhu z pultu, i když cena platí za kilogram (sýry krájené z bochníku). */
+    private const DELI_PACKAGE_PATTERN = '/^100\s*g$/iu';
+
+    /** Jednotka, za kterou je `baseComparisonPrice`. */
+    private const KILOGRAM_PATTERN = '/^1(?:,00)?\s*kg$/iu';
+
+    /** Balení zboží prodávaného za cenu za kilogram. */
+    private const KILOGRAM_PACKAGE = '1 kg';
+
     /** Odrážky a konce řádků v popisu položky letáku („- dámská\n- různé barvy“). */
     private const DESCRIPTION_LINE_PATTERN = '/\s*\n\s*-?\s*|^\s*-\s*/u';
 
@@ -265,6 +274,8 @@ final class GlobusParser
 
     /**
      * Údaj o balení; zboží na váhu bez `sellUnitSizeText` dostane „1 kg“ z `unitAmount` a `unitId`.
+     * Dvě opravy podle dalších údajů Globusu (R196): „100g“ u zboží z pultu, jehož cena je zároveň
+     * cenou za kilogram, je „1 kg“, a velikost jednoho kusu multipacku se doplní o počet z názvu.
      *
      * @param  array<string, mixed>  $product
      */
@@ -272,7 +283,13 @@ final class GlobusParser
     {
         $text = Text::clean(is_string($product['sellUnitSizeText'] ?? null) ? $product['sellUnitSizeText'] : null);
         if ($text !== null) {
-            return $text;
+            $name = $product['name'] ?? null;
+
+            return match (true) {
+                $this->isPricedPerKilogram($product, $text) => self::KILOGRAM_PACKAGE,
+                is_string($name) => $this->packages->withPiecesFromName($text, $name),
+                default => $text,
+            };
         }
 
         $amount = $product['unitAmount'] ?? null;
@@ -282,6 +299,22 @@ final class GlobusParser
         }
 
         return null;
+    }
+
+    /**
+     * Je balení „100g“, ale cena zboží je stejná jako cena za kilogram, kterou Globus uvádí?
+     *
+     * @param  array<string, mixed>  $product
+     */
+    private function isPricedPerKilogram(array $product, string $packageText): bool
+    {
+        $inHouse = is_array($product['productInHouse'] ?? null) ? $product['productInHouse'] : [];
+        $comparisonUnit = $inHouse['baseComparisonSaleUnitSizeText'] ?? null;
+        $price = $this->halers($inHouse['actualPrice'] ?? null);
+
+        return preg_match(self::DELI_PACKAGE_PATTERN, $packageText) === 1
+            && is_string($comparisonUnit) && preg_match(self::KILOGRAM_PATTERN, trim($comparisonUnit)) === 1
+            && $price !== null && $price === $this->halers($inHouse['baseComparisonPrice'] ?? null);
     }
 
     /**

@@ -25,6 +25,7 @@ namespace App\Domain\Sources\Kaufland;
 
 use App\Domain\Offers\Data\LeafletData;
 use App\Domain\Offers\Data\OfferData;
+use App\Domain\Offers\Data\PackageSize;
 use App\Domain\Offers\Data\SourceBatch;
 use App\Domain\Offers\LocalCalendar;
 use App\Domain\Offers\Parsing\PackageParser;
@@ -36,6 +37,7 @@ use App\Enums\Chain;
 use App\Enums\LeafletKind;
 use App\Enums\LoyaltyProgram;
 use App\Enums\OfferType;
+use App\Enums\PackageUnit;
 
 final class KauflandOfferParser
 {
@@ -53,6 +55,14 @@ final class KauflandOfferParser
 
     /** Reklamní text místo názvu u nabídek s kartou („Tvoje cena s Kaufland XTRA“). */
     private const MARKETING_TITLE_PATTERN = '/kaufland/iu';
+
+    /** Zboží na váhu: cena platí za uvedenou hmotnost („cena za 100 g“). */
+    private const PRICED_BY_WEIGHT_PATTERN = '/^cena\s+za\s+[\d,.]+\s*k?g$/iu';
+
+    /** Cena za kilogram v `basePrice`: „(=1 kg 499,00)“. */
+    private const KILOGRAM_PRICE_PATTERN = '/^\(=\s*1\s*kg\s+(\d[\d\s]*,\d{2})\)$/iu';
+
+    private const GRAMS_PER_KILOGRAM = 1000;
 
     /** Parametr stránky nabídky s kategorií (hodnota = `name` kategorie). */
     private const CATEGORY_PARAMETER = 'kloffer-category';
@@ -283,7 +293,7 @@ final class KauflandOfferParser
         }
 
         $discount = $item['discount'] ?? null;
-        $unit = $this->optionalString($item, 'unit');
+        $unit = $this->packageText($item);
 
         return new OfferData(
             externalId: $this->string($item, 'klNr'),
@@ -305,6 +315,32 @@ final class KauflandOfferParser
             imageUrl: $this->optionalString($item, 'listImage'),
             sourceUrl: $this->offerUrl($sourceUrl, $category, $this->string($item, 'klNr')),
         );
+    }
+
+    /**
+     * Údaj o balení. U zboží na váhu bývá hmotnost špatně — steak „cena za 100 g“ stojí 499 Kč za
+     * kilogram a mražená krůta „cena za 1 kg“ 407,60 Kč za kus. Správná je cena za kilogram
+     * v `basePrice`, hmotnost se z ní a z ceny dopočítá (R196).
+     *
+     * @param  array<string, mixed>  $item
+     */
+    private function packageText(array $item): ?string
+    {
+        $text = $this->optionalString($item, 'unit');
+        $price = $this->prices->parseOptional($this->optionalString($item, 'formattedPrice'));
+        $stated = $this->packages->parse($text);
+
+        if ($text === null || $stated === null || $price === null
+            || preg_match(self::PRICED_BY_WEIGHT_PATTERN, trim($text)) !== 1
+            || preg_match(self::KILOGRAM_PRICE_PATTERN, trim((string) $this->optionalString($item, 'basePrice')), $matches) !== 1) {
+            return $text;
+        }
+
+        $actual = $this->packages->fromUnitPrice(new PackageSize(self::GRAMS_PER_KILOGRAM, PackageUnit::Gram), $price, $this->prices->parse($matches[1]));
+
+        return $actual === null || $actual->quantity === $stated->quantity
+            ? $text
+            : str_replace('.', ',', (string) ($actual->quantity / self::GRAMS_PER_KILOGRAM)).' kg';
     }
 
     /**

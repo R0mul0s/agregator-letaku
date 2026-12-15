@@ -87,7 +87,7 @@ Implementace: `app/Domain/Sources/Kaufland/KauflandOfferParser.php`.
 - Platnost `dateFrom` / `dateTo` je u kategorie i u položky. Kampaně (Víkend, Start týdne) mají kratší platnost.
 - `label` určuje typ akce. Skutečná sleva je `reducedPrice` a `halfPrice`. **`smallPrice` („AKCE! pouze“) a `specialItems` nemají původní cenu**, často jde o trvale nízkou cenu ([R8](ROZHODNUTI.md)).
 - Kaufland Card, od podzimu 2026 propagovaná jako **Kaufland XTRA** („Tvoje cena s Kaufland XTRA“): `customerType == "KDN"` a pole `loyalty*`. Ověřeno 25. 10. 2026 (R161): v datech nic nového (žádné pole ani logo XTRA), 29 z 799 akcí s cenou XTRA včetně nepotravin (Parkside, SilverCrest). V PDF letáku je štítek XTRA jen v obrázku stránky (stránka je celá JPEG s textovou vrstvou); v textu ho prozradí cena za jednotku „(*=100 g X: 11,94/ A: 13,27)“ (X = s XTRA, A = akční). Z ~20 dlaždic s XTRA v letáku 21.–27. 10. byly na webu všechny s cenou XTRA kromě dvou víkendových z titulní strany (Jihočeské máslo, slunečnicový olej, 23.–25. 10.), které na webu v neděli nebyly vůbec.
-- `basePrice` je text („(=1 l 21,27)“) a musí se parsovat.
+- `basePrice` je text („(=1 l 21,27)“) a musí se parsovat. U zboží na váhu je správná cena za kilogram tady, ne v `unit`: steak „cena za 100 g“ za 499 Kč má „(=1 kg 499,00)“, mražená krůta „cena za 1 kg“ za 407,60 Kč má „(=1 kg 119,89)“ — hmotnost se dopočítá (R196). Tvar „(=100 g …)“ se nečte.
 - **`unit` může vyjmenovat všechny varianty** (20. 10. 2026 Persil: „3,96 l=88 pracích dávek/ 3,6 l=80 pracích dávek/ … “, 129 znaků) — delší než sloupec `package_text` (100). Jediná taková akce shodila celé stažení („Data too long“); `BatchWriter` proto texty delší než sloupec zkrátí (`TEXT_LENGTHS`).
 - **Stejná položka je ve více kategoriích** (sortimentní a „Superkauf“), deduplikovat podle `klNr` a platnosti.
 - Názvy jsou často souhrnné: „Coca-Cola/Fanta/Sprite různé druhy“.
@@ -506,6 +506,9 @@ Detail produktu na webu: `https://www.billa.cz/produkt/{slug}` (`/produkty/` i `
   bere se `perStandardizedQuantity` (za kg) i u `standard`; `weightArticle` → `value` za kg, `amount` 1000 g.
   **Párky, klobásy a špekáčky** mají `baseUnitShort` „g“ a `basePriceFactor` „100“ — `perStandardizedQuantity` je pak za
   100 g (14,90 Kč) a na kilogram se násobí deseti (R195, ověřeno 15. 12. 2026; `lowestPrice` je za kg).
+- **Multipack (R196):** `amount` bývá velikost jednoho kusu („Krušovice … 8 x 500ml + půllitr“ → 0.5 l, chybná je pak
+  i `perStandardizedQuantity`) — počet se doplní z názvu. Zboží, které váží (`weight`, kg) jako jeden kus, je ale přepravní
+  karton a cena platí za kus („ACTIVIA Kefír Borůvka 8x280g“, 0,302 kg).
 - Balení `amount` + `volumeLabelShort` („0.7“ „l“ → 0,7 l). `descriptionShort` je vždy stejný jako název, popis se
   neukládá. Značka `brand.name`, kategorie `category`, obrázek `images[0]` ve variantě `-medium` (CDN jako Penny, R108).
 - Odznak `eshop-only` (~25) = akce jen v e-shopu → `online_only` (Billa má `has_eshop`, uživatel je může skrýt).
@@ -687,6 +690,9 @@ pásma se dvěma cenami (dvě nabídky v rámci pásma).
 - **Balení** `sellUnitSizeText`; zboží na váhu ho nemá (null nebo prázdné) — pak `unitAmount` + `unitId` (`1 kg`,
   cena je za kg). `unitId` `KS` s `unitAmount` 97 u čokolády 97 g je nesmysl, proto jen pro g/kg/ml/l. „40 dávek“,
   „111 praní“ balení nedají (cena za jednotku chybí).
+  **Chybné balení (R196):** sýry z pultu mají „100g“, ale `actualPrice` je cena za kilogram (stejná jako `baseComparisonPrice`
+  za „1 kg“) — uloží se 1 kg; multipack může mít velikost jednoho kusu („Pilsner Urquell 6x0,33l sklo“ → „0,33 l“), počet
+  se doplní z názvu. `baseComparisonPrice` jinak nebrat: u konzerv je za pevný podíl, u sad za kus a občas je chybná.
 - **Popis z letáku:** `description` katalogu je dlouhý reklamní text (Milka: „…z alpského mléka“) — hlídání „mléko“
   by ho chytalo. Místo něj se bere krátký `description` položky letáku se stejným EAN („různé druhy“,
   „- dámská\n- různé barvy“ → „dámská, různé barvy“), z něj `VariantNote`. Spárovalo se všech 913 položek katalogu.

@@ -35,6 +35,15 @@ final class PackageParser
     /** O kolik haléřů se může zaokrouhlená cena za jednotku lišit od skutečné. */
     private const ROUNDING_ERROR = 0.5;
 
+    /** Dárek přibalený ke zboží za „ + “ („… 8 x 0,5l (4l) + krýgl 0,5 l“) — začíná slovem, ne číslem. */
+    private const GIFT_SEPARATOR_PATTERN = '/\s\+\s+(?=\p{L})/u';
+
+    /**
+     * Nejvíc kusů, které obchod prodává jako jedno balení. Vyšší číslo v názvu („20x450g CEE“) je
+     * přepravní karton a cena platí za jeden kus.
+     */
+    private const MAX_MULTIPACK_PIECES = 12;
+
     /** Samotné „kus“ bez počtu (Lidl u ovoce a zeleniny) = 1 kus. */
     private const SINGLE_PIECE_PATTERN = '/^(kus|ks)$/iu';
 
@@ -78,13 +87,36 @@ final class PackageParser
 
     /**
      * Balení uvedené v názvu produktu (Tesco `title`) — bere poslední výskyt, balení bývá na konci.
+     * Velikost přibaleného dárku („+ sklenice 0,3 l“) se nebere, když má balení i zboží před ním (R196).
      */
     public function findInText(string $text): ?PackageSize
     {
-        preg_match_all(self::SIZE_PATTERN, $text, $matches, PREG_SET_ORDER);
-        $last = array_pop($matches);
+        $product = (preg_split(self::GIFT_SEPARATOR_PATTERN, $text, 2) ?: [$text])[0];
 
-        return $last === null ? null : $this->toSize($last[1], $last[2], $last[3]);
+        return $this->lastSize($product) ?? $this->lastSize($text);
+    }
+
+    /**
+     * Celé balení, když obchod udává jen velikost jednoho kusu („0,33 l“) a počet je v názvu
+     * („Pilsner Urquell 6x0,33l sklo“) — vrátí „6x0,33l“, jinak text beze změny (R196).
+     */
+    public function withPiecesFromName(?string $packageText, string $name): ?string
+    {
+        $piece = $this->parse($packageText);
+        if ($piece === null) {
+            return $packageText;
+        }
+
+        preg_match_all(self::SIZE_PATTERN, $name, $matches, PREG_SET_ORDER);
+        foreach ($matches as [$multipack, $pieces, $amount, $unit]) {
+            $size = $this->toSize('', $amount, $unit);
+            if ((int) $pieces > 1 && (int) $pieces <= self::MAX_MULTIPACK_PIECES
+                && $size?->unit === $piece->unit && $size->quantity === $piece->quantity) {
+                return $multipack;
+            }
+        }
+
+        return $packageText;
     }
 
     /**
@@ -120,6 +152,17 @@ final class PackageParser
         return $quantity < 1 || ($unit->unit === PackageUnit::Piece && $fewest !== $most)
             ? null
             : new PackageSize($quantity, $unit->unit);
+    }
+
+    /**
+     * Poslední balení v textu.
+     */
+    private function lastSize(string $text): ?PackageSize
+    {
+        preg_match_all(self::SIZE_PATTERN, $text, $matches, PREG_SET_ORDER);
+        $last = array_pop($matches);
+
+        return $last === null ? null : $this->toSize($last[1], $last[2], $last[3]);
     }
 
     /**

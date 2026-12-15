@@ -34,6 +34,7 @@ use App\Domain\Sources\Exceptions\SourceResponseChanged;
 use App\Enums\Chain;
 use App\Enums\LoyaltyProgram;
 use App\Enums\OfferType;
+use App\Enums\PackageUnit;
 use App\Support\PriceFormatter;
 use Carbon\CarbonImmutable;
 
@@ -49,6 +50,9 @@ final class BillaParser
     private const GRAM_BASE_UNIT = 'g';
 
     private const GRAMS_PER_KILOGRAM = 1000;
+
+    /** Nejmenší počet kusů multipacku — lehčí zboží je jeden kus (R196). */
+    private const MIN_MULTIPACK_PIECES = 2;
 
     public function __construct(
         private readonly PackageParser $packages,
@@ -250,7 +254,8 @@ final class BillaParser
     }
 
     /**
-     * Balení „0,7 l“, „250 g“, „10 ks“ z `amount` a `volumeLabelShort`.
+     * Balení „0,7 l“, „250 g“, „10 ks“ z `amount` a `volumeLabelShort`. U části multipacků je v `amount`
+     * velikost jednoho kusu („… 8 x 500ml + půllitr“) — počet se vezme z názvu (R196).
      *
      * @param  array<string, mixed>  $product
      */
@@ -259,6 +264,25 @@ final class BillaParser
         $amount = $product['amount'] ?? null;
         $unit = $product['volumeLabelShort'] ?? null;
 
-        return is_string($amount) && is_string($unit) ? Text::join(str_replace('.', ',', $amount), $unit) : null;
+        $name = $product['name'] ?? null;
+        $text = is_string($amount) && is_string($unit) ? Text::join(str_replace('.', ',', $amount), $unit) : null;
+
+        return is_string($name) && ! $this->weighsAsSinglePiece($product, $text) ? $this->packages->withPiecesFromName($text, $name) : $text;
+    }
+
+    /**
+     * Váží zboží jako jeden kus? Pak je počet v názvu přepravní karton („ACTIVIA Kefír Borůvka
+     * 8x280g“ váží 0,3 kg) a cena platí za kus. U balení na kusy se hmotnost porovnat nedá.
+     *
+     * @param  array<string, mixed>  $product
+     */
+    private function weighsAsSinglePiece(array $product, ?string $packageText): bool
+    {
+        $weight = $product['weight'] ?? null;
+        $piece = $this->packages->parse($packageText);
+
+        return (is_int($weight) || is_float($weight))
+            && $piece !== null && $piece->unit !== PackageUnit::Piece
+            && $weight * self::GRAMS_PER_KILOGRAM < self::MIN_MULTIPACK_PIECES * $piece->quantity;
     }
 }

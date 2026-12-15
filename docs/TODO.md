@@ -148,6 +148,14 @@ funkce, změřit, co lidé opravdu používají, a nepoužívané schovat nebo z
 - v detailu produktu ukázat, které slovo akci našlo, a náhled změny pravidel před uložením
 - přepočet automatického přiřazení po změně pravidel nechává staré přiřazení u skončených akcí (historie) — zvážit, jestli je přepočítat taky
 
+## Podezřelé ceny (R196) — rozšíření
+
+**Odkud:** první výpis 15. 12. 2026 na `/kvalita-dat`; chyby z něj jsou opravené, zbytek je převážně v pořádku.
+
+- **označit akci „cena je v pořádku“**, ať se správné ceny (šafrán, dárkové sady) v přehledu neopakují — až bude přehled obtěžovat
+- dárkové sady s více kusy různého zboží („šampon 400 ml a maska 300 ml“, „2× 0,75 l“ jen v popisu) mají balení podle jednoho z nich — cena za jednotku nedává smysl, šlo by ji u sad neukazovat
+- parfém na praní je v Aviváži záměrně (`parfém`), je ale několikrát dražší — zvážit vlastní produkt
+
 ## Upřesnění „různých druhů“
 
 **Odkud:** O5 v PLAN.md.

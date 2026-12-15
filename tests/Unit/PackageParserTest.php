@@ -52,6 +52,22 @@ it('najde balení v názvu produktu Tesco', function (string $title, ?float $qua
     'poslední údaj' => ['Persil Deep Clean Active Gel 66 praní 2,97l', 2970.0, PackageUnit::Milliliter],
     'kusy' => ['Tesco Čerstvá vejce M 10 ks', 10.0, PackageUnit::Piece],
     'zboží na váhu' => ['Mandarinky', null, null],
+    'přibalená sklenice (R196)' => ['Pilsner Urquell Pivo ležák světlý 6 x 0,33l (1,98l) + sklenice 0,3 l', 1980.0, PackageUnit::Milliliter],
+    'dárek bez velikosti' => ['Horal Pivo ležák světlé 1000ml + sklenice', 1000.0, PackageUnit::Milliliter],
+    'plus v názvu zboží' => ['Galbani Mozzarella + Protein 220g', 220.0, PackageUnit::Gram],
+    'součet kusů' => ['Trefl puzzle 1000 + 2000 ks', 2000.0, PackageUnit::Piece],
+]);
+
+it('k velikosti jednoho kusu doplní počet z názvu (R196)', function (?string $packageText, string $name, ?string $expected): void {
+    expect((new PackageParser)->withPiecesFromName($packageText, $name))->toBe($expected);
+})->with([
+    'multipack Globusu' => ['0,33 l', 'Pilsner Urquell 6x0,33l sklo', '6x0,33l'],
+    'jiný zápis jednotky (Billa)' => ['0,5 l', 'Krušovice Bohém pivo ležák světlý 8 x 500ml + půllitr', '8 x 500ml'],
+    'celé balení už v údaji' => ['1,98 l', 'Pivo 6 x 0,33l (1,98l)', '1,98 l'],
+    'jiná velikost v názvu' => ['0,75 l', 'Víno 2x0,2l', '0,75 l'],
+    'přepravní karton, cena za kus' => ['450 g', 'Aviko Original 20x450g CEE', '450 g'],
+    'bez násobku' => ['500 g', 'Mouka 500 g', '500 g'],
+    'bez balení' => [null, 'Pivo 6x0,33l', null],
 ]);
 
 it('z jednotky ceny udělá balení o jedné jednotce', function (string $label, ?float $quantity, ?PackageUnit $unit): void {

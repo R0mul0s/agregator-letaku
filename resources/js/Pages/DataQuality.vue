@@ -2,7 +2,8 @@
     Kvalita dat pro admina (R129) — po obchodech poslední stažení (stav, počet akcí, chyba)
     s vývojem za poslední stažení a tabulka letáků posledního stažení: kolik akcí přinesl,
     u letáků z PDF nebo SVG kolik nalezených cen parser ověřil, vývoj obojího a propad proti
-    obvyklému stavu (ten se hlásí i v centru upozornění). Data posílá DataQualityController.
+    obvyklému stavu (ten se hlásí i v centru upozornění). Nahoře podezřelé ceny (PriceOutliers,
+    R196). Data posílá DataQualityController.
 
     @author Roman Hlaváček
     @created 2026-10-10
@@ -11,6 +12,7 @@
 // Styly jen této stránky — Vite je dá do CSS stránky, ne do společného app.css (R170)
 import '../../scss/pages/_data-quality.scss';
 import ChainLogo from '@/Components/ChainLogo.vue';
+import PriceOutliers from '@/Components/PriceOutliers.vue';
 import Sparkline from '@/Components/Sparkline.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { formatNumber, formatRelativeTime } from '@/lib/format';
@@ -28,6 +30,8 @@ defineProps({
     chainReports: { type: Array, required: true },
     /** Kolik posledních stažení graf ukazuje. */
     historyRuns: { type: Number, required: true },
+    /** Akce s cenou mimo obvyklé ceny produktu [{ kind, total, items }] (R196). */
+    priceOutliers: { type: Array, required: true },
 });
 
 const t = useTranslations();
@@ -65,6 +69,8 @@ function issueOf(leaflet, kind) {
             <h1 class="page__title">{{ t('data_quality.title') }}</h1>
             <p class="page__subtitle">{{ t('data_quality.intro') }}</p>
         </header>
+
+        <PriceOutliers :groups="priceOutliers" />
 
         <section v-for="report in chainReports" :key="report.chain" class="quality-chain">
             <header class="quality-chain__header">

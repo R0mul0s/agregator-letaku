@@ -25,19 +25,12 @@ namespace App\Domain\Offers;
 
 use App\Enums\Chain;
 use App\Enums\OfferType;
-use App\Enums\PackageUnit;
 use App\Models\Offer;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 final class ProductOfferSummary
 {
-    /** Skupina akcí na jeden kus, která se neporovnává s balením po víc kusech. */
-    private const SINGLE_PIECE_GROUP = 'single-piece';
-
-    /** Skupina akcí bez balení — ceny za jednotku nemají. */
-    private const NO_PACKAGE_GROUP = '';
-
     /** Atribut požadavku se spočítaným shrnutím (+ ID produktu). */
     private const REQUEST_ATTRIBUTE = 'product-offer-summary.';
 
@@ -88,7 +81,7 @@ final class ProductOfferSummary
         // když je stejná jako cena (balení 1 ks, 1 kg), jen by se opakovala
         $unitPrice = $best->offer_type === OfferType::Multibuy || $perUnit === $bestPrice ? null : $perUnit;
         // „Od 69,90 Kč/kg“ i u balení 1 kg, jen u jednoho kusu by „/ks“ nic neřeklo
-        $isSinglePiece = self::comparisonGroup($best) === self::SINGLE_PIECE_GROUP;
+        $isSinglePiece = self::comparisonGroup($best) === UnitPrice::SINGLE_PIECE_GROUP;
 
         return [
             'count' => $offers->count(),
@@ -122,21 +115,17 @@ final class ProductOfferSummary
             ->first();
         $best = $group?->first();
 
-        return $best === null || self::comparisonGroup($best) !== self::NO_PACKAGE_GROUP
+        return $best === null || self::comparisonGroup($best) !== UnitPrice::NO_PACKAGE_GROUP
             ? $best
             : $offers->sortBy(fn (Offer $offer): ?int => self::publicPrice($offer))->first();
     }
 
     /**
-     * Skupina akcí, ve které jde porovnat cenu za jednotku: jednotka balení, jeden kus zvlášť.
+     * Skupina akcí, ve které jde porovnat cenu za jednotku (UnitPrice::comparisonGroup).
      */
     private static function comparisonGroup(Offer $offer): string
     {
-        return match (true) {
-            $offer->unit === null || $offer->quantity <= 0 => self::NO_PACKAGE_GROUP,
-            $offer->unit === PackageUnit::Piece && (float) $offer->quantity === 1.0 => self::SINGLE_PIECE_GROUP,
-            default => $offer->unit->value,
-        };
+        return UnitPrice::comparisonGroup($offer->quantity === null ? null : (float) $offer->quantity, $offer->unit);
     }
 
     /**
