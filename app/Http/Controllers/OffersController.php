@@ -30,6 +30,7 @@ use App\Domain\Offers\OfferPresenter;
 use App\Domain\Offers\OfferSearch;
 use App\Domain\Offers\PriceHistory;
 use App\Domain\Offers\ProductOfferSummary;
+use App\Domain\Offers\ProductPriceHistory;
 use App\Domain\Offers\SearchVocabulary;
 use App\Domain\Offers\UserPricing;
 use App\Enums\Chain;
@@ -57,7 +58,7 @@ class OffersController extends Controller
      * Zobrazí neskončené akce odpovídající hledání, v načteném rozsahu stránek. Stará adresa
      * jednoho obchodu nebo produktu (`?chain=lidl`, `?produkt=12`) přesměruje na čistou (R94).
      */
-    public function __invoke(OffersRequest $request, OfferSearch $search, OfferPresenter $presenter, PriceHistory $priceHistory, WatchTargets $watchTargets, SearchVocabulary $vocabulary, OfferPages $pages, OfferDepartments $departments, ProductOfferSummary $productSummary, UserPricing $pricing, ChainCatalog $chainCatalog, SearchMisses $misses): Response|RedirectResponse
+    public function __invoke(OffersRequest $request, OfferSearch $search, OfferPresenter $presenter, PriceHistory $priceHistory, WatchTargets $watchTargets, SearchVocabulary $vocabulary, OfferPages $pages, OfferDepartments $departments, ProductOfferSummary $productSummary, ProductPriceHistory $productHistory, UserPricing $pricing, ChainCatalog $chainCatalog, SearchMisses $misses): Response|RedirectResponse
     {
         abort_if($request->pathTarget() === null, HttpResponse::HTTP_NOT_FOUND);
         $cleanUrl = $this->cleanUrl($request, $pages);
@@ -196,6 +197,10 @@ class OffersController extends Controller
             'productSummary' => fn (): ?array => $productId !== null && $searchText === null && $offerFilters->chains === []
                 ? self::summaryProps($productSummary->for($productId))
                 : null,
+            // Historie cen produktu napříč obchody (R198) — za stejných podmínek jako shrnutí
+            'productHistory' => fn (): ?array => $productId !== null && $searchText === null && $offerFilters->chains === []
+                ? $productHistory->for($productId)
+                : null,
             // Odběr přes RSS (R149) — jen výpis jednoho obchodu nebo produktu
             'feedUrl' => OfferFeed::url(
                 $productId === null && count($chosenFilters->chains) === 1 ? $chosenFilters->chains[0] : null,
@@ -315,7 +320,7 @@ class OffersController extends Controller
      * Shrnutí akcí produktu pro červený pruh (R158): počet a nejvýhodnější akce podle ceny
      * za jednotku; null bez dnes platné akce. Ceny v haléřích, formátuje Vue.
      *
-     * @param  array{count: int, chains: list<Chain>, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null  $summary
+     * @param  array{count: int, chains: list<Chain>, group: string, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null  $summary
      * @return array{count: int, chainsCount: int, best: array{chain: string, price: int, unitPrice: int|null, unitKey: string|null}}|null
      */
     private static function summaryProps(?array $summary): ?array

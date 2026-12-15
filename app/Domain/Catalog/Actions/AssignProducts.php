@@ -5,7 +5,9 @@
  *
  * Automatická přiřazení se pokaždé spočítají znovu; ruční přiřazení (`is_manual`) a ruční
  * vyřazení (`offer_product_exclusions`) přepočet nemění. Skončené nabídky si přiřazení
- * nechávají jako historii (R10). Spouští se po importu obchodu a po uložení produktu.
+ * nechávají jako historii (R10). Spouští se po importu obchodu a po uložení produktu. Skončené
+ * nabídky za období historie cen přepočítá denní úklid, ale jen k produktům, kterým se od
+ * posledního přepočtu změnila pravidla (R198) — jinak by v historii zůstalo i vyloučené zboží.
  *
  * @author Roman Hlaváček
  *
@@ -22,6 +24,7 @@ use App\Domain\Matching\TextNormalizer;
 use App\Domain\Matching\WatchItemMatcher;
 use App\Domain\Matching\WatchRule;
 use App\Domain\Offers\LocalCalendar;
+use App\Domain\Offers\ProductPriceHistory;
 use App\Enums\Chain;
 use App\Models\Offer;
 use App\Models\OfferProduct;
@@ -70,6 +73,30 @@ final class AssignProducts
         OfferPrefilter::containingAny($offers, $rule->prefilterTerm());
 
         $this->assign($offers, new Collection([$product]), $this->currentOffers());
+    }
+
+    /**
+     * Přepočítá přiřazení skončených a stažených nabídek za období historie cen k produktům, které
+     * se od posledního přepočtu změnily (`history_assigned_at`). Vrátí počet přepočítaných produktů.
+     */
+    public function refreshHistory(): int
+    {
+        $products = Product::query()
+            ->where(fn (Builder $query) => $query->whereNull('history_assigned_at')->orWhereColumn('history_assigned_at', '<', 'updated_at'))
+            ->get();
+        if ($products->isEmpty()) {
+            return 0;
+        }
+
+        // Čas před přepočtem — produkt uložený během něj se přepočítá příště znovu
+        $startedAt = CarbonImmutable::now();
+        foreach (Chain::enabled() as $chain) {
+            $this->assign($this->endedOffers()->where('chain', $chain), $products);
+        }
+        // Bez modelu: zápis by posunul `updated_at` a produkt by se přepočítával každý den
+        Product::query()->whereKey($products->modelKeys())->toBase()->update(['history_assigned_at' => $startedAt]);
+
+        return $products->count();
     }
 
     /**
@@ -170,5 +197,19 @@ final class AssignProducts
     private function currentOffers(): Builder
     {
         return Offer::query()->active()->notExpired($this->calendar->today());
+    }
+
+    /**
+     * Skončené nebo obchodem stažené nabídky za období historie cen.
+     *
+     * @return Builder<Offer>
+     */
+    private function endedOffers(): Builder
+    {
+        $today = $this->calendar->today();
+
+        return Offer::query()
+            ->where('valid_to', '>=', ProductPriceHistory::firstWeek($today)->monday()->toDateString())
+            ->where(fn (Builder $query) => $query->where('valid_to', '<', $today->toDateString())->orWhereNotNull('withdrawn_at'));
     }
 }

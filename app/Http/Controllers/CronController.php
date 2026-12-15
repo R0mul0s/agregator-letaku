@@ -137,6 +137,8 @@ class CronController extends Controller
      */
     public function pruneSessions(CronRequest $request, RunMaintenance $maintenance): Response
     {
+        // Po změně pravidel celého katalogu přepočet historie trvá i minuty (R198)
+        $this->extendTimeLimit();
         $result = $maintenance();
 
         return $this->text(implode("\n", [
@@ -145,6 +147,7 @@ class CronController extends Controller
             __('app.maintenance.leaflet_stats_pruned', ['count' => $result['leaflet_stats']]),
             __('app.maintenance.watch_suggestions_pruned', ['count' => $result['watch_suggestions']]),
             __('app.maintenance.search_misses_pruned', ['count' => $result['search_misses']]),
+            __('app.maintenance.history_refreshed', ['count' => $result['history_products']]),
         ]));
     }
 

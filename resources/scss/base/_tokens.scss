@@ -247,6 +247,32 @@
     --offer-detail-image-height: 15rem;
     // Ceny v akcích v okně s detailem (R163) — výška pruhu
     --price-history-bar-height: 0.5rem;
+    // Historie cen produktu (R198) — rozměry grafu, stupnice s maskotem a pásku týdnů
+    --product-history-chart-height: 10rem;
+    --product-history-bar-max-width: 2rem;
+    --product-history-bubble-height: 3.75rem;
+    --product-history-mascot-size: 4.5rem;
+    --product-history-rail-height: 0.625rem;
+    --product-history-mark-size: 0.8rem;
+    --product-history-dot-height: 1rem;
+    --product-history-dot-gap: 2px;
+    --product-history-weeks-min-width: 5.5rem;
+    --font-size-product-history-price: 2rem;
+    // Dobrá cena zelená → vysoká červená, ostatní týdny neutrální
+    --color-product-history-low: #2f9e44;
+    --color-product-history-high: #d91f29;
+    --gradient-product-history-rail: linear-gradient(90deg, #2f9e44 0%, #f2b705 50%, #d91f29 100%);
+    --gradient-product-history-low: linear-gradient(180deg, #40c057 0%, #2f9e44 100%);
+    --gradient-product-history: radial-gradient(circle at 0 0, #fff1f0 0, transparent 45%);
+    --color-product-history-bar: #a3a9b6;
+    --color-product-history-dot: #e4e6eb;
+    --color-product-history-selected: rgb(31 34 42 / 6%);
+    --color-product-history-bubble: #1f222a;
+    --color-product-history-bubble-text: #ffffff;
+    // Pohyb: jízda maskota, růst sloupce a zpoždění dalšího
+    --product-history-drive-duration: 1.3s;
+    --product-history-grow-duration: 0.6s;
+    --product-history-stagger: 45ms;
     --watch-tile-min-width: 15rem;
     // Nákupní seznam (R61): řádek a zaškrtávátko dost velké pro palec v obchodě
     --shopping-row-min-height: 3rem;

@@ -80,6 +80,13 @@
     --color-info-border: #2d5a86;
     --gradient-offer-placeholder: linear-gradient(160deg, #23262d, #1f2228);
     --offer-placeholder-filter: brightness(0) invert(1);
+    // Historie cen produktu (R198): neutrální sloupce a pásek, bublina o stupeň světlejší než karta
+    --gradient-product-history: radial-gradient(circle at 0 0, #2a2226 0, transparent 45%);
+    --color-product-history-bar: #6b7280;
+    --color-product-history-dot: #32363f;
+    --color-product-history-selected: rgb(255 255 255 / 7%);
+    --color-product-history-bubble: #343943;
+    --color-product-history-bubble-text: #f1f3f5;
     // Křížek zapnutého filtru (R144) na tmavém štítku
     --color-active-filter-remove: rgb(255 255 255 / 10%);
     // Pořadí v žebříčku týdne (R143): světlé kolečko s tmavým číslem

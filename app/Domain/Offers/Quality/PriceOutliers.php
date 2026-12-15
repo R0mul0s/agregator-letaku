@@ -30,9 +30,6 @@ use stdClass;
 
 final class PriceOutliers
 {
-    /** Převod mediánu odchylek (MAD) na směrodatnou odchylku normálního rozdělení. */
-    private const MAD_TO_DEVIATION = 1.4826;
-
     public function __construct(private readonly LocalCalendar $calendar) {}
 
     /**
@@ -89,20 +86,13 @@ final class PriceOutliers
      */
     private function outliersOf(Collection $rows): array
     {
-        if ($rows->count() < config()->integer('letaky.data_quality.price_outliers.min_offers')) {
+        $spread = PriceSpread::of($rows->map(fn (stdClass $row): int => $row->unit_price));
+        if ($spread === null) {
             return [];
         }
 
-        $usual = (float) $rows->median('unit_price');
-        $deviation = fn (stdClass $row): float => abs(log($row->unit_price / $usual));
-        $spread = self::MAD_TO_DEVIATION * (float) $rows->map($deviation)->median();
-        $limit = max(
-            log(config()->float('letaky.data_quality.price_outliers.min_ratio')),
-            config()->float('letaky.data_quality.price_outliers.spread_factor') * $spread,
-        );
-
         return array_values($rows
-            ->filter(fn (stdClass $row): bool => $deviation($row) > $limit)
+            ->filter(fn (stdClass $row): bool => $spread->isOutlier($row->unit_price))
             ->map(fn (stdClass $row): PriceOutlier => new PriceOutlier(
                 offerId: (int) $row->id,
                 offerName: $row->name,
@@ -114,7 +104,7 @@ final class PriceOutliers
                 unit: $row->package_unit,
                 price: (int) $row->public_price,
                 unitPrice: $row->unit_price,
-                usualUnitPrice: (int) round($usual),
+                usualUnitPrice: (int) round($spread->usual),
             ))
             ->all());
     }

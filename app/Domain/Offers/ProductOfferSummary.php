@@ -42,7 +42,7 @@ final class ProductOfferSummary
     /**
      * Shrnutí dnes platných akcí produktu; null, když žádná neplatí.
      *
-     * @return array{count: int, chains: list<Chain>, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null
+     * @return array{count: int, chains: list<Chain>, group: string, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null
      */
     public function for(int $productId): ?array
     {
@@ -52,14 +52,14 @@ final class ProductOfferSummary
             $attributes->set($key, $this->build($productId));
         }
 
-        /** @var array{count: int, chains: list<Chain>, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null */
+        /** @var array{count: int, chains: list<Chain>, group: string, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null */
         return $attributes->get($key);
     }
 
     /**
      * Spočítá shrnutí z akcí v pořadí výpisu produktu (od nejnižší ceny za jednotku).
      *
-     * @return array{count: int, chains: list<Chain>, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null
+     * @return array{count: int, chains: list<Chain>, group: string, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null
      */
     private function build(int $productId): ?array
     {
@@ -86,6 +86,8 @@ final class ProductOfferSummary
         return [
             'count' => $offers->count(),
             'chains' => array_values(array_filter(Chain::cases(), fn (Chain $chain): bool => in_array($chain->value, $present, true))),
+            // Skupina, ve které se ceny porovnávají — stejnou drží historie cen produktu (R198)
+            'group' => self::comparisonGroup($best),
             'from' => [
                 'price' => $perUnit ?? $bestPrice,
                 'unitKey' => $perUnit === null || $isSinglePiece ? null : $best->unit?->unitPriceKey(),

@@ -1,0 +1,590 @@
+// Historie cen produktu napříč obchody (R198) — na stránce produktu nad výpisem akcí: dnešní cena
+// s nakloněnou cenovkou, stupnice nejníž → nejvýš s maskotem, sloupce týdnů s bublinou a pásky
+// týdnů obchodů. Pohyb spustí třída --visible každé části, až se ukáže: maskot dojede na dnešní
+// cenu a poskočí cenovka, sloupce vyrostou zleva, pásky se vybarví. Na telefonu je vše pod sebou.
+//
+// @author Roman Hlaváček
+// @created 2026-12-15
+
+@use '../abstracts/mixins' as *;
+
+.product-history {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4) var(--space-5);
+    margin-top: var(--space-4);
+    background: var(--gradient-product-history), var(--color-surface);
+
+    @include from-md {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    &__summary {
+        min-width: 0;
+    }
+
+    // Rychlostní čárky z loga před malým nadpisem
+    &__eyebrow {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin: 0 0 var(--space-1);
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-bold);
+
+        &::before {
+            @include speed-lines;
+        }
+    }
+
+    &__title {
+        margin-bottom: var(--space-3);
+    }
+
+    // === Dnešní cena a cenovka ===
+    &__now {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+    }
+
+    &__price {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+    }
+
+    &__price-label,
+    &__above {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    &__price-value {
+        color: var(--color-price);
+        font-size: var(--font-size-product-history-price);
+        font-weight: var(--font-weight-black);
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+
+    &__none {
+        margin: 0;
+        font-size: var(--font-size-card-title);
+        font-weight: var(--font-weight-bold);
+    }
+
+    // Naskočí, až maskot dojede
+    &__sticker {
+        padding: var(--space-1) var(--space-3);
+        background: var(--color-bg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-sm);
+        font-weight: var(--font-weight-black);
+        opacity: 0;
+        transform: scale(0.4);
+        transition:
+            opacity var(--duration-medium) var(--ease-out) var(--product-history-drive-duration),
+            transform var(--duration-pop) var(--ease-spring) var(--product-history-drive-duration);
+
+        &--lowest {
+            background: var(--gradient-brand);
+            border-color: transparent;
+            box-shadow: var(--shadow-card);
+            color: var(--color-on-brand);
+            font-size: var(--font-size-sticker);
+        }
+
+        &--good {
+            background: var(--color-success-soft);
+            border-color: transparent;
+            color: var(--color-success-text);
+        }
+    }
+
+    &__summary--visible &__sticker {
+        opacity: 1;
+        transform: rotate(var(--sticker-rotation));
+    }
+
+    // === Stupnice nejníž → nejvýš ===
+    // Pruh s maskotem (&__cart) při jízdě přesahuje vpravo — oříznout, ať stránka nejde posunout do strany
+    &__scale {
+        margin-top: var(--space-3);
+        overflow-x: clip;
+    }
+
+    // Nahoře místo pro maskota; po stranách půl maskota, ať na krajích nepřečnívá kartu
+    &__road {
+        position: relative;
+        height: var(--product-history-rail-height);
+        margin: var(--product-history-mascot-size) calc(var(--product-history-mascot-size) / 2) 0;
+
+        // Barevný pruh přes celou šířku karty, i pod krajními polohami maskota
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0 calc(var(--product-history-mascot-size) / -2);
+            background: var(--gradient-product-history-rail);
+            border-radius: var(--radius-pill);
+        }
+    }
+
+    &__usual-mark {
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        left: var(--product-history-position);
+        width: var(--product-history-mark-size);
+        height: var(--product-history-mark-size);
+        background: var(--color-surface);
+        border: 2px solid var(--color-text);
+        border-radius: 2px;
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    // Pruh přes celou šířku stupnice, který se posouvá o procenta své šířky — stačí transform.
+    // Vyjíždí z drahého konce: čím dál dojede, tím je dnešní cena lepší.
+    &__cart {
+        position: absolute;
+        z-index: 2;
+        bottom: 100%;
+        left: 0;
+        width: 100%;
+        transform: translateX(100%);
+        transition: transform var(--product-history-drive-duration) var(--ease-out);
+        pointer-events: none;
+    }
+
+    &__summary--visible &__cart {
+        transform: translateX(var(--product-history-position));
+    }
+
+    &__mascot {
+        display: block;
+        width: var(--product-history-mascot-size);
+        height: auto;
+        margin-left: calc(var(--product-history-mascot-size) / -2);
+    }
+
+    // Košík cestou lehce drncá a po dojezdu se usadí
+    &__summary--visible &__mascot {
+        animation: product-history-drive var(--product-history-drive-duration) var(--ease-out);
+    }
+
+    &__stats {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-2);
+        margin: var(--space-2) 0 0;
+    }
+
+    &__stat {
+        dt {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            color: var(--color-text-muted);
+            font-size: var(--font-size-xs);
+        }
+
+        dd {
+            margin: 0;
+            font-weight: var(--font-weight-bold);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        // Značka u popisku odpovídá barvě konce a kosočtverci na stupnici
+        dt::before {
+            content: '';
+            width: var(--space-2);
+            height: var(--space-2);
+            border-radius: 50%;
+        }
+
+        &--lowest dt::before {
+            background: var(--color-product-history-low);
+        }
+
+        &--usual dt::before {
+            background: var(--color-surface);
+            border: 2px solid var(--color-text);
+            border-radius: 1px;
+            transform: rotate(45deg) scale(0.85);
+        }
+
+        &--highest dt::before {
+            background: var(--color-product-history-high);
+        }
+    }
+
+    &__text {
+        margin: var(--space-3) 0 0;
+        color: var(--color-text-muted);
+        overflow-wrap: anywhere;
+    }
+
+    // === Sloupce týdnů ===
+    &__figure {
+        display: flex;
+        flex-direction: column;
+        margin: 0;
+        min-width: 0;
+    }
+
+    &__caption {
+        margin-bottom: var(--space-2);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__bubble {
+        position: relative;
+        background: var(--color-product-history-bubble);
+        border-radius: var(--radius-md);
+        color: var(--color-product-history-bubble-text);
+
+        // Šipka jede za vybraným sloupcem
+        &::after {
+            content: '';
+            position: absolute;
+            top: calc(100% - var(--space-1));
+            left: var(--product-history-pointer);
+            width: var(--space-2);
+            height: var(--space-2);
+            background: inherit;
+            border-radius: 0 0 2px;
+            transform: translateX(-50%) rotate(45deg);
+            transition: left var(--duration-medium) var(--ease-spring);
+        }
+    }
+
+    // Klíč podle týdne — obsah se při změně znovu prolne
+    &__bubble-body {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--product-history-bubble-height);
+        padding: var(--space-2);
+        animation: product-history-swap var(--duration-medium) var(--ease-out);
+
+        @include from-md {
+            padding-inline: var(--space-3);
+        }
+    }
+
+    // Cena se nikdy nezalomí, ustoupí jí týden — výška bubliny se tak mezi týdny nemění a graf neposkočí
+    &__bubble-text {
+        display: grid;
+        flex: 1 0 auto;
+        white-space: nowrap;
+    }
+
+    // Vlastní šířka nula: dlouhý název bublinu neroztáhne, zkrátí se podle místa
+    &__bubble-offer {
+        width: 0;
+        min-width: 100%;
+        overflow: hidden;
+        font-size: var(--font-size-xs);
+        text-overflow: ellipsis;
+    }
+
+    &__bubble-range {
+        align-self: flex-start;
+        font-size: var(--font-size-xs);
+        text-align: right;
+    }
+
+    // Na širším displeji graf vyplní výšku levého sloupce karty
+    &__chart {
+        display: flex;
+        flex: 1;
+        min-height: var(--product-history-chart-height);
+        margin: 0;
+        padding: var(--space-3) 0 0;
+        list-style: none;
+    }
+
+    &__column {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    // Tlačítko je celý sloupec grafu — klepnout jde i nad nízký sloupec
+    &__week {
+        display: flex;
+        flex: 1;
+        align-items: flex-end;
+        justify-content: center;
+        width: 100%;
+        padding: 0 2px;
+        background: none;
+        border: 0;
+        border-bottom: 2px solid var(--color-border);
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        cursor: pointer;
+        transition: background-color var(--duration-fast) var(--ease-out);
+
+        &:focus-visible {
+            @include focus-ring;
+        }
+
+        &--selected {
+            background: var(--color-product-history-selected);
+        }
+    }
+
+    // Výška z ceny (vlastní vlastnost --product-history-bar); vyroste odspodu, sloupec po sloupci
+    &__bar {
+        display: block;
+        width: 100%;
+        max-width: var(--product-history-bar-max-width);
+        height: var(--product-history-bar);
+        background: var(--color-product-history-bar);
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform var(--product-history-grow-duration) var(--ease-out);
+        transition-delay: calc(var(--product-history-index) * var(--product-history-stagger));
+    }
+
+    &__figure--visible &__bar {
+        transform: none;
+    }
+
+    // Týden bez akce: tečka na ose
+    &__empty {
+        width: var(--space-1);
+        height: var(--space-1);
+        margin-bottom: var(--space-1);
+        background: var(--color-product-history-bar);
+        border-radius: 50%;
+    }
+
+    &__week--lowest &__bar {
+        background: var(--gradient-product-history-low);
+    }
+
+    // Tento týden v barvě značky, i když je zároveň nejlevnější — to řekne cenovka
+    &__week--current &__bar {
+        background: var(--gradient-brand);
+    }
+
+    // Datum jen u každého třetího týdne a u tohoto — dvanáct dat by se na telefonu překrývalo
+    &__date {
+        display: block;
+        visibility: hidden;
+        margin-top: var(--space-1);
+        color: var(--color-text-muted);
+        font-size: var(--font-size-xs);
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    &__column:nth-last-child(3n + 1) &__date {
+        visibility: visible;
+    }
+
+    &__column:last-child &__date {
+        color: var(--color-text);
+        font-weight: var(--font-weight-bold);
+    }
+
+    // === Obchody ===
+    &__details {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--color-border);
+    }
+
+    // Řádek se šipkou, která se po rozbalení otočí (jako Časté dotazy)
+    &__toggle {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding-top: var(--space-3);
+        font-weight: var(--font-weight-bold);
+        list-style: none;
+        cursor: pointer;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: '';
+            flex: none;
+            width: var(--space-2);
+            height: var(--space-2);
+            margin: 0 var(--space-1) 0 auto;
+            border-right: calc(var(--svg-stroke-icon) * 1px) solid currentcolor;
+            border-bottom: calc(var(--svg-stroke-icon) * 1px) solid currentcolor;
+            transform: rotate(45deg);
+            transition: transform var(--duration-medium) var(--ease-spring);
+        }
+    }
+
+    &__details[open] &__toggle::after {
+        transform: rotate(-135deg);
+    }
+
+    &__details[open] &__chains {
+        animation: product-history-reveal var(--duration-toast) var(--ease-out);
+    }
+
+    &__table {
+        width: 100%;
+        margin-top: var(--space-2);
+        border-collapse: collapse;
+
+        th,
+        td {
+            padding: var(--space-2) var(--space-1);
+            vertical-align: middle;
+        }
+
+        tr + tr > * {
+            border-top: 1px solid var(--color-border);
+        }
+    }
+
+    &__chain {
+        width: 1%;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    // Na širším displeji pásek s počtem vedle sebe, na telefonu počet pod páskem
+    &__offered {
+        @include from-md {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+    }
+
+    // Pásek týdnů: plný = v akci, šedý = ne, čárkovaný = obchod jsme ještě nesledovali
+    &__strip {
+        display: flex;
+        flex: 1;
+        gap: var(--product-history-dot-gap);
+    }
+
+    &__dot {
+        flex: 1 1 0;
+        height: var(--product-history-dot-height);
+        overflow: hidden;
+        background: var(--color-product-history-dot);
+        border-radius: 3px;
+
+        &--unknown {
+            background: none;
+            border: 1px dashed var(--color-border);
+        }
+
+        // Týdny v akci se vybarví zleva, řádek po řádku
+        &--on::before {
+            content: '';
+            display: block;
+            height: 100%;
+            background: var(--gradient-brand);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform var(--duration-pop) var(--ease-out);
+            transition-delay: calc((var(--product-history-index) + var(--product-history-row)) * var(--product-history-stagger));
+        }
+    }
+
+    &__chains--visible &__dot--on::before {
+        transform: none;
+    }
+
+    &__weeks,
+    &__last,
+    &__note {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-xs);
+    }
+
+    &__weeks {
+        display: block;
+        margin-top: var(--space-1);
+
+        // Stejná šířka u všech řádků — pásky pak končí pod sebou
+        @include from-md {
+            flex: none;
+            min-width: var(--product-history-weeks-min-width);
+            margin-top: 0;
+        }
+    }
+
+    &__lowest {
+        width: 1%;
+        text-align: right;
+        white-space: nowrap;
+
+        strong {
+            display: block;
+            font-variant-numeric: tabular-nums;
+
+            // Na nejužších telefonech by na pásek týdnů nezbylo místo
+            @include below-md {
+                font-size: var(--font-size-sm);
+            }
+        }
+    }
+
+    &__note {
+        margin: var(--space-3) 0 0;
+    }
+}
+
+@keyframes product-history-drive {
+    0%,
+    30%,
+    60% {
+        rotate: -4deg;
+    }
+
+    15%,
+    45% {
+        rotate: 3deg;
+    }
+
+    80% {
+        rotate: 5deg;
+    }
+
+    100% {
+        rotate: 0deg;
+    }
+}
+
+@keyframes product-history-swap {
+    from {
+        opacity: 0;
+        transform: translateY(var(--space-1));
+    }
+}
+
+@keyframes product-history-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(calc(-1 * var(--space-2)));
+    }
+}
+
+// Omezený pohyb: přechody vypíná _reset.scss, animace tady
+@media (prefers-reduced-motion: reduce) {
+    .product-history {
+        .product-history__summary--visible .product-history__mascot,
+        .product-history__bubble-body,
+        .product-history__details[open] .product-history__chains {
+            animation: none;
+        }
+    }
+}

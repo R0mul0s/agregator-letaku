@@ -38,7 +38,7 @@ v [PLAN.md](PLAN.md). Větší celky se z toho stávají etapou.
 
 **Odkud:** R10 v PLAN.md. Nabídky se nemažou.
 
-- ceny v akcích **jedné položky obchodu** v okně s detailem akce hotové (R163, řádky od nejnovější) — dál: nejnižší cena po týdnech napříč obchody (produkt katalogu přes `offer_product`, hlídaná položka) nebo jedné položky obchodu (`chain` + `external_id`); data jsou až od 2. 10. 2026 (5. 10. mělo víc cen jen 4 položky z ~10 600), vrátit se k tomu za pár týdnů. Srovnání s dřívějšími akcemi stejné položky je hotové (R59)
+- ceny v akcích jedné položky obchodu v okně s detailem akce (R163) a historie produktu napříč obchody na jeho stránce (R198) hotové — dál: totéž u hlídané položky v Hlídám („teď nejlevněji za 12 týdnů“ i v upozornění), filtr obchodů v grafu, historie toaletního papíru a dalšího zboží bez balení
 - „je tahle akce opravdu výhodná?“ hotové (R59) — dál: srovnání i s **běžnou cenou mimo akci** — dnes ji nemáme vůbec, jen přeškrtnutou cenu u části akcí (Tesco skoro nikdy). Nejlevněji Billa: celý katalog (~12 tisíc produktů) už stahujeme a ceny mimo akci zahazujeme — tabulka změn ceny podle SKU (ukládat jen změny); Tesco e-shop a Globus katalog by chtěly víc požadavků (rozbor 25. 10. 2026). Pak čára běžné ceny v přehledu cen v akcích (R163) a „o 20 % levněji než obvykle“
 - Penny a Albert uvádějí nejnižší cenu za 30 dní, dá se uložit jako další údaj
 
@@ -146,7 +146,6 @@ funkce, změřit, co lidé opravdu používají, a nepoužívané schovat nebo z
 - akce Tesca mají v e-shopu i polici stromu (`superDepartmentName`, `departmentName`; regál a police jde doplnit do dotazu) — zařadit je do kategorií rovnou, bez pravidel
 - filtr podle kategorie ve Všech akcích a procházení katalogu stromem
 - v detailu produktu ukázat, které slovo akci našlo, a náhled změny pravidel před uložením
-- přepočet automatického přiřazení po změně pravidel nechává staré přiřazení u skončených akcí (historie) — zvážit, jestli je přepočítat taky
 
 ## Podezřelé ceny (R196) — rozšíření
 
@@ -197,7 +196,7 @@ funkce, změřit, co lidé opravdu používají, a nepoužívané schovat nebo z
 - **„Kam dnes na nákup?“** — z nákupního seznamu nebo hlídaných položek spočítat, ve kterém obchodě (nebo kombinaci dvou) vyjde nákup nejlevněji a kolik se ušetří; podklad je cena za jednotku a `UserPricing`. Odliší nás od agregátorů: ne „kde je co v akci“, ale „kam jít“
 - **cílová cena u hlídané položky** — „ozvi se, až bude máslo pod 180 Kč/kg“ (cena za jednotku); dnes jen minimální sleva pro celý účet (R41). Méně, ale trefnějších upozornění
 - „Tohle ne“ a hlášení chyb hotové (R125) — dál: z hlášení rovnou opravit akci (ručně přepsat cenu nebo ji skrýt všem), e-mail adminovi při novém hlášení (upozornění v telefonu je hotové), poděkovat uživateli v centru upozornění, až je hlášení vyřešené
-- **jak často bývá zboží v akci** — „Máslo bývá v Lidlu v akci zhruba každé 3 týdny, naposledy 28. 9.“; navazuje na „Vyplatí se počkat“ (R76) a graf ceny (*Historie a porovnání cen*), smysl má až s historií za několik týdnů
+- jak často bývá zboží v akci je na stránce produktu po obchodech (R198) — dál: odhad „příště asi za 2 týdny“, až bude historie přes půl roku, a propojení s „Vyplatí se počkat“ (R76)
 - Nejlepší slevy týdne hotové (R128) — dál: vlastní obrázek pro sdílení (OG) s číslem týdne a třemi nejvyššími slevami, příspěvek na sociální sítě v pondělí
 - přehled kvality dat hotový (R129) — dál: nesoulad se štítkem slevy jako další číslo statistiky, porovnání nového letáku s předchozími letáky stejné řady (velikost), propad u Kauflandu po prodejnách (počet seznamů akcí prodejen)
 

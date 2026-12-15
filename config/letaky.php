@@ -722,6 +722,11 @@ return [
     */
     'price_history' => [
         'weeks' => 12,
+        // Historie cen produktu napříč obchody (R198) se ukáže, až když byl v akci aspoň v tolika týdnech
+        'product_min_weeks' => 4,
+        // U zboží po jednom kusu jen s podobnými cenami (rozptyl jako násobek mediánu, PriceSpread::$ratio) —
+        // avokádo 1,2, kiwi 1,3, ale LEGO 1,8 a nářadí 3,9 jsou směs různých věcí
+        'single_piece_max_spread' => 1.5,
     ],
 
     /*

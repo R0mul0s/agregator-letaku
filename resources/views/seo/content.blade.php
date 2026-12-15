@@ -37,6 +37,10 @@
 
             @case('Offers')
                 <p>{{ $seo['description'] }}</p>
+                {{-- Historie cen produktu (R198) — vlastní údaj, který v letácích není --}}
+                @if (! empty($props['productHistory']))
+                    @include('seo.history', ['history' => $props['productHistory'], 'name' => $props['productWatch']['name'] ?? ''])
+                @endif
                 @include('seo.offers', ['offers' => $props['offers']['data'] ?? [], 'title' => __('app.seo.content.offers_title')])
                 @if (! empty($props['pagination']['nextUrl']))
                     <p><a href="{{ $props['pagination']['nextUrl'] }}">{{ __('app.seo.content.next_page') }}</a></p>

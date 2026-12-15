@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $exclude_keywords
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
+ * @property CarbonImmutable|null $history_assigned_at
  */
 class Product extends Model
 {
@@ -54,6 +55,7 @@ class Product extends Model
         return [
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
+            'history_assigned_at' => 'immutable_datetime',
         ];
     }
 

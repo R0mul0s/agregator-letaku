@@ -30,6 +30,7 @@ import InstallPrompt from '@/Components/InstallPrompt.vue';
 import OfferCard from '@/Components/OfferCard.vue';
 import OfferRow from '@/Components/OfferRow.vue';
 import Pagination from '@/Components/Pagination.vue';
+import ProductPriceHistory from '@/Components/ProductPriceHistory.vue';
 import ScrollRow from '@/Components/ScrollRow.vue';
 import SearchSuggest from '@/Components/SearchSuggest.vue';
 import ShoppingToggle from '@/Components/ShoppingToggle.vue';
@@ -122,6 +123,8 @@ const props = defineProps({
     productWatch: { type: Object, default: null },
     /** Shrnutí dnes platných akcí produktu { count, chainsCount, best: { chain, price, unitPrice, unitKey } }, jinak null. */
     productSummary: { type: Object, default: null },
+    /** Historie cen produktu napříč obchody (R198, ProductPriceHistory), null = málo dat nebo filtrovaný výpis. */
+    productHistory: { type: Object, default: null },
     /** Opravený překlep { original, corrected }, nebo null. */
     correction: { type: Object, default: null },
     /** Kanál RSS výpisu jednoho obchodu nebo produktu (R149), jinak null. */
@@ -886,6 +889,11 @@ onBeforeUnmount(() => liveSearch.cancel());
                 </button>
             </template>
         </BottomSheet>
+
+        <!-- Historie cen produktu (R198); klíč — přechod na jiný produkt začne u tohoto týdne -->
+        <div v-if="productHistory && productWatch" class="page__wrap">
+            <ProductPriceHistory :key="productWatch.productId" :name="productWatch.name" :history="productHistory" />
+        </div>
 
         <section class="page__wrap offers-results">
             <!-- Počet se při živém hledání a filtrech mění — čtečka ho oznámí (R99); role status je na vnitřním
