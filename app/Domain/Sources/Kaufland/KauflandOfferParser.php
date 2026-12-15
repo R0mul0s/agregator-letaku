@@ -64,6 +64,15 @@ final class KauflandOfferParser
 
     private const GRAMS_PER_KILOGRAM = 1000;
 
+    /** Údaj zboží z pultu, u kterého se hmotnost bez ceny za kilogram nedá ověřit. */
+    private const DELI_PACKAGE_PATTERN = '/^cena\s+za\s+100\s*g$/iu';
+
+    /**
+     * Od této ceny v haléřích je „cena za 100 g“ nevěrohodná (přes 2 000 Kč/kg): steaky ji mají
+     * u ceny za kilogram. Uzeniny a sýry z pultu stojí za 100 g desítky korun.
+     */
+    private const IMPLAUSIBLE_DELI_PRICE = 20000;
+
     /** Parametr stránky nabídky s kategorií (hodnota = `name` kategorie). */
     private const CATEGORY_PARAMETER = 'kloffer-category';
 
@@ -320,7 +329,8 @@ final class KauflandOfferParser
     /**
      * Údaj o balení. U zboží na váhu bývá hmotnost špatně — steak „cena za 100 g“ stojí 499 Kč za
      * kilogram a mražená krůta „cena za 1 kg“ 407,60 Kč za kus. Správná je cena za kilogram
-     * v `basePrice`, hmotnost se z ní a z ceny dopočítá (R196).
+     * v `basePrice`, hmotnost se z ní a z ceny dopočítá (R196). Když u drahého zboží „za 100 g“
+     * chybí, balení je neznámé — cena za jednotku by byla nejspíš desetkrát vyšší (R197).
      *
      * @param  array<string, mixed>  $item
      */
@@ -330,9 +340,16 @@ final class KauflandOfferParser
         $price = $this->prices->parseOptional($this->optionalString($item, 'formattedPrice'));
         $stated = $this->packages->parse($text);
 
-        if ($text === null || $stated === null || $price === null
-            || preg_match(self::PRICED_BY_WEIGHT_PATTERN, trim($text)) !== 1
-            || preg_match(self::KILOGRAM_PRICE_PATTERN, trim((string) $this->optionalString($item, 'basePrice')), $matches) !== 1) {
+        if ($text === null || $stated === null || $price === null || preg_match(self::PRICED_BY_WEIGHT_PATTERN, trim($text)) !== 1) {
+            return $text;
+        }
+
+        $basePrice = trim((string) $this->optionalString($item, 'basePrice'));
+        if ($basePrice === '' && $price >= self::IMPLAUSIBLE_DELI_PRICE && preg_match(self::DELI_PACKAGE_PATTERN, trim($text)) === 1) {
+            return null;
+        }
+
+        if (preg_match(self::KILOGRAM_PRICE_PATTERN, $basePrice, $matches) !== 1) {
             return $text;
         }
 

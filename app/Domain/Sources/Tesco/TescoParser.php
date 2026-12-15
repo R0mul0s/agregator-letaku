@@ -35,6 +35,7 @@ use App\Enums\Chain;
 use App\Enums\LeafletKind;
 use App\Enums\LoyaltyProgram;
 use App\Enums\OfferType;
+use App\Enums\PackageUnit;
 use App\Enums\StoreFormat;
 
 final class TescoParser
@@ -52,6 +53,17 @@ final class TescoParser
 
     /** Jednotka ceny v `unitSellingInfo` („27,90 Kč/kg“). */
     private const SELLING_UNIT_PATTERN = '/\/\s*(\p{L}+)\s*$/u';
+
+    /** Jednotky `unitOfMeasure`: zboží na kusy a papírové role s cenou za metr. */
+    private const PIECE_UNIT = 'kus';
+
+    private const METER_UNIT = 'm';
+
+    /** Kratší „kus“ papírových utěrek je útržek, ne role (role mají od 11 m). */
+    private const MIN_ROLL_METERS = 1;
+
+    /** Dárková sada v názvu zboží. */
+    private const GIFT_SET_PATTERN = '/dárkov\p{L}*\s+(?:sada|kazeta|balení)/iu';
 
     public function __construct(
         private readonly PriceParser $prices,
@@ -216,12 +228,42 @@ final class TescoParser
             promotionText: $description,
             brand: Text::clean(is_string($product['brandName'] ?? null) ? $product['brandName'] : null),
             variantNote: $this->variants->detect($title, $description),
-            package: $this->packages->findInText($title)
+            package: $this->titlePackage($product, $title)
                 ?? $this->unitPricePackage($product, $sellingInfo, array_filter([$after, $clubcard ? $cardPrice : null])),
             sourceCategory: Text::clean(is_string($product['departmentName'] ?? null) ? $product['departmentName'] : null),
             imageUrl: is_string($product['defaultImageUrl'] ?? null) ? $product['defaultImageUrl'] : null,
             sourceUrl: $productUrlBase.$id,
         );
+    }
+
+    /**
+     * Balení z názvu zboží. Dvě výjimky (R197): dárková sada různého zboží, kterou Tesco počítá jako
+     * jeden kus („šampon 400 ml a maska 300 ml“), je 1 ks, a počet útržků papírových utěrek
+     * („500 ks“ po 22 cm) není počet rolí — balení je neznámé.
+     *
+     * @param  array<string, mixed>  $product
+     *
+     * @throws SourceResponseChanged
+     */
+    private function titlePackage(array $product, string $title): ?PackageSize
+    {
+        $package = $this->packages->findInText($title);
+        $price = is_array($product['price'] ?? null) ? $product['price'] : [];
+        $actual = $this->optionalPrice($price['actual'] ?? null);
+        $unitPrice = $this->optionalPrice($price['unitPrice'] ?? null);
+        if ($package === null || $actual === null || $unitPrice === null || $unitPrice <= 0) {
+            return $package;
+        }
+
+        $unit = $price['unitOfMeasure'] ?? null;
+        if ($unit === self::PIECE_UNIT && $actual === $unitPrice && preg_match(self::GIFT_SET_PATTERN, $title) === 1) {
+            return $this->packages->fromUnitLabel(self::PIECE_UNIT);
+        }
+
+        $isCountOfSheets = $unit === self::METER_UNIT && $package->unit === PackageUnit::Piece
+            && $actual / $unitPrice / $package->quantity < self::MIN_ROLL_METERS;
+
+        return $isCountOfSheets ? null : $package;
     }
 
     /**

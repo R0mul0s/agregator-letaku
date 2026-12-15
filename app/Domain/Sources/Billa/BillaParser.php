@@ -51,6 +51,9 @@ final class BillaParser
 
     private const GRAMS_PER_KILOGRAM = 1000;
 
+    /** `basePriceFactor` ceny za 100 g nebo 100 ml — u zboží na kusy je 1. */
+    private const MEASURE_PRICE_FACTOR = 100;
+
     /** Nejmenší počet kusů multipacku — lehčí zboží je jeden kus (R196). */
     private const MIN_MULTIPACK_PIECES = 2;
 
@@ -255,7 +258,8 @@ final class BillaParser
 
     /**
      * Balení „0,7 l“, „250 g“, „10 ks“ z `amount` a `volumeLabelShort`. U části multipacků je v `amount`
-     * velikost jednoho kusu („… 8 x 500ml + půllitr“) — počet se vezme z názvu (R196).
+     * velikost jednoho kusu („… 8 x 500ml + půllitr“) — počet se vezme z názvu (R196). Jiné zboží má
+     * místo gramů a mililitrů kusy („Camembert Linea 105g“ → „105 ks“, R197).
      *
      * @param  array<string, mixed>  $product
      */
@@ -267,7 +271,40 @@ final class BillaParser
         $name = $product['name'] ?? null;
         $text = is_string($amount) && is_string($unit) ? Text::join(str_replace('.', ',', $amount), $unit) : null;
 
-        return is_string($name) && ! $this->weighsAsSinglePiece($product, $text) ? $this->packages->withPiecesFromName($text, $name) : $text;
+        if (! is_string($name)) {
+            return $text;
+        }
+
+        $measure = $this->measureInsteadOfPieces($product, $text, $name);
+        if ($measure !== null) {
+            return $measure;
+        }
+
+        return ! $this->weighsAsSinglePiece($product, $text) ? $this->packages->withPiecesFromName($text, $name) : $text;
+    }
+
+    /**
+     * Hmotnost nebo objem zboží, které má chybně uvedené kusy; null, když jsou kusy v pořádku.
+     * Pozná se podle stejného čísla v názvu. Když v názvu není, podle hmotnosti: cena za jednotku je
+     * za 100 „kusů“ a zboží váží přesně tolik gramů („Moravia Herold“, 160 ks, 0,16 kg).
+     *
+     * @param  array<string, mixed>  $product
+     */
+    private function measureInsteadOfPieces(array $product, ?string $packageText, string $name): ?string
+    {
+        $pieces = $this->packages->parse($packageText);
+        if ($pieces === null || $pieces->unit !== PackageUnit::Piece) {
+            return null;
+        }
+
+        $weight = $product['weight'] ?? null;
+        $factor = is_array($product['price'] ?? null) ? ($product['price']['basePriceFactor'] ?? null) : null;
+        $isWeightInGrams = (is_int($weight) || is_float($weight))
+            && round($weight * self::GRAMS_PER_KILOGRAM) === $pieces->quantity
+            && is_numeric($factor) && (int) $factor === self::MEASURE_PRICE_FACTOR;
+
+        return $this->packages->measureFromName($pieces, $name)
+            ?? ($isWeightInGrams ? ((int) $pieces->quantity).' '.PackageUnit::Gram->value : null);
     }
 
     /**

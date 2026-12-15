@@ -162,6 +162,33 @@ it('balení zboží bez gramáže v názvu dopočítá z ceny za jednotku (R195)
     'zboží na váhu s jinou dnešní cenou' => ['Citróny', 8.2, 41.9, 34.9, '34,90 Kč/kg', null, 1000.0],
 ]);
 
+it('dárkovou sadu různého zboží bere jako kus a útržky utěrek jako neznámé balení (R197)', function (
+    string $title, float $actual, float $unitPrice, string $unitOfMeasure, ?float $quantity, ?PackageUnit $unit,
+): void {
+    $offers = app(TescoParser::class)->offers([
+        'id' => '120036756',
+        'title' => $title,
+        'price' => ['actual' => $actual, 'unitPrice' => $unitPrice, 'unitOfMeasure' => $unitOfMeasure],
+        'promotions' => [[
+            'startDate' => '2026-12-08T23:00:00Z',
+            'endDate' => '2026-12-15T23:00:00Z',
+            'description' => null,
+            'unitSellingInfo' => null,
+            'price' => ['beforeDiscount' => null, 'afterDiscount' => $actual],
+            'attributes' => [],
+        ]],
+    ], 'https://nakup.itesco.cz/');
+
+    expect($offers[0]->package?->quantity)->toBe($quantity)
+        ->and($offers[0]->package?->unit)->toBe($unit);
+})->with([
+    'sada různého zboží' => ['Dárková sada Pantene šampon 400 ml a maska 300 ml', 399.9, 399.9, 'kus', 1.0, PackageUnit::Piece],
+    'sada stejného zboží' => ['STR8 Dárková sada 3 x 250ml', 179.9, 59.97, 'kus', 750.0, PackageUnit::Milliliter],
+    'jeden kus, který není sada' => ['Pantene Šampon 400 ml', 99.9, 99.9, 'kus', 400.0, PackageUnit::Milliliter],
+    'útržky utěrek' => ['Kleenex Kuchyňské utěrky 500 ks', 199.9, 1.82, 'm', null, null],
+    'role utěrek' => ['Kuchyňské utěrky 2 ks', 59.9, 1.3, 'm', 2.0, PackageUnit::Piece],
+]);
+
 it('produkt, který není v žádném letáku, uloží jako jen online (R4)', function (): void {
     fakeTesco();
 

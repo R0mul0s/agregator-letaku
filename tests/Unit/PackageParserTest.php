@@ -10,6 +10,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Offers\Data\PackageSize;
 use App\Domain\Offers\Parsing\PackageParser;
 use App\Enums\PackageUnit;
 
@@ -68,6 +69,15 @@ it('k velikosti jednoho kusu doplní počet z názvu (R196)', function (?string 
     'přepravní karton, cena za kus' => ['450 g', 'Aviko Original 20x450g CEE', '450 g'],
     'bez násobku' => ['500 g', 'Mouka 500 g', '500 g'],
     'bez balení' => [null, 'Pivo 6x0,33l', null],
+]);
+
+it('velikost se stejným číslem jako počet kusů najde v názvu (R197)', function (float $pieces, string $name, ?string $expected): void {
+    expect((new PackageParser)->measureFromName(new PackageSize($pieces, PackageUnit::Piece), $name))->toBe($expected);
+})->with([
+    'gramy' => [105.0, 'PRÉSIDENT Camembert Linea 105g', '105g'],
+    'mililitry uprostřed názvu' => [300.0, 'Pantene Maska na Vlasy 300 ml, Suché a Poškozené', '300 ml'],
+    'kusy jsou kusy' => [20.0, 'Always Ultra Normal 20 ks', null],
+    'jiné číslo' => [10.0, 'Vejce M 10 ks, 530 g', null],
 ]);
 
 it('z jednotky ceny udělá balení o jedné jednotce', function (string $label, ?float $quantity, ?PackageUnit $unit): void {

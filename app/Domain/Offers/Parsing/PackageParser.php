@@ -120,6 +120,23 @@ final class PackageParser
     }
 
     /**
+     * Hmotnost nebo objem z názvu, který má stejné číslo jako chybně uvedený počet kusů
+     * („105 ks“ a „PRÉSIDENT Camembert Linea 105g“ → „105g“); null, když v názvu není (R197).
+     */
+    public function measureFromName(PackageSize $pieces, string $name): ?string
+    {
+        preg_match_all(self::SIZE_PATTERN, $name, $matches, PREG_SET_ORDER);
+        foreach ($matches as [$text, $multiplier, $amount, $unit]) {
+            $size = $this->toSize($multiplier, $amount, $unit);
+            if ($size !== null && $size->unit !== PackageUnit::Piece && $size->quantity === $pieces->quantity) {
+                return $text;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Jednotka ceny za jednotku („kg“, „l“, „kus“) jako balení o jedné jednotce — zboží na váhu.
      */
     public function fromUnitLabel(string $label): ?PackageSize

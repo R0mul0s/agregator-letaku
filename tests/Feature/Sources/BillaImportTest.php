@@ -275,6 +275,36 @@ it('u multipacku s velikostí jednoho kusu doplní počet z názvu, pokud nevá�
     'karton, cena za kus' => ['ACTIVIA Kefír Borůvka 8x280g', '280', 'g', 0.302, '280 g', 280.0],
 ]);
 
+it('kusy místo gramů a mililitrů opraví podle názvu nebo hmotnosti (R197)', function (
+    string $name, string $amount, float $weight, string $factor, string $packageText, float $quantity, PackageUnit $unit,
+): void {
+    $product = [
+        'sku' => '82-300000',
+        'name' => $name,
+        'weight' => $weight,
+        'weightPieceArticle' => false,
+        'amount' => $amount,
+        'volumeLabelShort' => 'ks',
+        'price' => [
+            'baseUnitShort' => 'ks',
+            'basePriceFactor' => $factor,
+            'regular' => ['perStandardizedQuantity' => 4369, 'tags' => ['pt-aktion'], 'value' => 6990],
+            'standard' => ['perStandardizedQuantity' => 6244, 'value' => 9990],
+        ],
+    ];
+    $day = CarbonImmutable::today();
+
+    expect(app(BillaParser::class)->offer($product, $day, $day, 'https://www.billa.cz/produkt/'))
+        ->packageText->toBe($packageText)
+        ->package->quantity->toBe($quantity)
+        ->package->unit->toBe($unit);
+})->with([
+    'velikost v názvu' => ['PRÉSIDENT Camembert Linea 105g', '105', 0.12, '100', '105g', 105.0, PackageUnit::Gram],
+    'velikost podle hmotnosti' => ['Moravia Herold 12 měsíců - tvrdý sýr prémiové kvality', '160', 0.16, '100', '160 g', 160.0, PackageUnit::Gram],
+    // Váží náhodou tolik gramů, kolik má kusů — cena za jednotku je ale za kus
+    'opravdu kusy' => ['Always Ultra Normal vložky', '20', 0.02, '1', '20 ks', 20.0, PackageUnit::Piece],
+]);
+
 it('akci jen z e-shopu označí a „přeškrtnutou“ cenu nižší než akční nebere jako slevu', function (): void {
     fakeBilla();
 

@@ -87,7 +87,7 @@ Implementace: `app/Domain/Sources/Kaufland/KauflandOfferParser.php`.
 - Platnost `dateFrom` / `dateTo` je u kategorie i u položky. Kampaně (Víkend, Start týdne) mají kratší platnost.
 - `label` určuje typ akce. Skutečná sleva je `reducedPrice` a `halfPrice`. **`smallPrice` („AKCE! pouze“) a `specialItems` nemají původní cenu**, často jde o trvale nízkou cenu ([R8](ROZHODNUTI.md)).
 - Kaufland Card, od podzimu 2026 propagovaná jako **Kaufland XTRA** („Tvoje cena s Kaufland XTRA“): `customerType == "KDN"` a pole `loyalty*`. Ověřeno 25. 10. 2026 (R161): v datech nic nového (žádné pole ani logo XTRA), 29 z 799 akcí s cenou XTRA včetně nepotravin (Parkside, SilverCrest). V PDF letáku je štítek XTRA jen v obrázku stránky (stránka je celá JPEG s textovou vrstvou); v textu ho prozradí cena za jednotku „(*=100 g X: 11,94/ A: 13,27)“ (X = s XTRA, A = akční). Z ~20 dlaždic s XTRA v letáku 21.–27. 10. byly na webu všechny s cenou XTRA kromě dvou víkendových z titulní strany (Jihočeské máslo, slunečnicový olej, 23.–25. 10.), které na webu v neděli nebyly vůbec.
-- `basePrice` je text („(=1 l 21,27)“) a musí se parsovat. U zboží na váhu je správná cena za kilogram tady, ne v `unit`: steak „cena za 100 g“ za 499 Kč má „(=1 kg 499,00)“, mražená krůta „cena za 1 kg“ za 407,60 Kč má „(=1 kg 119,89)“ — hmotnost se dopočítá (R196). Tvar „(=100 g …)“ se nečte.
+- `basePrice` je text („(=1 l 21,27)“) a musí se parsovat. U zboží na váhu je správná cena za kilogram tady, ne v `unit`: steak „cena za 100 g“ za 499 Kč má „(=1 kg 499,00)“, mražená krůta „cena za 1 kg“ za 407,60 Kč má „(=1 kg 119,89)“ — hmotnost se dopočítá (R196). Tvar „(=100 g …)“ se nečte. Někdy `basePrice` chybí úplně: u slaniny za 29,90 Kč „cena za 100 g“ platí, steaky za 469–999 Kč jsou nejspíš za kilogram — od 200 Kč se balení neuloží (R197).
 - **`unit` může vyjmenovat všechny varianty** (20. 10. 2026 Persil: „3,96 l=88 pracích dávek/ 3,6 l=80 pracích dávek/ … “, 129 znaků) — delší než sloupec `package_text` (100). Jediná taková akce shodila celé stažení („Data too long“); `BatchWriter` proto texty delší než sloupec zkrátí (`TEXT_LENGTHS`).
 - **Stejná položka je ve více kategoriích** (sortimentní a „Superkauf“), deduplikovat podle `klNr` a platnosti.
 - Názvy jsou často souhrnné: „Coca-Cola/Fanta/Sprite různé druhy“.
@@ -168,7 +168,7 @@ Implementace: `app/Domain/Sources/Tesco/TescoParser.php` a `TescoOfferSource.php
 - Časy jsou v **UTC**: `2026-09-29T22:00Z` = 30. 9. místního času ([R7](ROZHODNUTI.md)).
 - **Cena s Clubcard je jen v textu `description`** („8,90 Kč … s Clubcard“). U Clubcard akcí je `afterDiscount` **běžná cena**. Parsovat regexem a ověřit testem.
 - Běžná akce: `beforeDiscount` → `afterDiscount`, procento jen v textu („-50%, předtím 59,90 Kč“).
-- Gramáž je jen v `title`.
+- Gramáž je jen v `title`. Dvě výjimky (R197): **dárková sada** různého zboží („šampon 400 ml a maska 300 ml“) má `unitOfMeasure` „kus“ a `unitPrice` = `actual` — uloží se 1 ks; sada stejného zboží („3 x 250ml“) má `unitPrice` za díl a balení z názvu platí. **Papírové utěrky** mají `unitOfMeasure` „m“; „500 ks“ po 22 cm jsou útržky, ne role — balení se neuloží.
 - Nabídky v prodejnách a v e-shopu se liší ([R4](ROZHODNUTI.md)). „Super cena / cena pro všechny“ (Coca-Cola 1,5 l za 32,90) e-shop jako akci neuvádí, protože se rovná běžné ceně.
 - Leták na příští týden se zveřejňuje zřejmě v pondělí před středou platnosti **(předpoklad)**.
 - Podmínky webu zakazují užití obsahu pro jinou než osobní potřebu ([O6](PLAN.md#7-otevřené-otázky)).
@@ -509,6 +509,9 @@ Detail produktu na webu: `https://www.billa.cz/produkt/{slug}` (`/produkty/` i `
 - **Multipack (R196):** `amount` bývá velikost jednoho kusu („Krušovice … 8 x 500ml + půllitr“ → 0.5 l, chybná je pak
   i `perStandardizedQuantity`) — počet se doplní z názvu. Zboží, které váží (`weight`, kg) jako jeden kus, je ale přepravní
   karton a cena platí za kus („ACTIVIA Kefír Borůvka 8x280g“, 0,302 kg).
+- **Kusy místo gramů a mililitrů (R197):** část zboží má `volumeLabelShort` „ks“, i když `amount` jsou gramy nebo mililitry
+  („PRÉSIDENT Camembert Linea 105g“ → „105 ks“). Opraví se podle stejného čísla v názvu; když v názvu není („Moravia
+  Herold“, 160 ks), podle `weight` 0,16 kg a zároveň `basePriceFactor` 100. Samotná hmotnost nestačí — vložky „20 ks“ váží 20 g.
 - Balení `amount` + `volumeLabelShort` („0.7“ „l“ → 0,7 l). `descriptionShort` je vždy stejný jako název, popis se
   neukládá. Značka `brand.name`, kategorie `category`, obrázek `images[0]` ve variantě `-medium` (CDN jako Penny, R108).
 - Odznak `eshop-only` (~25) = akce jen v e-shopu → `online_only` (Billa má `has_eshop`, uživatel je může skrýt).
