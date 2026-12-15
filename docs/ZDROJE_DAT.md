@@ -160,6 +160,7 @@ Implementace: `app/Domain/Sources/Tesco/TescoParser.php` a `TescoOfferSource.php
 
 - **Párování letáku s e-shopem: posledních 8 číslic ID.** Leták `…/products/2001019279706`, e-shop `219279706`. Ověřeno 2. 10. 2026 na celém letáku: HM 880 z 1 210 produktů, SM 237 z 277, v 5 139 produktech e-shopu žádná kolize. Nespárované jsou hlavně „Super ceny“ (bez akce v e-shopu) a zboží, které online není.
 - **Zboží na váhu:** `afterDiscount` / `beforeDiscount` jsou ceny **za kg** (nebo za kus u okurky), `price.actual` je cena odhadovaného kusu (mandarinky 3,91 Kč). Balení se pak bere z jednotky v `unitSellingInfo` („27,90 Kč/kg“ = 1 kg).
+- **Balené zboží bez gramáže v názvu** (kapsle, aviváž „47 Praní“, vložky; ~170 akcí 15. 12. 2026): `unitSellingInfo` („239,00 Kč/kg“) je cena za jednotku, ne cena zboží. Balení = `price.actual` / `price.unitPrice` (29,90 Kč a 299 Kč/kg = 100 g). Od zboží na váhu se pozná tím, že akční cena ani cena s Clubcard není rovná ceně za jednotku. U levných kusů sedí na zaokrouhlenou cenu víc počtů → balení neznámé ([R195](ROZHODNUTI.md)).
 - **Akce bez `price`** (95 položek): „3 za cenu 2“, „MENU BAGETY“, „PECIVO+NAPOJ“, „2 za 799 Kč“. Cena produktu je jen `price.actual`. Text akce se ukládá, jak přišel; verzálky převádí na větu až zobrazení (`PromotionText`, R101), slova bez diakritiky doplňuje `letaky.offers.promotion_text_words`.
 - Typy popisů Clubcard (2. 10. 2026): „N Kč s Clubcard“ (4 045×), „N Kč Ušetřete N% s Clubcard“, „N Kč Ušetřete 1/3 s Clubcard“, „N Kč Poloviční cena s Clubcard“, „Ušetřete 1/3 99,00 Kč/kg s Clubcard“. Cena s kartou je vždy první částka v Kč.
 - „Super cena“ může mít `beforeDiscount` vyšší než `afterDiscount`, pak je to normální sleva.
@@ -503,6 +504,8 @@ Detail produktu na webu: `https://www.billa.cz/produkt/{slug}` (`/produkty/` i `
   je obyčejná akce.
 - **Zboží na váhu** (jako Tesco): `weightPieceArticle` → `value` je cena odhadovaného kusu (pomeranč 9,87 Kč),
   bere se `perStandardizedQuantity` (za kg) i u `standard`; `weightArticle` → `value` za kg, `amount` 1000 g.
+  **Párky, klobásy a špekáčky** mají `baseUnitShort` „g“ a `basePriceFactor` „100“ — `perStandardizedQuantity` je pak za
+  100 g (14,90 Kč) a na kilogram se násobí deseti (R195, ověřeno 15. 12. 2026; `lowestPrice` je za kg).
 - Balení `amount` + `volumeLabelShort` („0.7“ „l“ → 0,7 l). `descriptionShort` je vždy stejný jako název, popis se
   neukládá. Značka `brand.name`, kategorie `category`, obrázek `images[0]` ve variantě `-medium` (CDN jako Penny, R108).
 - Odznak `eshop-only` (~25) = akce jen v e-shopu → `online_only` (Billa má `has_eshop`, uživatel je může skrýt).

@@ -12,6 +12,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Sources\Billa\BillaParser;
 use App\Enums\Chain;
 use App\Enums\LeafletKind;
 use App\Enums\LoyaltyProgram;
@@ -216,6 +217,32 @@ it('zboží na váhu uloží s cenou za kilogram', function (): void {
         ->price->toBe(19900)
         ->original_price->toBe(24900)
         ->quantity->toBe(1000.0);
+});
+
+it('u váženého zboží s cenou za 100 g uloží cenu za kilogram (R195)', function (): void {
+    // Skutečná odpověď z 15. 12. 2026: cena za jednotku je za `basePriceFactor` gramů, balení 1000 g
+    $product = [
+        'sku' => '82-229162',
+        'name' => 'Javořické párky',
+        'weightPieceArticle' => true,
+        'amount' => '1000',
+        'volumeLabelShort' => 'g',
+        'price' => [
+            'baseUnitShort' => 'g',
+            'basePriceFactor' => '100',
+            'regular' => ['perStandardizedQuantity' => 1490, 'promotionQuantity' => 0.001, 'tags' => ['pt-aktion', 'pt-multi'], 'value' => 1267],
+            'standard' => ['perStandardizedQuantity' => 1890, 'value' => 1607],
+        ],
+    ];
+    $parser = app(BillaParser::class);
+    $day = CarbonImmutable::today();
+
+    expect($parser->offer($product, $day, $day, 'https://www.billa.cz/produkt/'))
+        ->price->toBe(14900)
+        ->originalPrice->toBe(18900)
+        ->package->quantity->toBe(1000.0)
+        // Běžná cena pro párování s letákem (R89)
+        ->and($parser->catalogProduct($product, '')?->usualPrice)->toBe(18900);
 });
 
 it('akci jen z e-shopu označí a „přeškrtnutou“ cenu nižší než akční nebere jako slevu', function (): void {

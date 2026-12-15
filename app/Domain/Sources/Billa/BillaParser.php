@@ -11,7 +11,9 @@
  * - `price.loyalty` se štítkem `pt-loyalclub` = cena s BILLA Klubem, jen když je nižší;
  *   bez akčního štítku je to akce jen s Klubem a `regular` je běžná cena
  * - zboží na kusy vážené (`weightPieceArticle`): `value` je cena odhadovaného kusu, bere se
- *   cena za kg (`perStandardizedQuantity`); vážené zboží (`weightArticle`) má `value` za kg
+ *   cena za kg (`perStandardizedQuantity`); vážené zboží (`weightArticle`) má `value` za kg.
+ *   U párků a klobás z pultu je ale `perStandardizedQuantity` za 100 g (`basePriceFactor`) —
+ *   přepočítá se na kilogram, protože balení je u váženého zboží vždy 1 kg (R195)
  * - API nemá platnost akce — dodá ji zdroj (akční týden)
  * - každá akce nese předběžné ID stejné akce z PDF letáku (`supersedes`, R89) — import ji převezme
  *
@@ -42,6 +44,11 @@ final class BillaParser
 
     /** Oddělovač textu akce na množství a výhodné ceny kusu („cena 1ks při koupi 3ks: 9,93 Kč“). */
     private const MULTIBUY_PRICE_SEPARATOR = ': ';
+
+    /** Jednotka `baseUnitShort`, u které `basePriceFactor` říká, za kolik gramů cena za jednotku je. */
+    private const GRAM_BASE_UNIT = 'g';
+
+    private const GRAMS_PER_KILOGRAM = 1000;
 
     public function __construct(
         private readonly PackageParser $packages,
@@ -80,13 +87,13 @@ final class BillaParser
         $price = is_array($product['price'] ?? null) ? $product['price'] : [];
         $regular = is_array($price['regular'] ?? null) ? $price['regular'] : [];
         $tags = is_array($regular['tags'] ?? null) ? $regular['tags'] : [];
-        $byWeight = ($product['weightPieceArticle'] ?? false) === true;
+        $perKilogram = $this->kilogramFactor($product, $price);
         $name = Text::clean(is_string($product['name'] ?? null) ? $product['name'] : null);
         $sku = $product['sku'] ?? null;
 
-        $current = $this->amount($regular, $byWeight);
-        $standard = $this->amount(is_array($price['standard'] ?? null) ? $price['standard'] : [], $byWeight);
-        $loyalty = $this->loyalty($price, $byWeight);
+        $current = $this->amount($regular, $perKilogram);
+        $standard = $this->amount(is_array($price['standard'] ?? null) ? $price['standard'] : [], $perKilogram);
+        $loyalty = $this->loyalty($price, $perKilogram);
 
         if ($current === null || $name === null || ! is_string($sku)) {
             return null;
@@ -156,9 +163,9 @@ final class BillaParser
     public function catalogProduct(array $product, string $productUrlBase): ?BillaCatalogProduct
     {
         $price = is_array($product['price'] ?? null) ? $product['price'] : [];
-        $byWeight = ($product['weightPieceArticle'] ?? false) === true;
-        $current = $this->amount(is_array($price['regular'] ?? null) ? $price['regular'] : [], $byWeight);
-        $standard = $this->amount(is_array($price['standard'] ?? null) ? $price['standard'] : [], $byWeight);
+        $perKilogram = $this->kilogramFactor($product, $price);
+        $current = $this->amount(is_array($price['regular'] ?? null) ? $price['regular'] : [], $perKilogram);
+        $standard = $this->amount(is_array($price['standard'] ?? null) ? $price['standard'] : [], $perKilogram);
         $name = Text::clean(is_string($product['name'] ?? null) ? $product['name'] : null);
         $sku = $product['sku'] ?? null;
         if ($current === null || $name === null || ! is_string($sku)) {
@@ -185,15 +192,36 @@ final class BillaParser
     }
 
     /**
+     * Kolikrát se u zboží na kusy vážené násobí `perStandardizedQuantity`, aby vyšla cena za kilogram
+     * (párky 14,90 Kč za 100 g → 10); null u ostatního zboží, kde platí `value`.
+     *
+     * @param  array<string, mixed>  $product
+     * @param  array<mixed>  $price
+     */
+    private function kilogramFactor(array $product, array $price): ?float
+    {
+        if (($product['weightPieceArticle'] ?? false) !== true) {
+            return null;
+        }
+
+        $factor = $price['basePriceFactor'] ?? null;
+
+        return ($price['baseUnitShort'] ?? null) === self::GRAM_BASE_UNIT && is_numeric($factor) && (float) $factor > 0
+            ? self::GRAMS_PER_KILOGRAM / (float) $factor
+            : 1.0;
+    }
+
+    /**
      * Cena z části `price` (regular, standard, loyalty): u zboží na kusy vážené za kg.
      *
      * @param  array<mixed>  $part
+     * @param  float|null  $perKilogram  Násobek z kilogramFactor()
      */
-    private function amount(array $part, bool $byWeight): ?int
+    private function amount(array $part, ?float $perKilogram): ?int
     {
-        $value = $byWeight ? ($part['perStandardizedQuantity'] ?? null) : ($part['value'] ?? null);
+        $value = $perKilogram === null ? ($part['value'] ?? null) : ($part['perStandardizedQuantity'] ?? null);
 
-        return is_int($value) && $value > 0 ? $value : null;
+        return is_int($value) && $value > 0 ? (int) round($value * ($perKilogram ?? 1)) : null;
     }
 
     /**
@@ -201,12 +229,12 @@ final class BillaParser
      *
      * @param  array<mixed>  $price
      */
-    private function loyalty(array $price, bool $byWeight): ?int
+    private function loyalty(array $price, ?float $perKilogram): ?int
     {
         $loyalty = is_array($price['loyalty'] ?? null) ? $price['loyalty'] : [];
         $tags = is_array($loyalty['tags'] ?? null) ? $loyalty['tags'] : [];
 
-        return in_array(config()->string('letaky.sources.billa.loyalty_tag'), $tags, true) ? $this->amount($loyalty, $byWeight) : null;
+        return in_array(config()->string('letaky.sources.billa.loyalty_tag'), $tags, true) ? $this->amount($loyalty, $perKilogram) : null;
     }
 
     /**

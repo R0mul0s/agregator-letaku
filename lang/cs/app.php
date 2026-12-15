@@ -43,8 +43,8 @@ return [
                 'title' => ':product v akci — kde je nejlevněji · Slevohlídka',
                 'heading' => ':product v akci',
                 'description' => ':product v akci: kde je nejlevněji a za kolik. Ceny z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu, Billy, Hrušky, Normy a COOP, i za kilo nebo litr.',
-                // S dnes platnou akcí (R158, ProductOfferSummary): nejnižší cena a počet akcí,
-                // v popisu nejvýhodnější akce podle ceny za jednotku a další obchody
+                // S dnes platnou akcí (R158, R195, ProductOfferSummary): cena nejvýhodnější akce
+                // za kilo, litr nebo kus („69,90 Kč/kg“) a počet akcí, v popisu ta akce a další obchody
                 'title_offers' => ':product v akci od :price — :count akce · Slevohlídka|:product v akci od :price — :count akce · Slevohlídka|:product v akci od :price — :count akcí · Slevohlídka',
                 'description_offers' => ':product v akci: nejvýhodněji teď :chain za :price:unit_price, platí do :date:others',
                 'description_unit_price' => ' (:price za :unit)',

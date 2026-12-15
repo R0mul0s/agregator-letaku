@@ -230,9 +230,11 @@ final class SeoMeta
         }
 
         if ($field === 'title') {
+            $from = $summary['from'];
+
             return trans_choice('app.seo.pages.offers_product.title_offers', $summary['count'], [
                 ...$replace,
-                'price' => $this->prices->format($summary['lowestPrice']),
+                'price' => $this->prices->format($from['price']).($from['unitKey'] === null ? '' : '/'.__('app.ui.unit_price_units.'.$from['unitKey'])),
             ]);
         }
 

@@ -315,7 +315,7 @@ class OffersController extends Controller
      * Shrnutí akcí produktu pro červený pruh (R158): počet a nejvýhodnější akce podle ceny
      * za jednotku; null bez dnes platné akce. Ceny v haléřích, formátuje Vue.
      *
-     * @param  array{count: int, chains: list<Chain>, lowestPrice: int, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null  $summary
+     * @param  array{count: int, chains: list<Chain>, from: array{price: int, unitKey: string|null}, best: array{chain: Chain, price: int, unitPrice: int|null, unitKey: string|null, validTo: CarbonImmutable}}|null  $summary
      * @return array{count: int, chainsCount: int, best: array{chain: string, price: int, unitPrice: int|null, unitKey: string|null}}|null
      */
     private static function summaryProps(?array $summary): ?array

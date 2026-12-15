@@ -10,6 +10,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Sources\Tesco\TescoParser;
 use App\Enums\Chain;
 use App\Enums\LeafletKind;
 use App\Enums\LoyaltyProgram;
@@ -131,6 +132,35 @@ it('Clubcard cenu vezme z popisu akce, afterDiscount je běžná cena (R8)', fun
         ->loyalty_price->toBe(9900)
         ->quantity->toBe(1000.0);
 });
+
+it('balení zboží bez gramáže v názvu dopočítá z ceny za jednotku (R195)', function (
+    string $title, float $actual, float $unitPrice, float $after, string $sellingInfo, ?string $cardText, ?float $quantity,
+): void {
+    $offers = app(TescoParser::class)->offers([
+        'id' => '120036755',
+        'title' => $title,
+        'price' => ['actual' => $actual, 'unitPrice' => $unitPrice, 'unitOfMeasure' => 'kg'],
+        'promotions' => [[
+            'startDate' => '2026-12-08T23:00:00Z',
+            'endDate' => '2026-12-15T23:00:00Z',
+            'description' => $cardText,
+            'unitSellingInfo' => $sellingInfo,
+            'price' => ['beforeDiscount' => null, 'afterDiscount' => $after],
+            'attributes' => $cardText === null ? [] : ['CLUBCARD_PRICING'],
+        ]],
+    ], 'https://nakup.itesco.cz/');
+
+    expect($offers[0]->package?->quantity)->toBe($quantity);
+})->with([
+    'balený sýr' => ['Madeta Romadur s chilli', 29.9, 299, 29.9, '239,00 Kč/kg', '23,90 Kč s Clubcard', 100.0],
+    'kapsle bez ceny s kartou' => ['Kávové kapsle', 109.9, 981.25, 109.9, '981,25 Kč/kg', null, 112.0],
+    'tablety na kusy' => ['Jar, 84 Kapsle', 499.9, 5.95, 499.9, '5,36 Kč/kus', '449,90 Kč s Clubcard', 84.0],
+    // 1,06 Kč/ks je zaokrouhlené: sedí 179 i 180 kusů
+    'nejednoznačný počet kusů' => ['Intimky', 189.9, 1.06, 189.9, '1,00 Kč/kus', '179,90 Kč s Clubcard', null],
+    'zboží na váhu' => ['Citróny', 6.81, 34.9, 34.9, '34,90 Kč/kg', null, 1000.0],
+    'zboží na váhu s Clubcard' => ['Gyulai klobása', 46.9, 469, 469, '375,00 Kč/kg', '375,00 Kč/kg s Clubcard', 1000.0],
+    'zboží na váhu s jinou dnešní cenou' => ['Citróny', 8.2, 41.9, 34.9, '34,90 Kč/kg', null, 1000.0],
+]);
 
 it('produkt, který není v žádném letáku, uloží jako jen online (R4)', function (): void {
     fakeTesco();

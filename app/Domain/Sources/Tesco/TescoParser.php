@@ -10,7 +10,8 @@
  *   cena (R8) — LoyaltyOnly
  * - jinak `beforeDiscount` → `afterDiscount` je sleva, procento jen v textu („-53%, předtím…“)
  * - u zboží na váhu je `afterDiscount` cena za kg (`price.actual` je cena odhadovaného kusu),
- *   balení se pak bere z jednotky v `unitSellingInfo` („27,90 Kč/kg“)
+ *   balení se pak bere z jednotky v `unitSellingInfo` („27,90 Kč/kg“);
+ *   u baleného zboží bez gramáže v názvu se balení dopočítá z ceny za jednotku (R195)
  *
  * @author Roman Hlaváček
  *
@@ -215,7 +216,8 @@ final class TescoParser
             promotionText: $description,
             brand: Text::clean(is_string($product['brandName'] ?? null) ? $product['brandName'] : null),
             variantNote: $this->variants->detect($title, $description),
-            package: $this->packages->findInText($title) ?? $this->sellingUnitPackage($sellingInfo),
+            package: $this->packages->findInText($title)
+                ?? $this->unitPricePackage($product, $sellingInfo, array_filter([$after, $clubcard ? $cardPrice : null])),
             sourceCategory: Text::clean(is_string($product['departmentName'] ?? null) ? $product['departmentName'] : null),
             imageUrl: is_string($product['defaultImageUrl'] ?? null) ? $product['defaultImageUrl'] : null,
             sourceUrl: $productUrlBase.$id,
@@ -223,13 +225,32 @@ final class TescoParser
     }
 
     /**
-     * Balení o jedné jednotce ceny („…Kč/kg“ = 1 kg) pro zboží bez balení v názvu.
+     * Balení zboží, které ho nemá v názvu, z ceny za jednotku („239,00 Kč/kg“).
+     *
+     * Zboží na váhu má akční cenu přímo za jednotku, balení je 1 kg. Balené zboží (kapsle, aviváž,
+     * romadur) má cenu za kus a velikost balení je podíl ceny a ceny za jednotku (R195).
+     *
+     * @param  array<string, mixed>  $product
+     * @param  array<int>  $promotionPrices  Akční cena a cena s Clubcard v haléřích
+     *
+     * @throws SourceResponseChanged
      */
-    private function sellingUnitPackage(string $sellingInfo): ?PackageSize
+    private function unitPricePackage(array $product, string $sellingInfo, array $promotionPrices): ?PackageSize
     {
-        return preg_match(self::SELLING_UNIT_PATTERN, $sellingInfo, $matches) === 1
+        $unit = preg_match(self::SELLING_UNIT_PATTERN, $sellingInfo, $matches) === 1
             ? $this->packages->fromUnitLabel($matches[1])
             : null;
+        $price = is_array($product['price'] ?? null) ? $product['price'] : [];
+        $actual = $this->optionalPrice($price['actual'] ?? null);
+        $unitPrice = $this->optionalPrice($price['unitPrice'] ?? null);
+
+        if ($unit === null || $actual === null || $unitPrice === null
+            || in_array($unitPrice, $promotionPrices, true)
+            || in_array($this->prices->findFirst($sellingInfo), $promotionPrices, true)) {
+            return $unit;
+        }
+
+        return $this->packages->fromUnitPrice($unit, $actual, $unitPrice);
     }
 
     /**

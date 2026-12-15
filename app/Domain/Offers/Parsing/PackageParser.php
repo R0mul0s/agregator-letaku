@@ -32,6 +32,9 @@ final class PackageParser
     /** Úvod údaje o ceně za jednotku u zboží na váhu („cena za 1 kg“). */
     private const PRICE_PER_PREFIX = '/^cena\s+za\s+/iu';
 
+    /** O kolik haléřů se může zaokrouhlená cena za jednotku lišit od skutečné. */
+    private const ROUNDING_ERROR = 0.5;
+
     /** Samotné „kus“ bez počtu (Lidl u ovoce a zeleniny) = 1 kus. */
     private const SINGLE_PIECE_PATTERN = '/^(kus|ks)$/iu';
 
@@ -92,6 +95,31 @@ final class PackageParser
         $unit = self::UNITS[mb_strtolower(trim($label))] ?? null;
 
         return $unit === null ? null : new PackageSize($unit[1], $unit[0]);
+    }
+
+    /**
+     * Balení dopočítané z ceny a ceny za jednotku („29,90 Kč“ a „299 Kč/kg“ = 100 g).
+     *
+     * Cena za jednotku je zaokrouhlená na haléře. U levných kusů jí proto odpovídá víc počtů
+     * (189,90 Kč a 1,06 Kč/ks = 179 i 180 ks) — takové balení je nejednoznačné a vrací null.
+     *
+     * @param  PackageSize  $unit  Balení o jedné jednotce (z fromUnitLabel())
+     * @param  int  $price  Haléře
+     * @param  int  $unitPrice  Haléře za jednotku
+     */
+    public function fromUnitPrice(PackageSize $unit, int $price, int $unitPrice): ?PackageSize
+    {
+        if ($price <= 0 || $unitPrice <= 0) {
+            return null;
+        }
+
+        $quantity = round($unit->quantity * $price / $unitPrice);
+        $fewest = (int) ceil($price / ($unitPrice + self::ROUNDING_ERROR));
+        $most = (int) floor($price / ($unitPrice - self::ROUNDING_ERROR));
+
+        return $quantity < 1 || ($unit->unit === PackageUnit::Piece && $fewest !== $most)
+            ? null
+            : new PackageSize($quantity, $unit->unit);
     }
 
     /**

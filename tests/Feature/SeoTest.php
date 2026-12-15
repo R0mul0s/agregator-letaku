@@ -283,11 +283,11 @@ it('manifest pro plochu telefonu má název, barvu webu a existující ikony (R5
 it('stránka produktu a sitemap: titulek s produktem, čistá adresa v sitemap jen s akcemi (R94)', function (): void {
     $beer = Product::factory()->create(['name' => 'Pivo']);
     Product::factory()->create(['name' => 'Máslo']);
-    Offer::factory()->create(['chain' => Chain::Lidl, 'name' => 'Braník 0,5 l'])
+    Offer::factory()->create(['chain' => Chain::Lidl, 'name' => 'Braník 0,5 l', 'quantity' => null, 'unit' => null])
         ->productAssignments()->create(['product_id' => $beer->id, 'status' => MatchStatus::Match, 'is_manual' => false]);
 
     $html = $this->get('/akce/pivo')->getContent();
-    // S dnes platnou akcí titulek s nejnižší cenou a počtem akcí (R158)
+    // S dnes platnou akcí titulek s cenou a počtem akcí (R158), bez balení cena akce
     expect(metaContent($html, 'og:title'))->toBe("Pivo v akci od 29,90\u{A0}Kč — 1 akce · Slevohlídka")
         ->and($html)->toContain('<link rel="canonical" href="'.url('/akce/pivo').'">');
 
@@ -296,7 +296,7 @@ it('stránka produktu a sitemap: titulek s produktem, čistá adresa v sitemap j
         ->assertDontSee('/akce/maslo', false);
 });
 
-it('titulek a popis produktu: nejnižší cena, nejvýhodnější akce za kilo a další obchody; bez platné akce obecný text (R158)', function (): void {
+it('titulek a popis produktu: cena nejvýhodnější akce za kilo a další obchody; bez platné akce obecný text (R158, R195)', function (): void {
     $butter = Product::factory()->create(['name' => 'Máslo']);
     $assign = fn (Offer $offer) => $offer->productAssignments()->create(['product_id' => $butter->id, 'status' => MatchStatus::Match, 'is_manual' => false]);
     // Nejlevnější kus, ale dražší za kilo
@@ -309,13 +309,31 @@ it('titulek a popis produktu: nejnižší cena, nejvýhodnější akce za kilo a
 
     $html = $this->get('/akce/maslo')->getContent();
 
-    expect(metaContent($html, 'og:title'))->toBe("Máslo v akci od 29,90\u{A0}Kč — 3 akce · Slevohlídka")
+    expect(metaContent($html, 'og:title'))->toBe("Máslo v akci od 159,60\u{A0}Kč/kg — 3 akce · Slevohlídka")
         ->and(metaContent($html, 'description'))->toBe("Máslo v akci: nejvýhodněji teď Lidl za 39,90\u{A0}Kč (159,60\u{A0}Kč za kg), platí do 7. 10. Dál v akci: Tesco a Billa.");
 
     // Bez dnes platné akce (jen budoucí) zůstane obecný titulek
     Offer::query()->where('chain', '!=', Chain::Penny)->delete();
     expect(metaContent($this->get('/akce/maslo')->getContent(), 'og:title'))->toBe('Máslo v akci — kde je nejlevněji · Slevohlídka');
 });
+
+it('titulek produktu srovnává jen akce s nejčastější jednotkou a u jednoho kusu ji nepíše (R195)', function (array $offers, string $from): void {
+    $product = Product::factory()->create(['name' => 'Produkt']);
+    foreach ($offers as [$price, $quantity, $unit]) {
+        Offer::factory()->create(['price' => $price, 'quantity' => $quantity, 'unit' => $unit])
+            ->productAssignments()->create(['product_id' => $product->id, 'status' => MatchStatus::Match, 'is_manual' => false]);
+    }
+
+    expect(metaContent($this->get('/akce/produkt')->getContent(), 'og:title'))->toStartWith("Produkt v akci od {$from} — ");
+})->with([
+    // Sklenice po kusech jsou „levnější“ než litr sektu, sáček koření levnější než kilo masa
+    'kus mezi litry' => [[[7890, 4, PackageUnit::Piece], [4990, 750, PackageUnit::Milliliter], [8990, 750, PackageUnit::Milliliter]], "66,53\u{A0}Kč/l"],
+    'malé balení' => [[[1890, 25, PackageUnit::Gram], [6990, 1000, PackageUnit::Gram]], "69,90\u{A0}Kč/kg"],
+    'balení po kusech' => [[[2490, 10, PackageUnit::Piece], [6990, 30, PackageUnit::Piece]], "2,33\u{A0}Kč/ks"],
+    'jeden kus' => [[[22990, 1, PackageUnit::Piece]], "229,90\u{A0}Kč"],
+    'stavebnice o 237 dílcích mezi hračkami' => [[[24990, 237, PackageUnit::Piece], [34990, 1, PackageUnit::Piece], [19990, 1, PackageUnit::Piece]], "199,90\u{A0}Kč"],
+    'většina bez balení' => [[[5990, 500, PackageUnit::Gram], [4990, null, null], [3990, null, null]], "39,90\u{A0}Kč"],
+]);
 
 it('přihlášení a registrace mají vlastní titulek a nadpis i bez JavaScriptu, zůstávají noindex (R123)', function (string $route, string $kind, string $other): void {
     $html = $this->get(route($route))->assertOk()->getContent();
