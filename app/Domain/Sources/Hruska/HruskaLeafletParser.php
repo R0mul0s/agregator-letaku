@@ -650,7 +650,7 @@ final class HruskaLeafletParser
             $columns[] = [$box, [$weekday]];
         }
 
-        return array_values($columns);
+        return $columns;
     }
 
     /**

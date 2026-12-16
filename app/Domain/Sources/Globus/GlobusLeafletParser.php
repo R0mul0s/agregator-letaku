@@ -339,7 +339,7 @@ final class GlobusLeafletParser
             $merged[] = $word;
         }
 
-        return array_values($merged);
+        return $merged;
     }
 
     /**

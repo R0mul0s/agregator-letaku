@@ -833,7 +833,7 @@ final class PennyLeafletParser
             [$package, $packageLine] = [$m[0], $unitLine];
         }
 
-        if ($package === null || $packageLine === null || preg_match(self::UNIT_PRICE_PATTERN, $lines[$unitLine], $unit) !== 1
+        if ($package === null || preg_match(self::UNIT_PRICE_PATTERN, $lines[$unitLine], $unit) !== 1
             || ! $this->unitPriceMatches($price, $package, $unit[1].' '.$unit[2], $unit[3])) {
             return null;
         }
