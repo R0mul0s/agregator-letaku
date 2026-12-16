@@ -933,6 +933,9 @@ return [
     */
     'health' => [
         'max_import_age_hours' => 26,
+        // Obchod bez jediné dnes platné akce je výpadek od této hodiny (R200) — leták skončí o půlnoci,
+        // nový stáhne ranní cron (4:45–6:50)
+        'missing_offers_from_hour' => 8,
         // Seznamy akcí prodejen mají limit u obchodu (sources.<obchod>.store_lists_health_hours, R170)
         // Ostatní úlohy cronu (/health/tasks, R115): poslední úspěšný běh starší = výpadek.
         // Klíče = App\Enums\CronTask

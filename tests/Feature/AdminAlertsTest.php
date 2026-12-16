@@ -56,10 +56,11 @@ beforeEach(function (): void {
 });
 
 /**
- * Všechno v pořádku: čerstvé stažení každého obchodu, seznamy prodejen a běh každé úlohy.
+ * Všechno v pořádku: platná akce a čerstvé stažení každého obchodu, seznamy prodejen a běh každé úlohy.
  */
 function allHealthy(): void
 {
+    offerInEveryChain();
     foreach (Chain::cases() as $chain) {
         ScrapeRun::query()->create(['chain' => $chain, 'status' => ScrapeStatus::Succeeded, 'started_at' => CarbonImmutable::now()->subHour(), 'finished_at' => CarbonImmutable::now()->subHour()]);
     }

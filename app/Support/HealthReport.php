@@ -41,10 +41,11 @@ final class HealthReport
      * posledním úspěchu se jen připíše — jedno selhání výpadek není, až to, které trvá.
      *
      * @param  string  $outageKey  Text výpadku v lang/cs/app.php (s :name a :at)
+     * @param  bool  $failing  Výpadek bez ohledu na stáří posledního úspěchu (obchod bez platné akce)
      */
-    public function check(string $name, ?CarbonImmutable $succeededAt, int $maxAgeHours, string $outageKey, ?CarbonImmutable $failedAt = null): void
+    public function check(string $name, ?CarbonImmutable $succeededAt, int $maxAgeHours, string $outageKey, ?CarbonImmutable $failedAt = null, bool $failing = false): void
     {
-        $ok = $succeededAt !== null && $succeededAt->greaterThan(CarbonImmutable::now()->subHours($maxAgeHours));
+        $ok = ! $failing && $succeededAt !== null && $succeededAt->greaterThan(CarbonImmutable::now()->subHours($maxAgeHours));
         $this->healthy = $this->healthy && $ok;
 
         $line = __($ok ? 'app.health.ok' : $outageKey, ['name' => $name, 'at' => $this->time($succeededAt)]);

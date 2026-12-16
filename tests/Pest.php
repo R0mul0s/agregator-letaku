@@ -11,6 +11,8 @@
 declare(strict_types=1);
 
 use App\Domain\Account\RegistrationGuard;
+use App\Enums\Chain;
+use App\Models\Offer;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -78,4 +80,14 @@ function metaContent(string $html, string $name): ?string
     $pattern = '/<meta (?:name|property)="'.preg_quote($name, '/').'" content="([^"]*)"/';
 
     return preg_match($pattern, $html, $match) === 1 ? html_entity_decode($match[1]) : null;
+}
+
+/**
+ * Každému obchodu jedna akce platná dnes — bez ní je obchod na /health/imports výpadek (R200).
+ */
+function offerInEveryChain(): void
+{
+    foreach (Chain::cases() as $chain) {
+        Offer::factory()->create(['chain' => $chain]);
+    }
 }

@@ -356,6 +356,7 @@ return [
     'health' => [
         'ok' => ':name — OK, naposledy :at',
         'outage' => ':name — VÝPADEK: poslední úspěšné stažení :at',
+        'no_offers' => ':name — VÝPADEK: žádná dnes platná akce, poslední úspěšné stažení :at',
         'task_outage' => ':name — VÝPADEK: poslední úspěšný běh :at',
         'failed_after' => ':line (poté chyba :at)',
         'never' => 'nikdy',

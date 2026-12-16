@@ -13,6 +13,7 @@ declare(strict_types=1);
 use App\Enums\Chain;
 use App\Enums\ScrapeStatus;
 use App\Models\Category;
+use App\Models\Offer;
 use App\Models\ScrapeRun;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
@@ -100,6 +101,7 @@ it('souběžné stažení akcí, prodejen ani kategorií nespustí a odpoví 409
 ]);
 
 it('hlídání stahování: 200, když mají všechny obchody čerstvé stažení, jinak 503', function (): void {
+    offerInEveryChain();
     foreach (Chain::cases() as $chain) {
         ScrapeRun::query()->create(['chain' => $chain, 'status' => ScrapeStatus::Succeeded, 'started_at' => CarbonImmutable::now()->subHour(), 'finished_at' => CarbonImmutable::now()->subHour()]);
     }
@@ -115,6 +117,7 @@ it('hlídání stahování: 200, když mají všechny obchody čerstvé stažen�
 });
 
 it('hlídání stahování nepovažuje částečné stažení za úspěch (R54)', function (): void {
+    offerInEveryChain();
     foreach (Chain::cases() as $chain) {
         ScrapeRun::query()->create(['chain' => $chain, 'status' => ScrapeStatus::Succeeded, 'started_at' => CarbonImmutable::now()->subDays(2), 'finished_at' => CarbonImmutable::now()->subDays(2)]);
         ScrapeRun::query()->create(['chain' => $chain, 'status' => $chain === Chain::Lidl ? ScrapeStatus::Partial : ScrapeStatus::Succeeded, 'started_at' => CarbonImmutable::now()->subHour(), 'finished_at' => CarbonImmutable::now()->subHour()]);
@@ -125,3 +128,25 @@ it('hlídání stahování nepovažuje částečné stažení za úspěch (R54)'
         ->assertSeeText('Lidl — VÝPADEK')
         ->assertSeeText('Tesco — OK');
 });
+
+it('obchod bez dnes platné akce je výpadek i po čerstvém stažení, ale až od 8:00 (R200)', function (array $offer): void {
+    offerInEveryChain();
+    Offer::query()->where('chain', Chain::Hruska)->update($offer);
+    foreach (Chain::cases() as $chain) {
+        ScrapeRun::factory()->create(['chain' => $chain, 'status' => ScrapeStatus::Succeeded, 'finished_at' => CarbonImmutable::parse('2026-10-01 12:00:00')]);
+    }
+
+    // 7:59 místního času — nový leták ještě mohl nestihnout ranní cron
+    $this->travelTo('2026-10-02 05:59:00');
+    $this->get(route('health.imports'))->assertOk()->assertSeeText('Hruška — OK');
+
+    $this->travelTo('2026-10-02 06:00:00');
+    $this->get(route('health.imports'))
+        ->assertServiceUnavailable()
+        ->assertSeeText('Hruška — VÝPADEK: žádná dnes platná akce, poslední úspěšné stažení 1. 10. 14:00')
+        ->assertSeeText('Tesco — OK');
+})->with([
+    'skončená' => [['valid_from' => '2026-09-24', 'valid_to' => '2026-10-01']],
+    'budoucí' => [['valid_from' => '2026-10-03', 'valid_to' => '2026-10-09']],
+    'stažená obchodem' => [['withdrawn_at' => '2026-10-01 12:00:00']],
+]);

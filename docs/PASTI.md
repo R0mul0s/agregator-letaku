@@ -134,7 +134,7 @@ nepoužije. Co jde hlídat testem (jako `ThemeInitCspTest`), patří do testu �
 
 ## 12. Produkce a hosting
 
-- **53.** **`/health/imports`** vrací 503, když obchod nemá úspěšné stažení za 26 h (UptimeRobot).
+- **53.** **`/health/imports`** vrací 503, když obchod nemá úspěšné stažení za 26 h (UptimeRobot), a od 8:00 i když nemá žádnou dnes platnou akci (R200) — test, který čeká 200, potřebuje u každého zapnutého obchodu akci.
   **`/health/tasks`** (R115) stejně pro seznamy prodejen (`stores.offer_keys_fetched_at`), každý kanál
   upozornění, úklid a kategorie — Action úlohy zapisuje běh do `task_heartbeats` přes `TaskHeartbeats`
   (případ `CronTask` + limit `letaky.health.max_task_age_hours`); nová úloha cronu patří tam taky. Výpadek z obou adres ohlásí adminům centrum upozornění (`RecordHealthAlerts`, jen při změně, R126) — kontroly jsou v `AppSupportHealthChecks`.
