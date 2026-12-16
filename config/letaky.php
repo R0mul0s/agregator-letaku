@@ -1262,6 +1262,8 @@ return [
         // Potvrzovacích e-mailů a odkazů na účet na jednu adresu za den a všem dohromady za hodinu
         'emails_per_address_per_day' => 5,
         'emails_per_hour_total' => 60,
+        // Vyčerpaný společný limit ohlásí adminům (R203) nejvýš jednou za tolik hodin
+        'limit_alert_repeat_hours' => 6,
     ],
 
     /*

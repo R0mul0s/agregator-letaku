@@ -24,6 +24,7 @@ use App\Enums\DigestFrequency;
 use App\Enums\LoyaltyProgram;
 use App\Enums\MailingList;
 use App\Enums\MatchStatus;
+use App\Enums\NotificationKind;
 use App\Enums\ScrapeStatus;
 use App\Http\Controllers\EmailWatchAccountController;
 use App\Http\Controllers\EmailWatchController;
@@ -149,6 +150,43 @@ describe('žádost', function (): void {
 
         $this->post(route('email-watch.request'), emailWatchInput($this->beer, ['email' => 'jiny@example.com']))
             ->assertSessionHasErrors(['email' => __('app.ui.email_watch.errors.total_limit')]);
+    });
+
+    it('vyčerpaný společný limit ohlásí adminům, trvající jednou za pár hodin (R203)', function (): void {
+        config(['letaky.email_watch.emails_per_hour_total' => 1, 'letaky.email_watch.limit_alert_repeat_hours' => 6]);
+        $admin = User::factory()->create(['is_admin' => true]);
+        $user = User::factory()->create();
+        $send = function (string ...$emails): void {
+            foreach ($emails as $email) {
+                $this->post(route('email-watch.request'), emailWatchInput($this->beer, ['email' => $email]));
+            }
+        };
+
+        // Poslední e-mail v limitu ještě odejde, ozve se až první odmítnutý
+        $send('prvni@example.com');
+        expect($admin->notifications()->count())->toBe(0);
+
+        $send('druhy@example.com', 'treti@example.com');
+        expect($admin->notifications()->pluck('type')->all())->toBe([NotificationKind::SystemAlert->value])
+            ->and($admin->notifications()->sole()->data['title'])->toBe(__('app.notifications.email_watch_limit.title'))
+            ->and($admin->notifications()->sole()->data['body'])->toStartWith('Během hodiny odešlo 1 e-mailů')
+            ->and($user->notifications()->count())->toBe(0);
+
+        $this->travel(7)->hours();
+        $send('ctvrty@example.com', 'paty@example.com');
+        expect($admin->notifications()->count())->toBe(2);
+    });
+
+    it('limit jednoho návštěvníka ani adresy adminům nehlásí (R203)', function (): void {
+        config(['letaky.rate_limits.emails_per_hour' => 2, 'letaky.email_watch.emails_per_address_per_day' => 1]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        foreach (['lovec@example.com', 'lovec@example.com', 'jiny@example.com', 'dalsi@example.com'] as $email) {
+            $this->post(route('email-watch.request'), emailWatchInput($this->beer, ['email' => $email]));
+        }
+
+        Mail::assertSent(EmailWatchConfirmMail::class, 2);
+        expect($admin->notifications()->count())->toBe(0);
     });
 
     it('jednomu návštěvníkovi odešle jen pár e-mailů za hodinu, přidávání bez e-mailu nezdržuje', function (): void {

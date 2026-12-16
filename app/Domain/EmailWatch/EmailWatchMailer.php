@@ -4,7 +4,8 @@
  * Odesílá e-maily hlídání na e-mail (R202) s limity: jeden návštěvník (IP) za hodinu jako
  * u ostatních formulářů s e-mailem (R67), na jednu adresu za den (formulář by šel zneužít
  * k zasypání cizí schránky) a všem dohromady za hodinu (hosting pustí 300 e-mailů ze schránky
- * a souhrny, ověření i obnova hesla se musí vejít taky).
+ * a souhrny, ověření i obnova hesla se musí vejít taky). Vyčerpaný společný limit ohlásí
+ * adminům EmailWatchLimitAlert (R203).
  *
  * @author Roman Hlaváček
  *
@@ -35,7 +36,10 @@ final class EmailWatchMailer
 
     private const SECONDS_PER_HOUR = 3600;
 
-    public function __construct(private readonly Request $request) {}
+    public function __construct(
+        private readonly Request $request,
+        private readonly EmailWatchLimitAlert $limitAlert,
+    ) {}
 
     /**
      * Pošle e-mail, nebo skončí chybou u pole e-mailu (vyčerpaný limit, výpadek odesílání).
@@ -54,6 +58,7 @@ final class EmailWatchMailer
             $this->refuse('address_limit');
         }
         if (RateLimiter::tooManyAttempts(self::TOTAL_KEY, config()->integer('letaky.email_watch.emails_per_hour_total'))) {
+            $this->limitAlert->send();
             $this->refuse('total_limit');
         }
         RateLimiter::hit($clientKey, self::SECONDS_PER_HOUR);

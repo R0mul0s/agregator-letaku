@@ -340,6 +340,11 @@ return [
             'recovered_title' => 'Všechno zase běží',
             'recovered_body' => 'Stahování, úlohy cronu i kvalita dat jsou zase v pořádku. Výpadek měly: :names.',
         ],
+        // Jen adminům: vyčerpaný společný limit e-mailů hlídání na e-mail (R203, EmailWatchLimitAlert)
+        'email_watch_limit' => [
+            'title' => 'Hlídání na e-mail: limit je vyčerpaný',
+            'body' => "Během hodiny odešlo :limit e-mailů a další zájemci teď musí počkat. Je o hlídání velký zájem, nebo formulář zkoušejí roboti?\nKolik hlídání přibylo, ukáže filtr „Jen hlídání na e-mail“ v Uživatelích. Formulář vypne LETAKY_EMAIL_WATCH=false v .env, limit je letaky.email_watch.emails_per_hour_total.",
+        ],
         // Chyba aplikace z logu (R154, ErrorAlerts) — stejná chyba jednou za den
         'error_alert' => [
             'title' => 'Chyba: :class',
