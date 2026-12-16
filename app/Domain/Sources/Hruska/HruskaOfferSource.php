@@ -72,7 +72,8 @@ final class HruskaOfferSource implements OfferSource
         $current = $this->batch($m[0], $m[3].'_'.$m[4]);
         $batches = [$current];
 
-        $nextStart = $current->leaflet->validFrom?->addDays(self::WEEK_DAYS);
+        // Další leták začíná den po konci aktuálního — vánoční platí dva týdny (51/26: 16.–28. 12.)
+        $nextStart = $current->leaflet->validTo?->addDay()->startOfDay();
         $nextUrl = $nextStart === null ? null : $this->nextLeafletUrl($nextStart);
         if ($nextUrl !== null) {
             $batches[] = $this->batch($nextUrl, $this->leafletNumber($nextStart));

@@ -109,7 +109,7 @@ it('bez letáku dalšího týdne na serveru uloží jen aktuální leták', func
     Http::assertNotSent(fn (Request $request): bool => $request->method() === 'GET' && $request->url() === HRUSKA_NEXT_PDF);
 });
 
-it('najde leták i s příponou v názvu souboru („46_26-web.pdf“, „47_26-kor11.pdf“)', function (string $suffix): void {
+it('najde leták i s příponou v názvu souboru („46_26-web.pdf“, „47_26-kor11.pdf“, „51_26-v2-web.pdf“)', function (string $suffix): void {
     // Od letáku 46/26 (11. 11. 2026) má PDF příponu a bez ní vrací 404; leták dalšího týdne se zkusí s „-web“
     $current = 'https://media.mojehruska.cz/2026/10/43_26'.$suffix.'.pdf';
     $next = 'https://media.mojehruska.cz/2026/10/44_26-web.pdf';
@@ -134,6 +134,8 @@ it('najde leták i s příponou v názvu souboru („46_26-web.pdf“, „47_26-
     'web' => ['-web'],
     // Leták 47/26 (18. 11. 2026) — přípona s číslicemi, stažení selhalo
     'oprava' => ['-kor11'],
+    // Leták 51/26 (16. 12. 2026) — dvě přípony za sebou, stažení selhalo
+    'verze' => ['-v2-web'],
 ]);
 
 it('úvodní stránka bez odkazu na PDF je změna odpovědi a stažení selže', function (): void {

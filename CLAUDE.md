@@ -37,7 +37,7 @@ Hotové etapy a funkce jsou v PLAN.md (tabulka *Co platí a co ne*, kap. 6 Etapy
 | Průvodce prvním nastavením nového účtu | `/vitejte?krok=1` | R153 |
 | Přihlášení, registrace, kontakt, právní texty | `/prihlaseni`, `/registrace`, `/kontakt`, `/podminky`, `/ochrana-udaju` | R51, R72, R73, R116, R121, R123 |
 
-Produkce běží na `https://slevohlidka.cz` (nasazeno 2026-10-02, přestěhováno ze `slevohlidka.rhsoft.cz` R93, naposledy `1b9a71e` 2026-12-16);
+Produkce běží na `https://slevohlidka.cz` (nasazeno 2026-10-02, přestěhováno ze `slevohlidka.rhsoft.cz` R93, naposledy `8cecb3a` 2026-12-16);
 postup aktualizace a nasazené verze jsou v `deploy/DEPLOYMENT.md`, poznámky k dřívějším nasazením
 v `deploy/HISTORIE_NASAZENI.md`. Sleduje se 10 obchodů (COOP jen Čechy); e-shopy Košík.cz a Rohlik.cz jsou hotové, ale vypnuté (nabídka podle oblasti doručení, R191); Makro zatím nejde (ochrana proti robotům).
 Etapa 6 (LLM) jen když bude potřeba.
