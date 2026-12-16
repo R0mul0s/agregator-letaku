@@ -26,8 +26,10 @@ const NO_BREAK_SPACE = '\u00a0';
 const props = defineProps({
     /** Název produktu do nadpisu. */
     name: { type: String, required: true },
-    /** ProductPriceHistory::for — { unitKey, weeks, offeredWeeks, now, isLowest, lowest, usual, chains }. */
+    /** ProductPriceHistory::for — { unitKey, weeks, offeredWeeks, now, isLowest, isSteady, lowest, usual, highest, chains }. */
     history: { type: Object, required: true },
+    /** Výpis pod kartou má jen sledované obchody přihlášeného — karta počítá všechny a řekne to. */
+    onlyFollowedList: { type: Boolean, default: false },
 });
 
 const t = useTranslations();
@@ -64,8 +66,8 @@ function weekDate(date) {
     return formatShortDate(date, locale.value).replaceAll(' ', NO_BREAK_SPACE);
 }
 
-/** Nejvyšší z týdenních minim — plná výška grafu a pravý konec stupnice. */
-const highest = computed(() => Math.max(...props.history.weeks.map((week) => week.low?.price ?? 0)));
+/** Nejvyšší z týdenních minim — plná výška grafu. */
+const highestWeek = computed(() => Math.max(...props.history.weeks.map((week) => week.low?.price ?? 0)));
 
 /** Cenovka: kde je dnešní cena proti nejnižší a obvyklé; null bez dnes platné akce. */
 const sticker = computed(() => {
@@ -73,6 +75,7 @@ const sticker = computed(() => {
     if (now === null) {
         return null;
     }
+    // Cena beze změny (isSteady) má isLowest false a rovná se obvyklé
     if (isLowest) {
         return 'lowest';
     }
@@ -85,14 +88,17 @@ const sticker = computed(() => {
 
 /** O kolik procent je teď víc než nejníž; null, když je nejníž nebo v akci není. */
 const percentAbove = computed(() => {
-    const { now, isLowest, lowest } = props.history;
+    const { now, lowest } = props.history;
 
-    return now === null || isLowest ? null : Math.round((now / lowest.price - 1) * PERCENT);
+    return now === null || now <= lowest.price ? null : Math.round((now / lowest.price - 1) * PERCENT);
 });
 
-/** Verdikt: teď nejlevněji, nebo kdy a kde bylo nejníž (se jménem akce, když je jiné než produkt). */
+/** Verdikt: cena beze změny, teď nejlevněji, nebo kdy a kde bylo nejníž (se jménem akce, když je jiné než produkt). */
 const verdict = computed(() => {
-    const { isLowest, lowest, weeks } = props.history;
+    const { isLowest, isSteady, lowest, weeks } = props.history;
+    if (isSteady) {
+        return t('offers.product_history.steady', { weeks: weeks.length });
+    }
     if (isLowest) {
         return t('offers.product_history.lowest_now', { weeks: weeks.length });
     }
@@ -109,29 +115,46 @@ const verdict = computed(() => {
 
 /** Místo ceny na stupnici (0 % = nejníž, 100 % = nejvýš) pro vlastní vlastnost CSS. */
 function scalePosition(halers) {
-    const low = props.history.lowest.price;
-    const share = highest.value === low ? 0 : (halers - low) / (highest.value - low);
+    const { lowest, highest } = props.history;
+    const share = (halers - lowest.price) / (highest - lowest.price);
 
     return `${Math.min(1, Math.max(0, share)) * PERCENT}%`;
+}
+
+/** Nejlevnější akce tohoto týdne, která už skončila (dnes je dráž nebo nic) — „skončilo 15. 12.“ */
+function endedOn(week, isCurrent) {
+    const { now } = props.history;
+
+    return isCurrent && week.low && (now === null || week.low.price < now) ? weekDate(week.low.to) : null;
+}
+
+/** Popis týdne pro čtečku. */
+function weekText(week, range, ended) {
+    if (!week.low) {
+        return t('offers.product_history.chart_week_none', { range });
+    }
+    const text = t('offers.product_history.chart_week', { range, price: price(week.low.price), chain: chainName(week.low.chain), offer: week.low.name });
+
+    return ended ? t('offers.product_history.chart_week_ended', { week: text, date: ended }) : text;
 }
 
 /** Sloupce týdnů od nejstaršího po tento. */
 const columns = computed(() =>
     props.history.weeks.map((week, index) => {
+        const isCurrent = index === props.history.weeks.length - 1;
         const range = `${weekDate(week.from)}${NO_BREAK_SPACE}– ${weekDate(week.to)}`;
+        const ended = endedOn(week, isCurrent);
 
         return {
             key: week.from,
-            range,
+            when: ended ? t('offers.product_history.chart_ended', { date: ended }) : range,
             start: formatShortDate(week.from, locale.value),
             low: week.low,
-            current: index === props.history.weeks.length - 1,
+            current: isCurrent,
             lowest: week.low?.price === props.history.lowest.price,
             // Výška v procentech grafu — přes vlastní vlastnost, ne inline styl
-            height: week.low ? `${(week.low.price / highest.value) * PERCENT}%` : null,
-            text: week.low
-                ? t('offers.product_history.chart_week', { range, price: price(week.low.price), chain: chainName(week.low.chain), offer: week.low.name })
-                : t('offers.product_history.chart_week_none', { range }),
+            height: week.low ? `${(week.low.price / highestWeek.value) * PERCENT}%` : null,
+            text: weekText(week, range, ended),
         };
     }),
 );
@@ -163,7 +186,7 @@ const pointer = computed(() => `${((selected.value + 0.5) / columns.value.length
             </div>
 
             <!-- Stupnice nejníž → nejvýš; maskot dojede na dnešní cenu, kosočtverec je obvyklá -->
-            <div class="product-history__scale">
+            <div v-if="!history.isSteady" class="product-history__scale">
                 <div class="product-history__road" aria-hidden="true">
                     <span class="product-history__usual-mark" :style="{ '--product-history-position': scalePosition(history.usual) }"></span>
                     <span v-if="history.now !== null" class="product-history__cart" :style="{ '--product-history-position': scalePosition(history.now) }">
@@ -181,11 +204,12 @@ const pointer = computed(() => `${((selected.value + 0.5) / columns.value.length
                     </div>
                     <div class="product-history__stat product-history__stat--highest">
                         <dt>{{ t('offers.product_history.scale_highest') }}</dt>
-                        <dd>{{ formatPrice(highest, locale) }}</dd>
+                        <dd>{{ formatPrice(history.highest, locale) }}</dd>
                     </div>
                 </dl>
             </div>
             <p class="product-history__text">{{ verdict }}</p>
+            <p v-if="onlyFollowedList" class="product-history__scope">{{ t('offers.product_history.all_chains') }}</p>
         </div>
 
         <figure ref="figure" class="product-history__figure" :class="{ 'product-history__figure--visible': figureVisible }">
@@ -198,7 +222,7 @@ const pointer = computed(() => `${((selected.value + 0.5) / columns.value.length
                         <strong>{{ selectedColumn.low ? price(selectedColumn.low.price) : t('offers.product_history.chart_none') }}</strong>
                         <span v-if="selectedColumn.low" class="product-history__bubble-offer">{{ selectedColumn.low.name }}</span>
                     </span>
-                    <span class="product-history__bubble-range">{{ selectedColumn.range }}</span>
+                    <span class="product-history__bubble-range">{{ selectedColumn.when }}</span>
                 </div>
             </div>
             <ol class="product-history__chart">
@@ -228,11 +252,11 @@ const pointer = computed(() => `${((selected.value + 0.5) / columns.value.length
             <summary class="product-history__toggle">{{ t('offers.product_history.chains_toggle') }}</summary>
             <div ref="chains" class="product-history__chains" :class="{ 'product-history__chains--visible': chainsVisible }">
                 <table class="product-history__table">
-                    <thead class="visually-hidden">
+                    <thead class="product-history__head">
                         <tr>
                             <th scope="col">{{ t('offers.product_history.column_chain') }}</th>
                             <th scope="col">{{ t('offers.product_history.column_weeks') }}</th>
-                            <th scope="col">{{ t('offers.product_history.column_lowest') }}</th>
+                            <th scope="col" class="product-history__chain-price">{{ t('offers.product_history.column_now') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -252,10 +276,10 @@ const pointer = computed(() => `${((selected.value + 0.5) / columns.value.length
                                     <span class="product-history__weeks">{{ t('offers.product_history.weeks_of', { weeks: row.weeks, of: row.trackedWeeks }) }}</span>
                                 </div>
                             </td>
-                            <td class="product-history__lowest">
-                                <strong>{{ price(row.lowest) }}</strong>
-                                <span v-if="row.current" class="tag tag--success">{{ t('offers.product_history.chain_now') }}</span>
-                                <span v-else class="product-history__last">{{ t('offers.product_history.last_to', { date: formatShortDate(row.lastTo, locale) }) }}</span>
+                            <td class="product-history__chain-price">
+                                <strong v-if="row.now !== null" class="product-history__chain-now">{{ price(row.now) }}</strong>
+                                <span v-else class="product-history__chain-none">{{ t('offers.product_history.chain_none') }}</span>
+                                <span class="product-history__chain-lowest">{{ t('offers.product_history.chain_lowest', { price: formatPrice(row.lowest, locale) }) }}</span>
                             </td>
                         </tr>
                     </tbody>

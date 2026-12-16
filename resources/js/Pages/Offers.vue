@@ -125,6 +125,8 @@ const props = defineProps({
     productSummary: { type: Object, default: null },
     /** Historie cen produktu napříč obchody (R198, ProductPriceHistory), null = málo dat nebo filtrovaný výpis. */
     productHistory: { type: Object, default: null },
+    /** Je výpis přihlášeného omezený na jeho sledované obchody (R82), aniž by je sám vybral? */
+    onlyFollowedChains: { type: Boolean, default: false },
     /** Opravený překlep { original, corrected }, nebo null. */
     correction: { type: Object, default: null },
     /** Kanál RSS výpisu jednoho obchodu nebo produktu (R149), jinak null. */
@@ -892,7 +894,7 @@ onBeforeUnmount(() => liveSearch.cancel());
 
         <!-- Historie cen produktu (R198); klíč — přechod na jiný produkt začne u tohoto týdne -->
         <div v-if="productHistory && productWatch" class="page__wrap">
-            <ProductPriceHistory :key="productWatch.productId" :name="productWatch.name" :history="productHistory" />
+            <ProductPriceHistory :key="productWatch.productId" :name="productWatch.name" :history="productHistory" :only-followed-list="onlyFollowedChains" />
         </div>
 
         <section class="page__wrap offers-results">

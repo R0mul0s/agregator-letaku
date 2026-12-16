@@ -7,8 +7,9 @@
  *
  * Zdrojem jsou akce, které jsme viděli (R10) — běžné ceny mimo akci neznáme. Porovnávají se akce
  * ve stejné jednotce jako v titulku a pruhu stránky (ProductOfferSummary); produkt, u kterého
- * většina akcí balení nemá nebo který je směs různého zboží po kusech, historii nemá. Skončené akce s podezřelou cenou (PriceSpread — starší
- * čtení balení, cizí zboží) se vynechají, dnes platné ne: ty jsou vidět ve výpisu.
+ * většina akcí balení nemá nebo který je směs různého zboží po kusech, historii nemá. Skončené akce
+ * s podezřelou cenou (PriceSpread — starší čtení balení, cizí zboží) a jen v pár prodejnách
+ * (doprodej v jednom hypermarketu) se vynechají, dnes platné ne: ty jsou vidět ve výpisu.
  *
  * @author Roman Hlaváček
  *
@@ -30,10 +31,10 @@ use Illuminate\Support\Collection;
 use stdClass;
 
 /**
- * @phpstan-type Low array{price: int, chain: string, name: string}
+ * @phpstan-type Low array{price: int, chain: string, name: string, to: string}
  * @phpstan-type Week array{from: string, to: string, low: Low|null}
- * @phpstan-type ChainHistory array{chain: string, timeline: list<bool|null>, weeks: int, trackedWeeks: int, lowest: int, lastTo: string, current: bool}
- * @phpstan-type History array{unitKey: string|null, weeks: list<Week>, offeredWeeks: int, now: int|null, isLowest: bool, lowest: array{price: int, chain: string, name: string, to: string}, usual: int, chains: list<ChainHistory>}
+ * @phpstan-type ChainHistory array{chain: string, timeline: list<bool|null>, weeks: int, trackedWeeks: int, now: int|null, lowest: int, lastTo: string}
+ * @phpstan-type History array{unitKey: string|null, weeks: list<Week>, offeredWeeks: int, now: int|null, isLowest: bool, isSteady: bool, lowest: Low, usual: int, highest: int, chains: list<ChainHistory>}
  */
 final class ProductPriceHistory
 {
@@ -84,15 +85,21 @@ final class ProductPriceHistory
         // Z víc stejně levných ta poslední — „naposledy do 8. 11.“
         $lowest = $offers->sortBy([['unit_price', 'asc'], ['until', 'desc']])->firstOrFail();
         $now = $summary['from']['price'] ?? null;
+        // Dnešní cena bývá vyšší než minimum tohoto týdne — levnější akce mohla skončit v úterý
+        $highest = max([...$lows, $now ?? 0]);
+        $isSteady = $highest === $lowest->unit_price;
 
         return [
             'unitKey' => $group === UnitPrice::SINGLE_PIECE_GROUP ? null : PackageUnit::from($group)->unitPriceKey(),
             'weeks' => $weeks,
             'offeredWeeks' => count($lows),
             'now' => $now,
-            'isLowest' => $now !== null && $now <= $lowest->unit_price,
-            'lowest' => ['price' => $lowest->unit_price, 'chain' => $lowest->chain, 'name' => $lowest->name, 'to' => $lowest->until],
+            'isLowest' => $now !== null && $now <= $lowest->unit_price && ! $isSteady,
+            // Celé období stejná cena — „nejlevněji“ by nic neřeklo
+            'isSteady' => $isSteady,
+            'lowest' => self::low($lowest),
             'usual' => (int) round((float) collect($lows)->median()),
+            'highest' => $highest,
             'chains' => $this->chains($offers, $weeks, $trackedSince, $today),
         ];
     }
@@ -114,7 +121,8 @@ final class ProductPriceHistory
             ->toBase()
             ->selectRaw(
                 'offers.name, offers.chain, offers.quantity, offers.unit, offers.valid_from, offers.valid_to, offers.withdrawn_at, '
-                .Offer::PUBLIC_PRICE_SQL.' AS public_price',
+                .Offer::PUBLIC_PRICE_SQL.' AS public_price, '
+                .'(SELECT COUNT(*) FROM offer_stores WHERE offer_stores.offer_id = offers.id) AS store_count',
             )
             ->orderBy('offers.id')
             ->get()
@@ -130,7 +138,26 @@ final class ProductPriceHistory
             })
             // Akce stažená dřív, než začala platit, nikdy neplatila
             ->filter(fn (stdClass $row): bool => $row->unit_price > 0 && $row->until >= $row->valid_from)
+            ->filter(fn (stdClass $row): bool => $row->current || ! self::isLocal((int) $row->store_count))
             ->values();
+    }
+
+    /**
+     * Platí akce jen v pár prodejnách? Bez prodejen (0) platí v celém obchodě.
+     */
+    private static function isLocal(int $storeCount): bool
+    {
+        return $storeCount > 0 && $storeCount < config()->integer('letaky.price_history.min_stores');
+    }
+
+    /**
+     * Nejlevnější akce do výstupu: cena za jednotku, obchod, název a do kdy platila.
+     *
+     * @return Low
+     */
+    private static function low(stdClass $offer): array
+    {
+        return ['price' => $offer->unit_price, 'chain' => $offer->chain, 'name' => $offer->name, 'to' => $offer->until];
     }
 
     /**
@@ -164,7 +191,8 @@ final class ProductPriceHistory
      */
     private function weeks(Collection $offers, IsoWeek $first, CarbonImmutable $today): array
     {
-        $byPrice = $offers->sortBy('unit_price');
+        // Ze stejně levných ta, která platí nejdéle — v tomto týdnu raději dnes platná než skončená
+        $byPrice = $offers->sortBy([['unit_price', 'asc'], ['until', 'desc']]);
         $last = IsoWeek::containing($today);
 
         $weeks = [];
@@ -173,7 +201,7 @@ final class ProductPriceHistory
             $weeks[] = [
                 'from' => $week->monday()->toDateString(),
                 'to' => $week->sunday()->toDateString(),
-                'low' => $low === null ? null : ['price' => $low->unit_price, 'chain' => $low->chain, 'name' => $low->name],
+                'low' => $low === null ? null : self::low($low),
             ];
         }
 
@@ -181,8 +209,9 @@ final class ProductPriceHistory
     }
 
     /**
-     * Obchody, které měly produkt v období v akci, od nejnižší ceny: ve kterých týdnech (null =
-     * obchod jsme ještě nesledovali), za kolik nejníž a do kdy naposledy.
+     * Obchody, které měly produkt v období v akci: ve kterých týdnech (null = obchod jsme ještě
+     * nesledovali), za kolik teď, za kolik nejníž a do kdy naposledy. Nejdřív ty, kde je v akci
+     * teď, od nejnižší dnešní ceny.
      *
      * @param  Collection<int, stdClass>  $offers
      * @param  list<Week>  $weeks
@@ -206,12 +235,16 @@ final class ProductPriceHistory
                     'timeline' => $timeline,
                     'weeks' => count(array_filter($timeline)),
                     'trackedWeeks' => count(array_filter($timeline, is_bool(...))),
+                    'now' => $rows->where('current', true)->min('unit_price'),
                     'lowest' => (int) $rows->min('unit_price'),
                     'lastTo' => (string) $rows->max('until'),
-                    'current' => $rows->contains('current', true),
                 ];
             })
-            ->sortBy([['lowest', 'asc'], ['chain', 'asc']])
+            ->sortBy([
+                fn (array $a, array $b): int => ($a['now'] ?? PHP_INT_MAX) <=> ($b['now'] ?? PHP_INT_MAX),
+                ['lowest', 'asc'],
+                ['chain', 'asc'],
+            ])
             ->all());
     }
 

@@ -17,7 +17,9 @@
 @endphp
 <h2>{{ __('app.ui.offers.product_history.title', ['name' => $name]) }}</h2>
 <p>
-    @if ($history['isLowest'])
+    @if ($history['isSteady'])
+        {{ __('app.ui.offers.product_history.steady', ['weeks' => $weeks]) }}
+    @elseif ($history['isLowest'])
         {{ __('app.ui.offers.product_history.lowest_now', ['weeks' => $weeks]) }}
     @else
         {{ __('app.ui.offers.product_history.lowest_before', ['weeks' => $weeks, 'price' => $price($lowest['price']), 'chain' => $chainName($lowest['chain']), 'date' => $date($lowest['to']), 'offer' => mb_strtolower($lowest['name']) === mb_strtolower($name) ? '' : __('app.ui.offers.product_history.lowest_offer', ['offer' => $lowest['name']])]) }}
@@ -33,7 +35,7 @@
             'weeks' => $row['weeks'],
             'of' => $row['trackedWeeks'],
             'price' => $price($row['lowest']),
-            'last' => $row['current'] ? __('app.ui.offers.product_history.chain_line_now') : __('app.ui.offers.product_history.chain_line_last', ['date' => $date($row['lastTo'])]),
+            'last' => $row['now'] !== null ? __('app.ui.offers.product_history.chain_line_now', ['price' => $price($row['now'])]) : __('app.ui.offers.product_history.chain_line_last', ['date' => $date($row['lastTo'])]),
         ]) }}</li>
     @endforeach
 </ul>

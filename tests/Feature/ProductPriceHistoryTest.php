@@ -20,6 +20,7 @@ use App\Models\Offer;
 use App\Models\OfferProduct;
 use App\Models\Product;
 use App\Models\ScrapeRun;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -68,16 +69,18 @@ it('ukáže nejnižší cenu každého týdne, nejníž za období a obchody', f
         'offeredWeeks' => 6,
         'now' => 10000,
         'isLowest' => false,
+        'isSteady' => false,
         'lowest' => ['price' => 8000, 'chain' => 'albert', 'name' => 'Máslo Tatra', 'to' => '2026-11-08'],
         'usual' => 11000,
+        'highest' => 12000,
         'chains' => [
-            ['chain' => 'albert', 'timeline' => [...array_fill(0, 4, false), true, true, ...array_fill(0, 6, false)], 'weeks' => 2, 'trackedWeeks' => 12, 'lowest' => 8000, 'lastTo' => '2026-11-08', 'current' => false],
-            ['chain' => 'kaufland', 'timeline' => [false, true, true, true, ...array_fill(0, 7, false), true], 'weeks' => 4, 'trackedWeeks' => 12, 'lowest' => 10000, 'lastTo' => '2026-12-20', 'current' => true],
+            ['chain' => 'kaufland', 'timeline' => [false, true, true, true, ...array_fill(0, 7, false), true], 'weeks' => 4, 'trackedWeeks' => 12, 'now' => 10000, 'lowest' => 10000, 'lastTo' => '2026-12-20'],
+            ['chain' => 'albert', 'timeline' => [...array_fill(0, 4, false), true, true, ...array_fill(0, 6, false)], 'weeks' => 2, 'trackedWeeks' => 12, 'now' => null, 'lowest' => 8000, 'lastTo' => '2026-11-08'],
         ],
     ])
         ->and($history['weeks'])->toHaveCount(12)
         ->and($history['weeks'][0])->toBe(['from' => '2026-09-28', 'to' => '2026-10-04', 'low' => null])
-        ->and($history['weeks'][4]['low'])->toBe(['price' => 8000, 'chain' => 'albert', 'name' => 'Máslo Tatra'])
+        ->and($history['weeks'][4]['low'])->toBe(['price' => 8000, 'chain' => 'albert', 'name' => 'Máslo Tatra', 'to' => '2026-11-08'])
         ->and($history['weeks'][11]['low']['price'])->toBe(10000);
 });
 
@@ -90,6 +93,41 @@ it('dnešní nejnižší cenu za období pozná, i když stejně levně už bylo
     expect($history['isLowest'])->toBeTrue()
         // Norma se sleduje od 1. 12. — týdny před tím se jí nepočítají
         ->and(collect($history['chains'])->firstWhere('chain', 'norma'))->toMatchArray(['timeline' => [...array_fill(0, 9, null), false, false, true], 'weeks' => 1, 'trackedWeeks' => 3]);
+});
+
+it('levnější akce skončená tento týden zůstane v týdnu, ale ne v dnešní ceně obchodu', function (): void {
+    butterOffer(Chain::Kaufland, 3000, '2026-10-05', '2026-11-08');
+    butterOffer(Chain::Kaufland, 2000, '2026-12-09', '2026-12-14');
+    butterOffer(Chain::Kaufland, 4000, '2026-12-15', '2026-12-20');
+
+    $history = app(ProductPriceHistory::class)->for($this->product->id);
+
+    expect($history['now'])->toBe(16000)
+        ->and($history['weeks'][11]['low'])->toMatchArray(['price' => 8000, 'to' => '2026-12-14'])
+        // Nejvýš je dnešek, i když minima týdnů jsou nižší
+        ->and($history['highest'])->toBe(16000)
+        ->and($history['chains'][0])->toMatchArray(['now' => 16000, 'lowest' => 8000]);
+});
+
+it('cena beze změny za celé období není „nejlevněji“', function (): void {
+    butterOffer(Chain::Kaufland, 3000, '2026-10-05', '2026-12-20');
+
+    expect(app(ProductPriceHistory::class)->for($this->product->id))->toMatchArray(['isLowest' => false, 'isSteady' => true, 'usual' => 12000, 'highest' => 12000]);
+    $this->get('/akce/maslo')->assertSee('Cena v akci se za 12 týdnů nezměnila.');
+});
+
+it('skončený doprodej v jediné prodejně se nepočítá, akce ve více prodejnách ano', function (): void {
+    butterHistory();
+    butterOffer(Chain::Globus, 500, '2026-11-16', '2026-11-16')->stores()->create(['store_code' => '4001']);
+    $regional = butterOffer(Chain::Kaufland, 1900, '2026-11-23', '2026-11-29');
+    foreach (range(1, config()->integer('letaky.price_history.min_stores')) as $code) {
+        $regional->stores()->create(['store_code' => "CZ{$code}"]);
+    }
+
+    $history = app(ProductPriceHistory::class)->for($this->product->id);
+
+    expect($history['weeks'][7]['low'])->toBeNull()
+        ->and($history['lowest'])->toMatchArray(['price' => 7600, 'chain' => 'kaufland']);
 });
 
 it('akci staženou obchodem počítá jen do stažení a podezřelou cenu skončené akce vynechá', function (): void {
@@ -149,6 +187,31 @@ it('stránka produktu historii posílá i robotům, filtrovaný výpis ne', func
         ->assertSee('Albert: v akci 2 z 12 týdnů');
     $this->get('/akce/maslo?q=tatra')->assertInertia(fn (Assert $page) => $page->where('productHistory', null));
     $this->get(route('offers'))->assertInertia(fn (Assert $page) => $page->where('productHistory', null));
+});
+
+it('přihlášenému ukáže historii všech obchodů, i když sleduje jen některé', function (): void {
+    butterHistory();
+    $user = User::factory()->create();
+    $user->followedChains()->create(['chain' => Chain::Lidl]);
+
+    $this->actingAs($user)->get('/akce/maslo')->assertInertia(fn (Assert $page) => $page
+        ->where('productHistory.lowest.chain', 'albert')
+        ->where('onlyFollowedChains', true));
+    $this->get('/akce/maslo?chain=kaufland')->assertInertia(fn (Assert $page) => $page
+        ->where('productHistory', null)
+        ->where('onlyFollowedChains', false));
+});
+
+it('kdo sleduje všechny zapnuté obchody, má výpis bez omezení', function (): void {
+    butterHistory();
+    $user = User::factory()->create();
+    foreach (Chain::enabled() as $chain) {
+        $user->followedChains()->create(['chain' => $chain]);
+    }
+
+    $this->actingAs($user)->get('/akce/maslo')->assertInertia(fn (Assert $page) => $page
+        ->where('onlyFollowedChains', false)
+        ->has('productSummary'));
 });
 
 it('denní úklid přepočítá skončené akce jen produktům se změněnými pravidly', function (): void {

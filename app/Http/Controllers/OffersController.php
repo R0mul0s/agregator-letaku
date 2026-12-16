@@ -197,10 +197,12 @@ class OffersController extends Controller
             'productSummary' => fn (): ?array => $productId !== null && $searchText === null && $offerFilters->chains === []
                 ? self::summaryProps($productSummary->for($productId))
                 : null,
-            // Historie cen produktu napříč obchody (R198) — za stejných podmínek jako shrnutí
-            'productHistory' => fn (): ?array => $productId !== null && $searchText === null && $offerFilters->chains === []
+            // Historie cen produktu napříč všemi obchody (R198) — i přihlášenému, kterému výpis omezují
+            // sledované obchody (R199, karta to řekne); hledání a ručně vybrané obchody ji schovají
+            'productHistory' => fn (): ?array => $productId !== null && $searchText === null && $chosenFilters->chains === []
                 ? $productHistory->for($productId)
                 : null,
+            'onlyFollowedChains' => $offerFilters->chains !== [] && $chosenFilters->chains === [],
             // Odběr přes RSS (R149) — jen výpis jednoho obchodu nebo produktu
             'feedUrl' => OfferFeed::url(
                 $productId === null && count($chosenFilters->chains) === 1 ? $chosenFilters->chains[0] : null,

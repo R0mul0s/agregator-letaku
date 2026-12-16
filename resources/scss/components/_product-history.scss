@@ -196,6 +196,11 @@
             font-weight: var(--font-weight-bold);
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
+
+            // Tři ceny vedle sebe i na nejužším telefonu
+            @include below-md {
+                font-size: var(--font-size-sm);
+            }
         }
 
         // Značka u popisku odpovídá barvě konce a kosočtverci na stupnici
@@ -390,7 +395,17 @@
         visibility: visible;
     }
 
+    // Na telefonu by se datum o tři sloupce dřív potkalo s „tento týden“
+    &__column:nth-last-child(4) &__date {
+        @include below-md {
+            visibility: hidden;
+        }
+    }
+
+    // „tento týden“ je širší než sloupec — přesah jen doleva, vpravo končí graf
     &__column:last-child &__date {
+        display: flex;
+        justify-content: flex-end;
         color: var(--color-text);
         font-weight: var(--font-weight-bold);
     }
@@ -503,8 +518,15 @@
         transform: none;
     }
 
+    &__scope {
+        margin: var(--space-2) 0 0;
+    }
+
+    &__head,
+    &__scope,
     &__weeks,
-    &__last,
+    &__chain-lowest,
+    &__chain-none,
     &__note {
         color: var(--color-text-muted);
         font-size: var(--font-size-xs);
@@ -522,19 +544,30 @@
         }
     }
 
-    &__lowest {
+    &__head th {
+        padding-block: 0;
+        font-weight: var(--font-weight-regular);
+        text-align: left;
+    }
+
+    // Dnešní cena obchodu (nebo že v akci není) a pod ní nejnižší za období
+    & &__chain-price {
         width: 1%;
         text-align: right;
         white-space: nowrap;
+    }
 
-        strong {
-            display: block;
-            font-variant-numeric: tabular-nums;
+    &__chain-now,
+    &__chain-none,
+    &__chain-lowest {
+        display: block;
+        font-variant-numeric: tabular-nums;
+    }
 
-            // Na nejužších telefonech by na pásek týdnů nezbylo místo
-            @include below-md {
-                font-size: var(--font-size-sm);
-            }
+    // Na nejužších telefonech by na pásek týdnů nezbylo místo
+    &__chain-now {
+        @include below-md {
+            font-size: var(--font-size-sm);
         }
     }
 

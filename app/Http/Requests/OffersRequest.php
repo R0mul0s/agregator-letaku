@@ -203,8 +203,10 @@ class OffersRequest extends FormRequest
         }
         $followed = self::inMenuOrder($user->followedChains()->pluck('chain')->map(fn (Chain $chain): string => $chain->value)->all());
 
-        // Sleduje všechny (nebo žádný) = bez omezení
-        return count($followed) === count(Chain::cases()) ? [] : $followed;
+        // Sleduje všechny zapnuté (nebo žádný) = bez omezení; vypnuté obchody (R155) ve výpisu stejně nejsou
+        $missing = array_filter(Chain::enabled(), fn (Chain $chain): bool => ! in_array($chain, $followed, true));
+
+        return $missing === [] ? [] : $followed;
     }
 
     /**
