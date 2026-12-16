@@ -61,6 +61,11 @@ h2 {
     text-align: start;
 }
 
+/* Název produktu jako odkaz (hlídání na e-mail, R202) — nelámat uprostřed slova */
+.inner-body .offer-heading-link {
+    word-break: normal;
+}
+
 h3 {
     font-size: 14px;
     font-weight: bold;

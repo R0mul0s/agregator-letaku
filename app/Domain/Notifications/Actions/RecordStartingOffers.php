@@ -66,7 +66,9 @@ final class RecordStartingOffers
         }
 
         $cursorKey = self::CURSOR_KEY.$localNow->toDateString();
+        // Hlídání na e-mail (R202) centrum upozornění nemá — nepřihlašuje se
         $users = User::query()
+            ->withAccount()
             ->where('id', '>', Cache::integer($cursorKey, 0))
             ->where(fn (Builder $query) => $query
                 ->whereHas('watchItems')

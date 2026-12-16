@@ -16,6 +16,7 @@ namespace App\Actions\Fortify;
 
 use App\Domain\Account\Actions\SetUpNewAccount;
 use App\Domain\Account\RegistrationGuard;
+use App\Domain\EmailWatch\Actions\SendAccountLink;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -29,6 +30,7 @@ class CreateNewUser implements CreatesNewUsers
     public function __construct(
         private readonly RegistrationGuard $guard,
         private readonly SetUpNewAccount $setUp,
+        private readonly SendAccountLink $sendAccountLink,
     ) {}
 
     /**
@@ -44,6 +46,8 @@ class CreateNewUser implements CreatesNewUsers
         if (! $this->guard->passes($input)) {
             throw ValidationException::withMessages([RegistrationGuard::TOKEN_FIELD => __('app.ui.auth.register.bot_check')]);
         }
+
+        $this->redirectEmailOnly($input['email'] ?? null);
 
         $data = Validator::make($input, [
             'name' => $this->nameRules(),
@@ -61,5 +65,22 @@ class CreateNewUser implements CreatesNewUsers
         $this->setUp->handle($user, (bool) ($data['marketing'] ?? false));
 
         return $user;
+    }
+
+    /**
+     * Adresa, která zatím jen hlídá akce e-mailem (R202): účet si dokončí odkazem z e-mailu —
+     * registrací cizí adresy by šlo převzít, co hlídá.
+     *
+     * @throws ValidationException
+     */
+    private function redirectEmailOnly(mixed $email): void
+    {
+        $watcher = is_string($email) ? User::query()->where('email', trim($email))->where('is_email_only', true)->first() : null;
+        if ($watcher === null) {
+            return;
+        }
+        $this->sendAccountLink->handle($watcher);
+
+        throw ValidationException::withMessages(['email' => __('app.ui.auth.register.email_watched')]);
     }
 }

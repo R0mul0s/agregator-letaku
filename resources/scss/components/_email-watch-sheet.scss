@@ -1,0 +1,67 @@
+// _email-watch-sheet.scss
+// Okno hlídání na e-mail bez hesla (EmailWatchSheet.vue, R202): formulář s adresou a četností
+// a potvrzení, že odkaz čeká v e-mailu.
+//
+// @author Roman Hlaváček
+// @created 2026-12-16
+
+.email-watch {
+    &__lead {
+        margin: 0;
+    }
+
+    &__submit {
+        width: 100%;
+        justify-content: center;
+    }
+
+    &__note {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    &__account {
+        margin: 0;
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-border);
+        font-size: var(--font-size-sm);
+    }
+}
+
+// Po odeslání: maskot a kam se podívat
+.email-watch-sent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding-bottom: var(--space-3);
+    text-align: center;
+    overflow-wrap: anywhere;
+    animation: email-watch-sent-in var(--duration-toast) var(--ease-out);
+
+    &__mascot {
+        width: var(--email-watch-mascot-size);
+        height: auto;
+    }
+
+    // Fokus dostane jen kvůli čtečce — rámeček kolem nadpisu by rušil
+    &__title {
+        font-size: var(--font-size-card-title);
+
+        &:focus {
+            outline: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes email-watch-sent-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--space-3));
+    }
+}

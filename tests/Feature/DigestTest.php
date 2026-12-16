@@ -24,6 +24,7 @@ use App\Models\Offer;
 use App\Models\ScrapeRun;
 use App\Models\User;
 use App\Models\WatchItem;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 
@@ -123,6 +124,28 @@ it('akci, která ještě nezačala, pošle hned se začátkem platnosti, aktuál
 
         return true;
     });
+});
+
+it('po změně šablony přeloží znovu HTML i textovou část e-mailu (PASTI.md bod 75)', function (): void {
+    importedOffer(['name' => 'Máslo 250 g']);
+    $mail = new DigestMail($this->user, [['name' => 'Máslo', 'offers' => []]]);
+    $mail->render();
+    $markdown = app(Markdown::class);
+    $data = $mail->buildViewData();
+    $markdown->renderText('mail.digest', $data);
+
+    // Přeložené soubory z doby před nasazením — nesou starý text a jsou starší než šablona
+    $template = view('mail.digest')->getPath();
+    $compiled = glob(config()->string('view.compiled').'/'.basename(app('blade.compiler')->getCompiledPath($template), '.php').'*.php');
+    expect($compiled)->not->toBeEmpty();
+    foreach ((array) $compiled as $file) {
+        file_put_contents($file, 'ZASTARALÉ');
+        touch($file, (int) filemtime($template) - 1);
+    }
+    clearstatcache();
+
+    expect((string) $markdown->render('mail.digest', $data))->not->toContain('ZASTARALÉ')
+        ->and((string) $markdown->renderText('mail.digest', $data))->not->toContain('ZASTARALÉ');
 });
 
 it('cron URL pošle souhrny jen s tokenem', function (): void {

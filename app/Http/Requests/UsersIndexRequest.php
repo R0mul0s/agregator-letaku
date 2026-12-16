@@ -31,8 +31,8 @@ class UsersIndexRequest extends FormRequest
     /** Filtr: aktivní za posledních N dní (N z letaky.users.active_days) — „aktivni-7“. */
     public const ACTIVE_PREFIX = 'aktivni-';
 
-    /** Filtry bez parametru: online, upozornění v telefonu, e-mailový souhrn, souhlas s novinkami, neověřený e-mail. */
-    public const FIXED_FILTERS = ['online', 'telefon', 'souhrn', 'novinky', 'neovereni'];
+    /** Filtry bez parametru: online, upozornění v telefonu, e-mailový souhrn, souhlas s novinkami, neověřený e-mail, hlídání na e-mail bez účtu (R202). */
+    public const FIXED_FILTERS = ['online', 'telefon', 'souhrn', 'novinky', 'neovereni', 'jen-email'];
 
     /** Řazení: naposledy online, nejnovější registrace, jméno, nejvíc hlídaných položek. */
     public const SORTS = ['last_seen', 'registered', 'name', 'watch_items'];

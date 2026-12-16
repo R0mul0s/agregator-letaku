@@ -258,6 +258,11 @@ return [
     'digest' => [
         'subject' => 'Slevohlídka: :count nová akce na hlídané zboží|Slevohlídka: :count nové akce na hlídané zboží|Slevohlídka: :count nových akcí na hlídané zboží',
         'greeting' => 'Ahoj, :name!',
+        // Hlídání na e-mail bez hesla (R202) — jméno neznáme
+        'greeting_plain' => 'Máme úlovek!',
+        'count_first' => ':count akce|:count akce|:count akcí',
+        'intro_email_first' => 'Díky, že s námi lovíte slevy. Tohle je v akci právě teď — příště už pošleme jen to, co přibude:',
+        'intro_email' => 'Od posledního e-mailu jsme našli tyhle nové akce:',
         'intro' => 'Máme úlovek! Od posledního souhrnu jsme ve vašich obchodech našli tyhle akce:',
         'no_price' => 'cena v letáku',
         'valid_to' => 'do :date',
@@ -266,11 +271,44 @@ return [
         'more' => 'a :count další akce v Mých slevách|a :count další akce v Mých slevách|a :count dalších akcí v Mých slevách',
         'count' => ':count nová|:count nové|:count nových',
         'button' => 'Otevřít Moje slevy',
+        // Hlídání na e-mail (R202): cena jen s kartou — kartu uživatele neznáme
+        'card_price' => 's kartou :card, bez ní :price',
+        'card_only' => 'jen s kartou :card',
+        'more_email' => 'a :count další akce na stránce produktu|a :count další akce na stránce produktu|a :count dalších akcí na stránce produktu',
+        'button_email' => 'Porovnat všechny akce',
+        'footer_email' => 'Tenhle e-mail vám posíláme, protože jste si na slevohlidka.cz nechali hlídat akce — chodí :frequency. Ať se vám nákup vydaří!',
+        'unsubscribe_link_email' => 'Zrušit hlídání',
+        'settings_link_email' => 'Spravovat hlídání',
         'footer' => 'Tenhle e-mail vám posíláme, protože máte ve Slevohlídce zapnutý souhrn akcí — chodí :frequency. Ať se vám nákup vydaří!',
         'unsubscribe_link' => 'Vypnout souhrn',
         'settings_link' => 'Nastavení účtu',
         'done' => 'Souhrny — odesláno: :count',
         'failed' => 'Souhrny — chyba: :error',
+    ],
+
+    // Hlídání na e-mail bez hesla (R202, EmailWatchConfirmMail, EmailAccountLinkMail)
+    'email_watch' => [
+        // DigestFrequency ve větě („pošleme e-mail jednou týdně“)
+        'frequency' => [
+            'weekly' => 'jednou týdně',
+            'daily' => 'jednou denně',
+        ],
+        'confirm' => [
+            'subject' => 'Potvrďte hlídání: :name',
+            'heading' => 'Máme hlídat: :name?',
+            'intro' => 'Někdo — nejspíš vy — si na slevohlidka.cz nechal hlídat akce na **:name**. Stačí to potvrdit a nejvýš :frequency vám na tuhle adresu pošleme nové akce z letáků. Když nic nového není, nepíšeme.',
+            'button' => 'Potvrdit hlídání',
+            'expiry' => 'Odkaz platí :count hodinu.|Odkaz platí :count hodiny.|Odkaz platí :count hodin.',
+            'ignore' => 'Nebyli jste to vy? Nic nedělejte — bez potvrzení vám žádné akce posílat nebudeme a adresu si neuložíme.',
+        ],
+        'account' => [
+            'subject' => 'Dokončete si účet ve Slevohlídce',
+            'heading' => 'Zbývá jméno a heslo',
+            'intro' => 'Na tuhle adresu vám už hlídáme akce e-mailem. Vyberte si jméno a heslo a máte celou Slevohlídku: nákupní seznam, své prodejny a karty i upozornění v telefonu. Co hlídáte, zůstane.',
+            'button' => 'Dokončit účet',
+            'expiry' => 'Odkaz platí :count minutu.|Odkaz platí :count minuty.|Odkaz platí :count minut.',
+            'ignore' => 'Nechtěli jste účet? Nic nedělejte, hlídání běží dál.',
+        ],
     ],
 
     // Centrum upozornění (R74, RecordNewOffers, NotificationPresenter) — nadpisy i pro upozornění v telefonu
@@ -1198,6 +1236,8 @@ return [
                 'terms_required' => 'Bez souhlasu s podmínkami užití účet založit nejde.',
                 // Ochrana proti botům (R53): skryté pole a chyba podezřelého odeslání
                 'trap' => 'Nevyplňujte',
+                // Adresa zatím jen hlídá akce e-mailem (R202, CreateNewUser)
+                'email_watched' => 'Na tuhle adresu už vám hlídáme akce e-mailem. Poslali jsme na ni odkaz, kterým si účet dokončíte — co hlídáte, zůstane.',
                 'bot_check' => 'Registraci jsme nedokázali ověřit — skoro to vypadalo na robota. Načtěte prosím stránku znovu a zkuste to ještě jednou.',
                 'marketing' => 'Chci dostávat e-mailem novinky o Slevohlídce a vybrané nabídky partnerů. Souhlas můžu kdykoli odvolat v účtu nebo odkazem v každém e-mailu.',
             ],
@@ -1218,6 +1258,15 @@ return [
             'reset' => [
                 'title' => 'Nové heslo',
                 'submit' => 'Nastavit heslo',
+            ],
+
+            // Dokončení účtu z hlídání na e-mail (R202, FinishRegister.vue)
+            'finish' => [
+                'title' => 'Dokončení účtu',
+                'heading' => 'Ještě jméno a heslo',
+                'intro' => 'Co hlídáte, zůstane. K tomu získáte nákupní seznam, výběr prodejen a karet i upozornění v telefonu.',
+                'email_hint' => 'Adresa, na kterou už vám akce posíláme.',
+                'submit' => 'Dokončit účet',
             ],
 
             // Přihlášení přes Google, Seznam a Facebook (R96, R98, SocialButtons.vue, SocialRegister.vue)
@@ -1247,6 +1296,7 @@ return [
                 'refused' => [
                     'email_missing' => 'Účet u poskytovatele nám neposlal e-mail — a bez něj vám nemůžeme posílat upozornění. Zaregistrujte se prosím e-mailem.',
                     'email_taken' => 'Účet s tímto e-mailem už u nás máte. Přihlaste se e-mailem a heslem a propojení zapněte v Mém účtu v sekci Zabezpečení.',
+                    'email_watched' => 'Na tuhle adresu už vám hlídáme akce e-mailem. Poslali jsme na ni odkaz, kterým si účet dokončíte — pak půjde propojit v Mém účtu.',
                     'email_unverified' => 'Propojit účet půjde, až ověříte svůj e-mail — odkaz najdete v e-mailu, který jsme vám poslali po registraci.',
                     'already_linked_elsewhere' => 'Tenhle účet už je propojený s jiným účtem Slevohlídky.',
                     'other_account_linked' => 'U tohoto poskytovatele už máte propojený jiný účet. Nejdřív ho odpojte v Mém účtu.',
@@ -1534,7 +1584,11 @@ return [
                 'souhrn' => 'E-mailový souhrn',
                 'novinky' => 'Souhlas s novinkami',
                 'neovereni' => 'Neověřený e-mail',
+                'jen-email' => 'Jen hlídání na e-mail',
             ],
+            // Hlídání na e-mail bez hesla (R202) — jméno nemá
+            'no_name' => 'Bez jména',
+            'email_only' => 'Jen e-mail',
             'filter_label' => 'Filtr :name',
             'clear_filter' => 'Zrušit filtr',
             'online' => 'Online',
@@ -2036,6 +2090,78 @@ return [
             'submit' => 'Odhlásit',
             'done' => 'Hotovo — na :email už :list neposíláme. Kdyby se vám zastesklo, zapnete si to v nastavení účtu.',
             'home' => 'Na úvodní stránku',
+            // Hlídání na e-mail bez hesla (R202): zrušení smaže i adresu
+            'email_only_title' => 'Zrušit hlídání',
+            'email_only_confirm' => 'Přestaneme hlídat akce a smažeme adresu :email i všechno, co k ní patří.',
+            'email_only_submit' => 'Zrušit hlídání',
+            'email_only_manage' => 'Jen změnit, co a jak často',
+        ],
+
+        // Hlídání na e-mail bez hesla (R202; EmailWatchSheet.vue, EmailWatchConfirm.vue,
+        // EmailWatchManage.vue, EmailWatchCancelled.vue)
+        'email_watch' => [
+            'sheet' => [
+                'title' => 'Hlídat :name',
+                'lead' => 'Až se :name objeví v akci, pošleme vám e-mail s cenami ze všech obchodů. Bez hesla a registrace.',
+                'email' => 'Váš e-mail',
+                'frequency' => 'Jak často smíme psát?',
+                'frequency_hints' => [
+                    'weekly' => 'Jeden přehled nových akcí za týden',
+                    'daily' => 'Ráno, když přibude nová akce',
+                ],
+                'submit' => 'Hlídat zdarma',
+                'note' => 'Zrušíte jedním klepnutím v každém e-mailu. Co děláme s adresou, popisují',
+                'privacy_link' => 'zásady zpracování osobních údajů',
+                'account' => 'Chcete i nákupní seznam a upozornění v telefonu?',
+                'account_link' => 'Založte si účet',
+                'sent_title' => 'Koukněte do e-mailu',
+                'sent' => 'Na :email jsme poslali odkaz. Klepněte na něj a začneme hlídat.',
+                'sent_hint' => 'Nic nedorazilo? Nahlédněte do spamu nebo hromadné pošty.',
+                'close' => 'Rozumím',
+            ],
+            'errors' => [
+                'bot_check' => 'Formulář jsme nedokázali ověřit — skoro to vypadalo na robota. Načtěte prosím stránku znovu a zkuste to ještě jednou.',
+                'client_limit' => 'Moc pokusů najednou. Zkuste to prosím za hodinu.',
+                'address_limit' => 'Na tuhle adresu jsme dnes poslali několik e-mailů. Potvrďte prosím některý z nich, nebo to zkuste zítra.',
+                'total_limit' => 'Teď je na nás moc lovců najednou. Zkuste to prosím za hodinu.',
+                'send_failed' => 'E-mail se nepodařilo odeslat. Zkuste to prosím za chvíli.',
+            ],
+            'confirm' => [
+                'title' => 'Potvrzení hlídání',
+                'heading' => 'Máme hlídat: :name?',
+                'text' => 'Nové akce z letáků vám pošleme na :email, nejvýš :frequency. Když nic nového není, nepíšeme.',
+                'submit' => 'Ano, hlídejte',
+                'consent_before' => 'Potvrzením souhlasíte se zasíláním akcí na e-mail a s',
+                'consent_terms' => 'podmínkami užití',
+                'consent_after' => 'Zrušit to můžete kdykoli odkazem v každém e-mailu. Jak s údaji zacházíme, popisují',
+                'consent_privacy' => 'zásady zpracování osobních údajů',
+                'expired_title' => 'Odkaz už neplatí',
+                'expired' => 'Potvrzovací odkaz platí dva dny. Najděte si produkt znovu a pošleme vám nový.',
+                'expired_link' => 'Najít produkt',
+            ],
+            'manage' => [
+                'title' => 'Hlídání na e-mail',
+                'lead' => 'Nové akce posíláme na :email.',
+                'items_title' => 'Co hlídáme',
+                'remove' => 'Přestat hlídat :name',
+                'remove_short' => 'Nehlídat',
+                'add' => 'Hlídat něco dalšího',
+                'add_hint' => 'U produktu klepněte na „Hlídat“ — v tomhle prohlížeči už nic potvrzovat nemusíte.',
+                'frequency_title' => 'Jak často píšeme',
+                'account_title' => 'Chcete víc?',
+                'account_text' => 'S účtem získáte nákupní seznam, výběr svých prodejen a karet i upozornění v telefonu. Co hlídáte, zůstane.',
+                'account_submit' => 'Poslat odkaz k dokončení účtu',
+                'cancel_title' => 'Zrušit hlídání',
+                'cancel_text' => 'Přestaneme psát a smažeme vaši adresu i všechno, co k ní patří.',
+                'cancel_submit' => 'Zrušit hlídání',
+                'cancel_confirm' => 'Přestaneme hlídat všechno a adresu :email smažeme.',
+                'last_confirm' => ':name je poslední, co hlídáme. Hlídání tím skončí a adresu :email smažeme.',
+            ],
+            'cancelled' => [
+                'title' => 'Hlídání je zrušené',
+                'text' => 'Adresu jsme smazali a žádné další e-maily vám nepošleme. Kdyby se vám zastesklo, stačí u produktu znovu klepnout na „Hlídat“.',
+                'offers' => 'Prohlédnout akce',
+            ],
         ],
 
         // Potvrzovací okno nevratné akce (R47, ConfirmDialog.vue) — „Zpět“, ne „Zrušit“: vedle
@@ -2070,6 +2196,14 @@ return [
                 'email-verified' => 'E-mail je potvrzený. Díky!',
                 // UnsubscribeController (R51)
                 'unsubscribed' => 'Hotovo, e-maily už vám posílat nebudeme.',
+                // Hlídání na e-mail (R202; EmailWatchController, EmailWatchManageController, EmailWatchAccountController)
+                'email-watch-added' => 'Hotovo, hlídáme i tohle.',
+                'email-watch-confirmed' => 'Hotovo, hlídáme! První e-mail přijde, jakmile bude co poslat.',
+                'email-watch-account' => 'Hotovo, hlídáme to ve vašem účtu.',
+                'email-watch-claimed' => 'Hotovo, hlídáme to. Na tuhle adresu už existoval nepotvrzený účet — heslo si nastavíte přes Zapomenuté heslo.',
+                'email-watch-saved' => 'Uloženo.',
+                'email-watch-account-link' => 'Odkaz k dokončení účtu je na cestě do vaší schránky.',
+                'email-watch-link-expired' => 'Odkaz už neplatí. Zaregistrujte se stejným e-mailem a pošleme vám nový.',
                 // Chyby u formuláře (R51, ErrorToast)
                 'session-expired' => 'Stránka byla otevřená moc dlouho. Zkuste to prosím znovu.',
                 'too-many-requests' => 'Moc pokusů najednou. Dejte tomu chvilku a zkuste to znovu.',

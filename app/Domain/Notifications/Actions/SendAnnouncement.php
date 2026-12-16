@@ -87,7 +87,9 @@ final class SendAnnouncement
      */
     private function recipients(AnnouncementCategory $category): Builder
     {
+        // Hlídání na e-mail (R202) centrum upozornění nemá — nepřihlašuje se
         return User::query()
+            ->withAccount()
             ->select('id')
             ->when($category === AnnouncementCategory::Marketing, fn (Builder $query) => $query->withMarketingConsent());
     }

@@ -101,6 +101,8 @@ a vyplň místa `<…>`:
 - volitelně `LETAKY_GA_MEASUREMENT_ID` (Google Analytics po souhlasu s cookies, R52) a `LETAKY_USER_AGENT`
   (User-Agent stahování — **bez `https://`**, jinak Albert vrací 400, R65; konfigurace není v cache,
   změna v `.env` platí hned bez nasazení)
+- volitelně `LETAKY_EMAIL_WATCH=false` — vypne nové hlídání na e-mail bez registrace (R202), třeba při zneužití
+  formuláře; „Hlídat“ pak vede na registraci, odeslané odkazy na správu a zrušení fungují dál
 
 > **Ladění bez SSH:** chyby jsou v `storage/logs/laravel-RRRR-MM-DD.log` —
 > stáhni ho přes FTP. `APP_DEBUG=true` na produkci nezapínej ani dočasně.
@@ -495,6 +497,7 @@ migraci ztratila změny od té doby (registrace, hlídané položky, nákupní s
 | `migrations-2026-12-15-historie-cen-produktu.sql` | historie cen produktu (R198): sloupec `products.history_assigned_at`; opakovatelný, pustit **před** nahráním kódu. Po nahrání jednou ručně `/cron/prune-sessions` — přepočítá přiřazení skončených akcí (minuta až dvě), jinak to udělá noční úklid | 2026-12-16 |
 | `data-2026-12-16-katalog-historie-cen.sql` | vyloučená slova 5 produktů katalogu (R199): marinády značky „Avokádo“, sirup a aroma v Rumu, Milka jen tabulkové čokolády, gordon bleu v Bramborách, džus v Rajčatech — `UPDATE` podle jedinečného názvu, opakovatelný, pustit kdykoli (přepíše ruční úpravy vyloučených slov těchto produktů). Skončené akce pak přepočítá `/cron/prune-sessions`, platné další stažení obchodů | 2026-12-16 |
 | `data-2026-12-16-katalog-camembert-rum.sql` | vyloučená slova Camembertu (tavený sýr, bageta) a Rumu (míchané nápoje, svařené víno, R200) — `UPDATE` podle jedinečného názvu, opakovatelný, pustit **po** `data-2026-12-16-katalog-historie-cen.sql` (přepíše ruční úpravy vyloučených slov těchto produktů). Skončené akce pak přepočítá `/cron/prune-sessions`, platné další stažení obchodů | 2026-12-16 |
+| `migrations-2026-12-16-hlidani-na-email.sql` | `users.is_email_only` pro hlídání na e-mail bez hesla (R202); pustit **před** nahráním kódu | zatím ne |
 
 ## Nasazené verze
 
@@ -579,3 +582,4 @@ Co běží na produkci — pro `git log <commit>..HEAD` při dalším nasazení
 | 2026-12-16 | `8cecb3a` | sedmdesáté první nasazení: opravy karty Vývoj cen po kontrole (R199) — dnešní ceny obchodů, „tento týden“, bez doprodejů v pár prodejnách, karta i pro přihlášené; SQL `data-2026-12-16-katalog-historie-cen.sql`, po nahrání stažené všechny obchody (9:52–10:02) a ručně `/cron/prune-sessions` (10:03); bez nových proměnných v `.env`, `composer.lock` beze změny. Ověřeno: `version.txt` = `8cecb3a`, historie 14 produktů a karta na produkci v pořádku. Při kontrole zjištěno, že Hruška od 16. 12. nemá platné akce (nový název PDF `51_26-v2-web.pdf`) — oprava jde dalším nasazením |
 | 2026-12-16 | `eb26dc4` | sedmdesáté druhé nasazení: Hruška najde leták s jakoukoli příponou v názvu PDF (`51_26-v2-web.pdf`, stažení od 16. 12. selhávalo) a další leták hledá po konci aktuálního; jen `app/` a `config/`, bez SQL skriptu a nových proměnných v `.env`, `composer.lock` beze změny. Po nahrání ručně stažená Hruška (10:19). Ověřeno: `version.txt` = `eb26dc4`, `/health/imports` a `/health/tasks` OK, `/akce/hruska` má čtyři stránky akcí platných 16.–28. 12. |
 | 2026-12-16 | `487ee75` | sedmdesáté třetí nasazení: `/health/imports` a upozornění adminům hlásí od 8:00 výpadek i u obchodu bez jediné dnes platné akce (R200); vyloučená slova Camembertu a Rumu (SQL `data-2026-12-16-katalog-camembert-rum.sql`); `app/`, `config/`, `lang/` a `database/`, bez nových proměnných v `.env`, `composer.lock` beze změny. Po nahrání stažené všechny obchody (10:37–10:40) a `/cron/prune-sessions`. Ověřeno: `version.txt` = `487ee75`, `/health/imports` a `/health/tasks` bez výpadku, ve výpisu a historii cen Rumu a Camembertu žádné míchané nápoje, svařené víno ani tavený sýr |
+| 2026-12-16 | `5fc4d83` | sedmdesáté čtvrté nasazení: historie cen produktu nepočítá skončené akce pod 40 % mediánu akcí stejného zboží v obchodě (R201); jen `app/` a `config/`, bez SQL skriptu a nových proměnných v `.env`, `composer.lock` beze změny. Ověřeno: `version.txt` = `5fc4d83`, `/health/imports` a `/health/tasks` bez výpadku, Rum má nejníž 257 Kč/l místo 159,80 Kč/l, historie Camembertu a piva beze změny |

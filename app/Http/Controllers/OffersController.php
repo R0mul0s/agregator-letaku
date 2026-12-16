@@ -22,6 +22,7 @@ namespace App\Http\Controllers;
 use App\Domain\Catalog\SearchMisses;
 use App\Domain\Catalog\WatchTargets;
 use App\Domain\Chains\ChainCatalog;
+use App\Domain\EmailWatch\EmailWatchForm;
 use App\Domain\Offers\OfferDepartments;
 use App\Domain\Offers\OfferFeed;
 use App\Domain\Offers\OfferFilters;
@@ -131,6 +132,8 @@ class OffersController extends Controller
                 'prefillParameter' => WatchItemController::PREFILL_PARAMETER,
                 'watchParameter' => RegisterResponse::WATCH_PARAMETER,
                 'stayField' => WatchItemController::STAY_FIELD,
+                // Nepřihlášený: hlídat stačí na e-mail, bez hesla (R202); null = po staru na registraci
+                'emailWatch' => app(EmailWatchForm::class)->toArray($request),
             ],
             'offers' => $appending
                 ? Inertia::merge($offersPage)->append('data', 'id')

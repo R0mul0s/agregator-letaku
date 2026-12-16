@@ -3,7 +3,8 @@
 /**
  * Uživatel aplikace — účet přes Fortify (R12) s ověřeným e-mailem (R51), sledované obchody,
  * karty a hlídané položky (R18, R19), souhlasy s podmínkami a obchodními sděleními (R51),
- * propojené účty Google a Facebook (R96).
+ * propojené účty Google a Facebook (R96). Účet jen na e-mail (R202) nemá jméno ani heslo
+ * a nepřihlašuje se — hlídané položky spravuje podepsanými odkazy z e-mailu.
  *
  * @author Roman Hlaváček
  *
@@ -14,6 +15,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\EmailWatch\Actions\SendAccountLink;
 use App\Enums\DigestFrequency;
 use App\Enums\LoyaltyProgram;
 use App\Enums\OffersSort;
@@ -37,6 +39,7 @@ use Illuminate\Support\Str;
  * @property string|null $shopping_share_token Veřejný odkaz na nákupní seznam (R130)
  * @property CarbonImmutable|null $email_verified_at
  * @property string|null $password Otisk hesla; null = účet bez hesla, přihlášení jen přes propojený účet (R96)
+ * @property bool $is_email_only Hlídání na e-mail bez hesla (R202) — bez jména a přihlášení, plným účtem ho udělá UpgradeEmailAccount
  * @property Collection<int, LoyaltyProgram>|null $loyalty_programs
  * @property bool $is_admin Smí spravovat katalog produktů (R29); nastavuje se příkazem, ne formulářem
  * @property OffersSort $offers_sort Řazení akcí v Mých slevách (R41)
@@ -79,6 +82,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $attributes = [
         'is_admin' => false,
+        'is_email_only' => false,
         'avatar_path' => null,
         'offers_sort' => 'unit_price',
         'min_discount_percent' => null,
@@ -114,6 +118,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'loyalty_programs' => AsEnumCollection::of(LoyaltyProgram::class),
             'is_admin' => 'boolean',
+            'is_email_only' => 'boolean',
             'offers_sort' => OffersSort::class,
             'min_discount_percent' => 'integer',
             'digest_frequency' => DigestFrequency::class,
@@ -265,6 +270,34 @@ class User extends Authenticatable implements MustVerifyEmail
             ->where(fn (Builder $query) => $query
                 ->whereNull('marketing_consent_withdrawn_at')
                 ->orWhereColumn('marketing_consent_withdrawn_at', '<', 'marketing_consent_at'));
+    }
+
+    /**
+     * Jen plné účty, do kterých se jde přihlásit — bez hlídání na e-mail (R202). Centrum upozornění
+     * a zprávy od nás by u něj nikdo nepřečetl.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeWithAccount(Builder $query): void
+    {
+        $query->where('is_email_only', false);
+    }
+
+    /**
+     * Odkaz na obnovu hesla (Fortify). Účet jen na e-mail (R202) heslo nemá a nový heslem by
+     * zůstal bez jména — dostane odkaz na dokončení účtu.
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        if (! $this->is_email_only) {
+            parent::sendPasswordResetNotification($token);
+
+            return;
+        }
+
+        app(SendAccountLink::class)->handleQuietly($this);
     }
 
     /**

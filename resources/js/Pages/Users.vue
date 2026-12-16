@@ -34,7 +34,7 @@ const DEFAULT_SORT = 'last_seen';
 const ACTIVE_PREFIX = 'aktivni-';
 
 /** Filtry podle nastavení v pořadí souhrnu (UsersIndexRequest::FIXED_FILTERS bez „online“). */
-const SETTINGS_FILTERS = ['telefon', 'souhrn', 'novinky', 'neovereni'];
+const SETTINGS_FILTERS = ['telefon', 'souhrn', 'novinky', 'neovereni', 'jen-email'];
 
 /** E-mailový souhrn vypnutý (App\Enums\DigestFrequency::Off). */
 const DIGEST_OFF = 'off';
@@ -216,13 +216,14 @@ onBeforeUnmount(() => {
             <li v-for="user in users" :key="user.id" class="card user-card" :class="{ 'user-card--online': user.online }">
                 <div class="user-card__head">
                     <span class="user-card__avatar">
-                        <UserAvatar :name="user.name" :url="user.avatarUrl" />
+                        <UserAvatar :name="user.name || user.email" :url="user.avatarUrl" />
                         <span class="presence-dot user-card__presence" :class="{ 'presence-dot--online': user.online }" aria-hidden="true"></span>
                     </span>
                     <div class="user-card__identity">
                         <p class="user-card__name">
-                            {{ user.name }}
+                            {{ user.name || t('users.no_name') }}
                             <span v-if="user.isAdmin" class="tag tag--accent">{{ t('users.admin') }}</span>
+                            <span v-if="user.emailOnly" class="tag">{{ t('users.email_only') }}</span>
                             <span v-if="!user.emailVerified" class="tag tag--warning">{{ t('users.unverified') }}</span>
                         </p>
                         <p class="user-card__email">{{ user.email }}</p>

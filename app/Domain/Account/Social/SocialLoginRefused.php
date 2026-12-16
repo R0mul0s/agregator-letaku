@@ -24,6 +24,9 @@ final class SocialLoginRefused extends RuntimeException
     /** Účet s e-mailem existuje a poskytovatel e-mail neověřil — připojit ho sám nesmí. */
     public const EMAIL_TAKEN = 'email_taken';
 
+    /** Adresa zatím jen hlídá akce e-mailem (R202) a poskytovatel ji neověřil — poslali jsme odkaz na dokončení účtu. */
+    public const EMAIL_WATCHED = 'email_watched';
+
     /** Propojit účet u poskytovatele jde až po ověření e-mailu (R170). */
     public const EMAIL_UNVERIFIED = 'email_unverified';
 

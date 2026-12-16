@@ -47,6 +47,7 @@ final class UserDirectory
             'souhrn' => $query->where('digest_frequency', '!=', DigestFrequency::Off->value),
             'novinky' => $query->withMarketingConsent(),
             'neovereni' => $query->whereNull('email_verified_at'),
+            'jen-email' => $query->where('is_email_only', true),
             default => $query,
         };
     }
@@ -93,6 +94,8 @@ final class UserDirectory
                 : route('users.avatar', ['user' => $user->id, 'v' => pathinfo($user->avatar_path, PATHINFO_FILENAME)], absolute: false),
             'isAdmin' => $user->is_admin,
             'emailVerified' => $user->email_verified_at !== null,
+            // Hlídání na e-mail bez hesla (R202) — nemá jméno a neobjeví se online
+            'emailOnly' => $user->is_email_only,
             'online' => $this->presence->isOnline($user),
             'lastSeenAt' => $user->last_seen_at?->toIso8601String(),
             'registeredAt' => $user->created_at->toIso8601String(),

@@ -18,6 +18,7 @@ v [PLAN.md](PLAN.md). Větší celky se z toho stávají etapou.
 
 - **zprávy od nás (R74, 11d):** vzít odeslanou zprávu zpět (smazat její záznamy — dnes je spojuje jen `announcementId` v JSON datech); propagační zprávy do telefonu jen po rozšíření textu souhlasu s obchodními sděleními (dnes zní na e-mail) a zvýšení `marketing_consent_version`
 - **upozornění na zlevnění běžící akce** (R74, odloženo z 11c): import cenu u stejného klíče tiše přepíše — muselo by si pamatovat původní cenu (`previous_price`, `price_dropped_at`) a porovnávat srovnatelnou cenu (`PriceHistory::comparablePrice`, ne přechod na akci s kartou). Měření 5. 10. 2026: 3 zlevnění z 10 254 běžících akcí za 2–3 dny (Kaufland 1, Billa 2), ostatní obchody 0
+- **hlídání na e-mail (R202) — dál:** upozornění „až bude levnější než obvykle“ (podle historie cen R198) místo každé akce; výběr obchodů u hlídání na e-mail; hlídání vlastních slov, ne jen produktů katalogu
 - e-mailový souhrn s odkazem do centra upozornění (dnes „Otevřít Moje slevy“)
 - tlačítko „Do seznamu“ přímo v upozornění v telefonu — service worker nemá token CSRF, potřeboval by podepsanou adresu jako odhlášení z e-mailů
 - odběr, který prohlížeč sám vymění (`pushsubscriptionchange`), se dnes obnoví až zapnutím v Můj účet — obnovovat ho při startu aplikace

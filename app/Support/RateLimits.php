@@ -56,6 +56,9 @@ final class RateLimits
         'password.confirm.store',
         // Znovu poslat ověřovací e-mail (R67)
         'verification.send',
+        // Dokončení účtu z hlídání na e-mail (R202) zakládá heslo; e-maily hlídání omezuje EmailWatchMailer
+        // — žádost z prohlížeče s potvrzenou adresou přidá produkt bez e-mailu a limit by ji zdržoval
+        'email-watch.account.store',
         // Zkušební upozornění v telefonu posílá požadavek push službě (R66)
         'account.push.test',
     ];

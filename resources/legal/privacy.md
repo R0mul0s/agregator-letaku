@@ -75,6 +75,25 @@ hned, jak přibudou (nejvýš jednou za hodinu), denně nebo týdně. Souhrn je 
 o kterou jste požádali, právní základ je plnění smlouvy. Chodí jen na ověřenou adresu.
 Vypnete ho v účtu nebo jedním klepnutím v patičce každého souhrnu.
 
+### Hlídání na e-mail bez účtu
+
+Produkt můžete nechat hlídat i bez registrace, stačí e-mailová adresa. Pošleme na ni odkaz
+a hlídat začneme, až ho otevřete a hlídání potvrdíte.
+
+| Údaje | Účel | Právní základ |
+|---|---|---|
+| e-mail, hlídané produkty, jak často vám máme psát, čas posledního e-mailu | zasílání nových akcí na produkty, které jste si vybrali | plnění smlouvy, tedy podmínek užití |
+| čas potvrzení adresy, čas přijetí podmínek a jejich verze | doložení, že jste o zasílání požádali | oprávněný zájem |
+
+Adresu, kterou nikdo nepotvrdí, do databáze neukládáme. Jen její otisk si nejvýš den pamatujeme
+v omezení počtu e-mailů, aby formulářem nikdo nemohl zasypat cizí schránku. Po potvrzení
+si do konce relace pamatujeme, že jste hlídání v tomto prohlížeči potvrdili, abyste další
+produkt přidali bez nového e-mailu.
+
+Obchodní sdělení na tuto adresu neposíláme. Hlídání upravíte nebo zrušíte odkazem v patičce
+každého e-mailu. Po zrušení adresu a vše, co k ní patří, hned smažeme. Když si k adrese
+dokončíte účet, hlídané produkty v něm zůstanou a platí pro něj to, co pro ostatní účty.
+
 ### Upozornění v telefonu
 
 Pokud si v účtu zapnete upozornění na svém zařízení, váš prohlížeč vytvoří u své push
@@ -146,11 +165,11 @@ Pokud v liště cookies povolíte analytické cookies, měříme návštěvnost 
 Analytics 4**: které stránky se zobrazují, odkud návštěvník přišel, typ zařízení
 a prohlížeče, přibližné místo podle IP adresy a náhodný identifikátor prohlížeče
 v cookies. Měříme i to, že jste se zaregistrovali (a jakým způsobem), přidali hlídanou
-položku nebo položku na nákupní seznam (u ní obchod) nebo něco sdíleli — bez názvů
-položek, hledaných slov a obsahu sdílení. Statistiky nám pomáhají Slevohlídku zlepšovat. Bez souhlasu se Google
+položku nebo položku na nákupní seznam (u ní obchod), požádali o hlídání na e-mail nebo ho
+potvrdili (a jak často máme psát) nebo něco sdíleli — bez vaší adresy, názvů položek, hledaných slov a obsahu sdílení. Statistiky nám pomáhají Slevohlídku zlepšovat. Bez souhlasu se Google
 Analytics vůbec nenačte a na Google se nic neposílá. U stránek, jejichž adresa obsahuje
-váš e-mail nebo bezpečnostní kód (odkaz pro obnovu hesla, ověření e-mailu, odhlášení
-z e-mailů), posíláme jen začátek adresy bez těchto údajů.
+váš e-mail nebo bezpečnostní kód (odkaz pro obnovu hesla, ověření e-mailu, hlídání
+na e-mail, odhlášení z e-mailů), posíláme jen začátek adresy bez těchto údajů.
 
 Se stejným souhlasem používáme i **Microsoft Clarity**: zaznamená, jak se stránkou
 pracujete (pohyb a klepnutí, posouvání, rozvržení stránky), a z toho vznikají záznamy
@@ -175,13 +194,14 @@ a cílení reklamy (Google signály). Reklamu zatím nezobrazujeme.
 | Údaje | Doba |
 |---|---|
 | účet a vše, co k němu patří (hlídané položky, nákupní seznam, obchody, předvolby, obrázek, souhlasy, čas poslední aktivity, propojení s Googlem nebo Facebookem, hlášení chyb v akcích) | do zrušení účtu; propojení s Googlem nebo Facebookem do jeho zrušení |
+| hlídání na e-mail bez účtu (adresa, hlídané produkty, četnost e-mailů) | do zrušení hlídání nebo odebrání posledního produktu, potom se smaže okamžitě |
 | záznamy v centru upozornění | {notifications_retention_days} dní, potom se smažou nejpozději do 24 hodin |
 | co si opakovaně dáváte do nákupního seznamu (pro návrhy, co hlídat) | {watch_suggestions_window_days} dní od posledního přidání, odmítnutý návrh {watch_suggestions_dismiss_days} dní; potom se smaže nejpozději do 24 hodin, se zrušením účtu hned |
 | odběr upozornění v telefonu | do vypnutí upozornění, odhlášení na zařízení nebo zrušení účtu; odběr, který push služba přestane přijímat, se smaže při dalším upozornění |
 | relace (IP adresa, prohlížeč) | 2 hodiny od poslední aktivity, potom se smaže nejpozději do 24 hodin |
 | přihlášení „Zapamatovat si mě“ | nejdéle 400 dní nebo do odhlášení na daném zařízení, změny hesla či odhlášení ostatních zařízení |
 | odkaz pro obnovu hesla | platí 60 minut, záznam se smaže nejpozději do 24 hodin po vypršení |
-| omezení počtu požadavků | nejvýš hodinu, potom se smaže nejpozději do 24 hodin |
+| omezení počtu požadavků | nejvýš hodinu, otisk adresy u hlídání na e-mail nejvýš den; potom se smaže nejpozději do 24 hodin |
 | záznamy o chybách | 14 dní |
 | hledání, která nic nenašla (souhrnně) | {search_misses_retention_days} dní od posledního stejného hledání, potom se smaže nejpozději do 24 hodin |
 | volba cookies | 6 měsíců, pak se vás zeptáme znovu |
@@ -190,7 +210,8 @@ a cílení reklamy (Google signály). Reklamu zatím nezobrazujeme.
 | e-mailová a telefonická komunikace | po dobu vyřízení, potom nejdéle 3 roky kvůli případným nárokům; žádosti podle GDPR 3 roky od vyřízení |
 | zálohy databáze | nejdéle 6 měsíců, potom se mažou |
 
-Účet zrušíte sami v sekci Můj účet. Smaže se okamžitě se vším, co k němu patří.
+Účet zrušíte sami v sekci Můj účet, hlídání na e-mail odkazem v patičce každého e-mailu.
+Smaže se okamžitě se vším, co k němu patří.
 V zálohách údaje zůstanou nejdéle do smazání zálohy.
 
 ## 4. Kdo k údajům má přístup
@@ -280,7 +301,7 @@ Máte právo:
 
 - na **přístup** k údajům, tedy vědět, co o vás zpracováváme,
 - na **opravu**: jméno a e-mail změníte sami v účtu,
-- na **výmaz**: účet zrušíte sami v účtu, nebo nám napište,
+- na **výmaz**: účet zrušíte sami v účtu, hlídání na e-mail odkazem v každém e-mailu, nebo nám napište,
 - na **omezení zpracování**,
 - na **přenositelnost**: údaje vám pošleme ve strojově čitelném formátu (JSON),
 - **vznést námitku** proti zpracování z oprávněného zájmu,
@@ -288,7 +309,7 @@ Máte právo:
 - podat **stížnost** u Úřadu pro ochranu osobních údajů (www.uoou.gov.cz,
   Pplk. Sochora 27, 170 00 Praha 7).
 
-Žádosti posílejte na {email} z adresy, na kterou je účet založený. Vyřídíme je
+Žádosti posílejte na {email} z adresy, na kterou je účet nebo hlídání založené. Vyřídíme je
 nejpozději do měsíce.
 
 ## 7. Zabezpečení

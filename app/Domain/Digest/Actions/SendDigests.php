@@ -11,6 +11,9 @@
  * za hodinu. Kdo nové akce nemá, je zpracovaný taky (`digest_sent_at`), jinak by dávku
  * zabíral při každém volání a na další by nedošlo. Cron se proto volá několikrát dopoledne.
  *
+ * Hlídání na e-mail (R202) dostane stejný souhrn s odkazem na stránku produktu a s poznámkou,
+ * že cena platí jen s kartou — karty neznáme, akce s kartou mu proto chodí všechny.
+ *
  * @author Roman Hlaváček
  *
  * @created 2026-10-02
@@ -23,12 +26,15 @@ namespace App\Domain\Digest\Actions;
 use App\Domain\Digest\NewOffers;
 use App\Domain\Notifications\UserBatch;
 use App\Domain\Offers\LocalCalendar;
+use App\Domain\Offers\OfferPages;
 use App\Domain\Offers\UserPricing;
 use App\Enums\DigestFrequency;
 use App\Mail\DigestMail;
 use App\Models\Offer;
 use App\Models\User;
+use App\Models\WatchItem;
 use App\Support\Deadline;
+use App\Support\PriceFormatter;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Mail;
@@ -44,6 +50,8 @@ final class SendDigests
         private readonly NewOffers $newOffers,
         private readonly LocalCalendar $calendar,
         private readonly UserBatch $batch,
+        private readonly OfferPages $pages,
+        private readonly PriceFormatter $prices,
     ) {}
 
     /**
@@ -126,6 +134,7 @@ final class SendDigests
         $today = $this->calendar->today();
         $items = array_map(fn (array $group): array => [
             'name' => $group['watchItem']->name,
+            ...$this->emailOnlyItem($user, $group['watchItem']),
             'offers' => array_map(fn (Offer $offer): array => [
                 'name' => $offer->name,
                 'chain' => $offer->chain->label(),
@@ -134,6 +143,7 @@ final class SendDigests
                 // Začátek jen u akce, která ještě nezačala (R76)
                 'validFrom' => $offer->isUpcoming($today) ? $offer->valid_from : null,
                 'validTo' => $offer->valid_to,
+                ...$this->emailOnlyOffer($user, $offer),
             ], $group['offers']),
         ], $this->newOffers->forUser($user, $user->digest_sent_at, $until));
 
@@ -144,5 +154,41 @@ final class SendDigests
         Mail::to($user)->send(new DigestMail($user, $items));
 
         return true;
+    }
+
+    /**
+     * Adresa produktu u položky hlídané na e-mail (R202) — Moje slevy bez přihlášení neotevře.
+     * Plný účet nic navíc nemá.
+     *
+     * @return array{url?: string}
+     */
+    private function emailOnlyItem(User $user, WatchItem $item): array
+    {
+        if (! $user->is_email_only) {
+            return [];
+        }
+
+        return ['url' => $item->product_id === null ? route('offers') : $this->pages->productUrl($item->product_id, absolute: true)];
+    }
+
+    /**
+     * Poznámka k ceně s kartou pro hlídání na e-mail (R202): která karta je potřeba a kolik akce
+     * stojí bez ní; null = cena platí pro všechny. Plný účet nic navíc nemá.
+     *
+     * @return array{cardNote?: string|null}
+     */
+    private function emailOnlyOffer(User $user, Offer $offer): array
+    {
+        if (! $user->is_email_only) {
+            return [];
+        }
+        if ($offer->loyalty_program === null || $offer->loyalty_price === null || $this->pricing->price($user, $offer) === $offer->price) {
+            return ['cardNote' => null];
+        }
+        $card = $offer->loyalty_program->label();
+
+        return ['cardNote' => $offer->price === null
+            ? __('app.digest.card_only', ['card' => $card])
+            : __('app.digest.card_price', ['card' => $card, 'price' => $this->prices->format($offer->price)])];
     }
 }

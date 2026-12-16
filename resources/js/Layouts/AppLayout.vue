@@ -28,6 +28,7 @@ import ThemeSwitch from '@/Components/ThemeSwitch.vue';
 import UpdateBar from '@/Components/UpdateBar.vue';
 import UserMenu from '@/Components/UserMenu.vue';
 import { useAppHeaderHeight } from '@/lib/appHeader';
+import { emailWatchState } from '@/lib/emailWatch';
 import { useTranslations } from '@/lib/i18n';
 import { offerActionsState } from '@/lib/offerActions';
 import { offerDetailState } from '@/lib/offerDetail';
@@ -43,6 +44,7 @@ import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, reactive, r
 const OfferDetailSheet = defineAsyncComponent(() => import('@/Components/OfferDetailSheet.vue'));
 const StoresDialog = defineAsyncComponent(() => import('@/Components/StoresDialog.vue'));
 const OfferActionsSheet = defineAsyncComponent(() => import('@/Components/OfferActionsSheet.vue'));
+const EmailWatchSheet = defineAsyncComponent(() => import('@/Components/EmailWatchSheet.vue'));
 
 const props = defineProps({
     /**
@@ -74,11 +76,12 @@ const hasTabBar = computed(() => navigation.value.some((item) => item.tab));
 const bleedPage = computed(() => BLEED_PAGES.includes(page.component));
 
 /** Okna, která už se otevřela — zůstanou připojená, ať zavření doběhne s animací. */
-const mountedSheets = reactive({ detail: false, stores: false, actions: false });
+const mountedSheets = reactive({ detail: false, stores: false, actions: false, emailWatch: false });
 watchEffect(() => {
     mountedSheets.detail ||= offerDetailState.open;
     mountedSheets.stores ||= storesDialogState.open;
     mountedSheets.actions ||= offerActionsState.open;
+    mountedSheets.emailWatch ||= emailWatchState.open;
 });
 
 /** Navigace rozbalená na telefonu. */
@@ -225,4 +228,6 @@ onBeforeUnmount(() => {
     <StoresDialog v-if="mountedSheets.stores" />
     <!-- „Tohle ne“ a hlášení chyby v akci (R125) — jen přihlášený -->
     <OfferActionsSheet v-if="page.props.offerReports && mountedSheets.actions" />
+    <!-- Hlídání na e-mail bez hesla (R202) — jen nepřihlášený -->
+    <EmailWatchSheet v-if="!page.props.auth.user && mountedSheets.emailWatch" />
 </template>

@@ -144,6 +144,13 @@
     padding: 0;
     border: 0;
 
+    // Nadpis voleb u hlídání na e-mail (R202) — prohlížeč ho jinak odsadí od okraje
+    &__legend {
+        margin-bottom: var(--space-1);
+        padding: 0;
+        font-weight: var(--font-weight-semibold);
+    }
+
     &__option {
         display: flex;
         align-items: flex-start;

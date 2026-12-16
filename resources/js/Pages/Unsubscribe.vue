@@ -1,6 +1,7 @@
 <!--
     Odhlášení z e-mailů bez přihlášení (R51) — z podepsaného odkazu v patičce e-mailu.
     Odhlásí až tlačítko (POST): odkazy v e-mailech otevírají i antivirové skenery.
+    U hlídání na e-mail bez hesla (R202) zruší hlídání a smaže adresu.
 
     @author Roman Hlaváček
     @created 2026-10-03
@@ -11,6 +12,7 @@ import '../../scss/pages/_legal.scss';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { useTranslations } from '@/lib/i18n';
 import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 const props = defineProps({
     /** Název e-mailů („souhrn akcí“). */
@@ -20,11 +22,16 @@ const props = defineProps({
     subscribed: { type: Boolean, required: true },
     /** Podepsaná adresa pro odeslání. */
     submitUrl: { type: String, required: true },
+    /** Správa hlídání na e-mail (R202); null = plný účet. */
+    manageUrl: { type: String, default: null },
 });
 
 const t = useTranslations();
 
 const form = useForm({});
+
+/** Titulek stránky — u hlídání na e-mail jde o zrušení, ne o vypnutí souhrnu. */
+const title = computed(() => t(props.manageUrl ? 'unsubscribe.email_only_title' : 'unsubscribe.title'));
 
 /** Odhlásí z e-mailů. */
 function unsubscribe() {
@@ -34,14 +41,21 @@ function unsubscribe() {
 
 <template>
     <AppLayout>
-        <Head :title="t('unsubscribe.title')" />
+        <Head :title="title" />
 
         <header class="page__header page-hero">
-            <h1 class="page__title">{{ t('unsubscribe.title') }}</h1>
+            <h1 class="page__title">{{ title }}</h1>
         </header>
 
         <section class="card unsubscribe">
-            <template v-if="subscribed">
+            <template v-if="manageUrl">
+                <p>{{ t('unsubscribe.email_only_confirm', { email }) }}</p>
+                <div class="unsubscribe__actions">
+                    <button type="button" class="button button--primary" :disabled="form.processing" @click="unsubscribe">{{ t('unsubscribe.email_only_submit') }}</button>
+                    <a :href="manageUrl" class="button button--ghost">{{ t('unsubscribe.email_only_manage') }}</a>
+                </div>
+            </template>
+            <template v-else-if="subscribed">
                 <p>{{ t('unsubscribe.confirm', { list, email }) }}</p>
                 <div class="unsubscribe__actions">
                     <button type="button" class="button button--primary" :disabled="form.processing" @click="unsubscribe">{{ t('unsubscribe.submit') }}</button>

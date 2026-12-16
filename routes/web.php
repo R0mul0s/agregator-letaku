@@ -24,6 +24,9 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CrawlerFilesController;
 use App\Http\Controllers\CronController;
 use App\Http\Controllers\DataQualityController;
+use App\Http\Controllers\EmailWatchAccountController;
+use App\Http\Controllers\EmailWatchController;
+use App\Http\Controllers\EmailWatchManageController;
 use App\Http\Controllers\HealthImportsController;
 use App\Http\Controllers\HealthTasksController;
 use App\Http\Controllers\HomeController;
@@ -56,6 +59,7 @@ use App\Http\Controllers\WeeklyDealsController;
 use App\Http\Middleware\ReadOnlySession;
 use App\Support\RateLimits;
 use App\Support\Seo\IndexNow;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
 // Cron WebAdminu umí jen zavolat URL (R20, R38) — chráněné tokenem, bez něj 404;
@@ -148,9 +152,29 @@ Route::middleware('throttle:'.RateLimits::PUBLIC)->group(function (): void {
     }
 
     // Odhlášení z e-mailů bez přihlášení (R51) — podepsaný odkaz; POST i od poštovního klienta (bez CSRF, bootstrap/app.php)
-    Route::middleware('signed')->group(function (): void {
-        Route::get('/odhlaseni/{user}/{list}', [UnsubscribeController::class, 'show'])->name('unsubscribe');
-        Route::post('/odhlaseni/{user}/{list}', [UnsubscribeController::class, 'store'])->name('unsubscribe.store');
+    // Smazaný účet (zrušené hlídání na e-mail, R202) ukáže potvrzení místo 404
+    $cancelled = fn (): RedirectResponse => to_route('email-watch.cancelled');
+    Route::middleware('signed')->group(function () use ($cancelled): void {
+        Route::get('/odhlaseni/{user}/{list}', [UnsubscribeController::class, 'show'])->missing($cancelled)->name('unsubscribe');
+        Route::post('/odhlaseni/{user}/{list}', [UnsubscribeController::class, 'store'])->missing($cancelled)->name('unsubscribe.store');
+    });
+
+    // Hlídání na e-mail bez hesla (R202): žádost, potvrzení odkazem z e-mailu, správa a zrušení
+    // podepsaným odkazem a dokončení účtu. Potvrzení i dokončení kontrolují platnost odkazu samy
+    Route::post('/hlidani-emailem', [EmailWatchController::class, 'store'])->middleware('guest')->name('email-watch.request');
+    Route::get('/hlidani-emailem/potvrzeni', [EmailWatchController::class, 'show'])->name('email-watch.confirm');
+    Route::post('/hlidani-emailem/potvrzeni', [EmailWatchController::class, 'confirm'])->name('email-watch.confirm.store');
+    Route::get('/hlidani-emailem/zruseno', [EmailWatchController::class, 'cancelled'])->name('email-watch.cancelled');
+    Route::middleware('signed')->group(function () use ($cancelled): void {
+        Route::get('/hlidani-emailem/sprava/{user}', [EmailWatchManageController::class, 'show'])->missing($cancelled)->name('email-watch.manage');
+        Route::put('/hlidani-emailem/sprava/{user}', [EmailWatchManageController::class, 'update'])->missing($cancelled)->name('email-watch.manage.update');
+        Route::delete('/hlidani-emailem/sprava/{user}', [EmailWatchManageController::class, 'destroy'])->missing($cancelled)->name('email-watch.manage.destroy');
+        Route::delete('/hlidani-emailem/sprava/{user}/polozky/{watchItem}', [EmailWatchManageController::class, 'destroyItem'])->missing($cancelled)->name('email-watch.items.destroy');
+        Route::post('/hlidani-emailem/sprava/{user}/ucet', [EmailWatchManageController::class, 'sendAccountLink'])->missing($cancelled)->name('email-watch.account-link');
+    });
+    Route::middleware('guest')->group(function () use ($cancelled): void {
+        Route::get('/hlidani-emailem/ucet/{user}', [EmailWatchAccountController::class, 'show'])->missing($cancelled)->name('email-watch.account');
+        Route::post('/hlidani-emailem/ucet/{user}', [EmailWatchAccountController::class, 'store'])->missing($cancelled)->name('email-watch.account.store');
     });
 });
 

@@ -7,17 +7,17 @@
     @created 2026-10-02
 --}}
 <x-mail::message>
-# {{ __('app.digest.greeting', ['name' => $firstName]) }}
+# {{ $greeting }}
 
-{{ __('app.digest.intro') }}
+{{ $intro }}
 
 @foreach ($items as $item)
-<h2>{{ $item['name'] }} <span class="count">{{ trans_choice('app.digest.count', $item['total'], ['count' => $item['total']]) }}</span></h2>
+<h2>@if ($item['url'])<a href="{{ $item['url'] }}" class="offer-heading-link">{{ $item['name'] }}</a>@else{{ $item['name'] }}@endif <span class="count">{{ trans_choice($countKey, $item['total'], ['count' => $item['total']]) }}</span></h2>
 <table class="offers" width="100%" cellpadding="0" cellspacing="0" role="presentation">
 @foreach ($item['offers'] as $offer)
 <tr><td class="offer">
 <table width="100%" cellpadding="0" cellspacing="0" role="presentation"><tr>
-<td><span class="offer-name">{{ $offer['name'] }}</span><br><span class="offer-meta">{{ $offer['chain'] }} · {{ $offer['validity'] }}</span></td>
+<td><span class="offer-name">{{ $offer['name'] }}</span><br><span class="offer-meta">{{ $offer['chain'] }} · {{ $offer['validity'] }}</span>@if ($offer['cardNote'])<br><span class="offer-meta">{{ $offer['cardNote'] }}</span>@endif</td>
 <td class="offer-price-cell">@if ($offer['discountPercent'])<span class="offer-discount">−{{ $offer['discountPercent'] }}&nbsp;%</span><br>@endif<span class="offer-price">{{ $offer['price'] ?? __('app.digest.no_price') }}</span></td>
 </tr></table>
 </td></tr>
@@ -25,15 +25,15 @@
 @endforeach
 </table>
 @if ($item['more'] > 0)
-<p class="offer-more">{{ trans_choice('app.digest.more', $item['more'], ['count' => $item['more']]) }}</p>
+<p class="offer-more">{{ trans_choice($item['url'] ? 'app.digest.more_email' : 'app.digest.more', $item['more'], ['count' => $item['more']]) }}</p>
 @endif
 @endforeach
 
-<x-mail::button :url="$homeUrl">
-{{ __('app.digest.button') }}
+<x-mail::button :url="$button['url']">
+{{ $button['label'] }}
 </x-mail::button>
 
-{{ __('app.digest.footer', ['frequency' => mb_strtolower($frequency)]) }}
+{{ $footer['text'] }}
 
-[{{ __('app.digest.unsubscribe_link') }}]({{ $unsubscribeUrl }}) · [{{ __('app.digest.settings_link') }}]({{ $accountUrl }})
+[{{ $footer['unsubscribeLabel'] }}]({{ $unsubscribeUrl }}) · [{{ $footer['settingsLabel'] }}]({{ $footer['settingsUrl'] }})
 </x-mail::message>

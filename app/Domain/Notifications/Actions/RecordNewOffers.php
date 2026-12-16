@@ -57,7 +57,9 @@ final class RecordNewOffers
         // Čas zpracování je okamžik, do kterého jsou akce v databázi úplné, ne „teď“ (R106)
         $until = $this->newOffers->horizon();
 
+        // Hlídání na e-mail (R202) centrum upozornění nemá — nepřihlašuje se
         $users = User::query()
+            ->withAccount()
             ->where(fn (Builder $query) => $query->whereNull('notified_at')->orWhere('notified_at', '<', $lastImport))
             ->orderBy('notified_at')
             ->orderBy('id')

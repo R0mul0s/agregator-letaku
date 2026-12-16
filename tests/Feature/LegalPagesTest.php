@@ -105,7 +105,7 @@ it('sdílí nastavení souhlasu s cookies; ID Google Analytics a Clarity jen na 
             ->where('cookieConsent.version', config('letaky.cookie_consent.version'))
             // Odkaz z cookie lišty vede rovnou na kapitolu o cookies (R69)
             ->where('cookieConsent.privacyUrl', '/ochrana-udaju#'.LegalDocuments::COOKIES_SECTION)
-            ->where('cookieConsent.redactedPaths', ['/nove-heslo', '/overeni-emailu', '/odhlaseni', '/seznam/s']));
+            ->where('cookieConsent.redactedPaths', ['/nove-heslo', '/overeni-emailu', '/odhlaseni', '/seznam/s', '/hlidani-emailem']));
 
     $this->app['env'] = 'production';
     $this->get(route('offers'))

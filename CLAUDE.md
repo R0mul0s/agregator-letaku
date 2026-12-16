@@ -35,9 +35,10 @@ Hotové etapy a funkce jsou v PLAN.md (tabulka *Co platí a co ne*, kap. 6 Etapy
 | Centrum upozornění, zprávy od nás (admin), uživatelé (admin), hlášení (admin), kvalita dat (admin) | `/upozorneni`, `/zpravy`, `/uzivatele`, `/hlaseni`, `/kvalita-dat` | R74, R84, R125, R129, R175 (odkazy v textu zprávy) |
 | Můj účet, Moje obchody | `/ucet`, `/obchody` | R40, R63, R64, R96, R98, R116 |
 | Průvodce prvním nastavením nového účtu | `/vitejte?krok=1` | R153 |
+| Hlídání na e-mail bez hesla: potvrzení, správa, dokončení účtu | `/hlidani-emailem/…` | R202 |
 | Přihlášení, registrace, kontakt, právní texty | `/prihlaseni`, `/registrace`, `/kontakt`, `/podminky`, `/ochrana-udaju` | R51, R72, R73, R116, R121, R123 |
 
-Produkce běží na `https://slevohlidka.cz` (nasazeno 2026-10-02, přestěhováno ze `slevohlidka.rhsoft.cz` R93, naposledy `487ee75` 2026-12-16);
+Produkce běží na `https://slevohlidka.cz` (nasazeno 2026-10-02, přestěhováno ze `slevohlidka.rhsoft.cz` R93, naposledy `5fc4d83` 2026-12-16);
 postup aktualizace a nasazené verze jsou v `deploy/DEPLOYMENT.md`, poznámky k dřívějším nasazením
 v `deploy/HISTORIE_NASAZENI.md`. Sleduje se 10 obchodů (COOP jen Čechy); e-shopy Košík.cz a Rohlik.cz jsou hotové, ale vypnuté (nabídka podle oblasti doručení, R191); Makro zatím nejde (ochrana proti robotům).
 Etapa 6 (LLM) jen když bude potřeba.
@@ -136,7 +137,7 @@ MariaDB 11.4 · Pest 4 · Larastan · Pint. Text s polohou z PDF letáků: `pdft
 
 ## Pasti
 
-Podrobně po oblastech v **[docs/PASTI.md](docs/PASTI.md)** (74 bodů se stálými čísly) — **před prací
+Podrobně po oblastech v **[docs/PASTI.md](docs/PASTI.md)** (76 bodů se stálými čísly) — **před prací
 na oblasti si přečti její kapitolu**: ceny a platnost, stahování a zdroje, jednotlivé obchody
 (Tesco, Penny, Globus, Billa, Kaufland, PDF letáky), hlídání a katalog, výpisy a hledání,
 upozornění a e-maily, účty a právo, SEO, vzhled a přístupnost, aplikace v telefonu, nákupní

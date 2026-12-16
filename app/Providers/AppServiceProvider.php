@@ -21,8 +21,12 @@ use App\Domain\Sources\DnsHostResolver;
 use App\Domain\Sources\HostResolver;
 use App\Enums\SocialProvider;
 use App\Models\User;
+use App\Support\MailMarkdown;
 use App\Support\RateLimits;
+use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -34,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
 {
     /**
      * Registrace služeb: odeslání upozornění v telefonu (R66) přes push služby prohlížečů,
-     * čisté adresy výpisu akcí (R94) a strom kategorií jednou za požadavek.
+     * čisté adresy výpisu akcí (R94) a strom kategorií jednou za požadavek, šablony e-mailů.
      */
     public function register(): void
     {
@@ -46,6 +50,13 @@ class AppServiceProvider extends ServiceProvider
         // Strom kategorií (~1 700 řádků) jednou za požadavek — Všechny akce ho potřebují
         // ve validaci, filtrech i nabídce oddělení (R113)
         $this->app->scoped(CategoryPaths::class);
+        // Šablony e-mailů po nasazení vždy v aktuální verzi (PASTI.md bod 75); extend, protože
+        // služba Laravelu se registruje až při prvním použití a vlastní registraci by přepsala
+        $this->app->extend(Markdown::class, fn (Markdown $markdown, Application $app): Markdown => new MailMarkdown($app->make(ViewFactory::class), [
+            'theme' => config()->string('mail.markdown.theme', 'default'),
+            'paths' => config()->array('mail.markdown.paths', []),
+            'extensions' => config()->array('mail.markdown.extensions', []),
+        ]));
     }
 
     /**

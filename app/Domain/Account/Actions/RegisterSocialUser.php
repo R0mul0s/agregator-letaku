@@ -29,7 +29,10 @@ final class RegisterSocialUser
 {
     use ProfileValidationRules;
 
-    public function __construct(private readonly SetUpNewAccount $setUp) {}
+    public function __construct(
+        private readonly SetUpNewAccount $setUp,
+        private readonly UpgradeEmailAccount $upgrade,
+    ) {}
 
     /**
      * Ověří formulář dokončení registrace a založí účet propojený s poskytovatelem.
@@ -48,7 +51,10 @@ final class RegisterSocialUser
         $data = Validator::make([...$input, 'email' => $identity->email], [
             'name' => $this->nameRules(),
             // Mezitím mohl účet s adresou vzniknout jinak (registrace heslem v jiné kartě)
-            'email' => [Rule::unique(User::class)],
+            // Účet jen na e-mail (R202) překážet nemá — s adresou ověřenou poskytovatelem se povýší
+            'email' => [$identity->emailVerified
+                ? Rule::unique(User::class)->where('is_email_only', false)
+                : Rule::unique(User::class)],
             'terms' => ['accepted'],
             'marketing' => ['boolean'],
         ], [
@@ -57,12 +63,19 @@ final class RegisterSocialUser
         ])->validate();
 
         $user = DB::transaction(function () use ($identity, $data): User {
-            $user = User::create(['name' => $data['name'], 'email' => $identity->email, 'password' => null]);
-            if ($identity->emailVerified) {
-                $user->markEmailAsVerified();
+            $marketing = (bool) ($data['marketing'] ?? false);
+            // Po validaci výš jen účet na e-mail, jehož adresu poskytovatel ověřil (R202)
+            $user = User::query()->where('email', $identity->email)->first();
+            if ($user !== null) {
+                $this->upgrade->handle($user, $data['name'], null, $marketing);
+            } else {
+                $user = User::create(['name' => $data['name'], 'email' => $identity->email, 'password' => null]);
+                if ($identity->emailVerified) {
+                    $user->markEmailAsVerified();
+                }
+                $this->setUp->handle($user, $marketing);
             }
             $user->socialAccounts()->create(['provider' => $identity->provider, 'provider_user_id' => $identity->id]);
-            $this->setUp->handle($user, (bool) ($data['marketing'] ?? false));
 
             return $user;
         });

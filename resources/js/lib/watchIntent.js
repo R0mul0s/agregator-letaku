@@ -1,6 +1,7 @@
 /**
- * Klepnutí nepřihlášeného na „Hlídat“, které vede na registraci (R192). Dokončenou registraci
- * měří `sign_up` ze serveru (R134), tahle událost ukáže, kolik lidí o hlídání stálo a odkud
+ * Klepnutí nepřihlášeného na „Hlídat“, které otevře hlídání na e-mail (R202) nebo vede na
+ * registraci (R192). Dokončenou registraci měří `sign_up` (R134) a hlídání na e-mail
+ * `email_watch_request` a `email_watch_confirm` ze serveru, tahle událost ukáže, kolik lidí o hlídání stálo a odkud
  * — rozdíl je odpad v registraci. Jen se souhlasem (`trackEvent`), bez názvu produktu.
  *
  * @author Roman Hlaváček

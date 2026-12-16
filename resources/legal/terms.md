@@ -18,6 +18,7 @@
    zapsaná v živnostenském rejstříku ({trade_office}) (dále jen „provozovatel“ nebo „my“).
    Kontakt: {email}
 3. Registrací a souhlasem s podmínkami s námi uzavíráte smlouvu o užívání služby.
+   Stejnou smlouvu uzavíráte, když bez registrace potvrdíte hlídání na e-mail (čl. 4 bod 5).
    Všechny akce si můžete prohlížet i bez registrace, tehdy pro vás platí tyto podmínky
    přiměřeně.
 
@@ -50,6 +51,9 @@
 3. Heslo uchovávejte v tajnosti. Zneužití účtu nám hlaste bez zbytečného odkladu.
 4. Účet můžete kdykoli sami zrušit v sekci Můj účet. Údaje se smažou podle Zásad
    zpracování osobních údajů.
+5. **Hlídání na e-mail** funguje bez hesla a registrace. Může si ho nastavit osoba od 15 let
+   a začne platit, až ho potvrdíte odkazem, který vám na zadanou adresu pošleme. Zrušit ho
+   můžete kdykoli odkazem v patičce každého e-mailu, tím smlouva končí a adresu smažeme.
 
 ## 5. Pravidla používání
 
@@ -58,7 +62,7 @@ Je zakázáno:
 1. strojově stahovat obsah služby (roboti, scrapery) nebo ji přetěžovat nadměrným
    počtem požadavků,
 2. obcházet zabezpečení služby nebo limity počtu požadavků,
-3. zakládat účty hromadně nebo na cizí e-mailové adresy,
+3. zakládat účty nebo hlídání na e-mail hromadně nebo na cizí e-mailové adresy,
 4. vkládat do služby (například do názvu hlídané položky nebo profilového obrázku)
    obsah, který porušuje zákon nebo práva jiných,
 5. používat obsah služby ke komerčním účelům bez našeho souhlasu.
@@ -68,8 +72,8 @@ bez předchozího upozornění, jinak vás nejdřív vyzveme k nápravě.
 
 ## 6. E-maily
 
-1. **Souhrn akcí** je součást služby a chodí jen tehdy, když si ho v účtu zapnete.
-   Vypnout ho můžete v účtu nebo odkazem v každém souhrnu.
+1. **Souhrn akcí** je součást služby a chodí jen tehdy, když si ho v účtu zapnete
+   nebo potvrdíte hlídání na e-mail. Vypnout ho můžete v účtu nebo odkazem v každém souhrnu.
 2. **Provozní e-maily** (potvrzení adresy, obnova hesla, podstatné změny podmínek)
    posíláme vždy, protože jsou nutné pro fungování účtu.
 3. **Obchodní sdělení** posíláme jen se samostatným souhlasem, který můžete kdykoli

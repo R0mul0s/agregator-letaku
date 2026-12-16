@@ -1,0 +1,106 @@
+// _email-watch.scss
+// Stránky hlídání na e-mail bez hesla (R202): potvrzení z e-mailu, správa hlídání a potvrzení
+// o zrušení. Okno u produktu má styly v components/_email-watch-sheet.scss.
+//
+// @author Roman Hlaváček
+// @created 2026-12-16
+
+@use '../abstracts/mixins' as *;
+
+// Karta s maskotem nad textem; od středního displeje je maskot v pruhu s nadpisem, v kartě by byl dvakrát
+.email-watch-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-4);
+
+    @include from-md {
+        align-items: flex-start;
+        padding: var(--space-5);
+    }
+
+    &__mascot {
+        flex: none;
+        width: var(--email-watch-mascot-size);
+        height: auto;
+
+        @include from-md {
+            display: none;
+        }
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+        max-width: var(--legal-max-width);
+        overflow-wrap: anywhere;
+    }
+
+    &__title {
+        font-size: var(--font-size-card-title);
+    }
+
+    // Na telefonu přes celou šířku karty, ať se na něj dobře klepe
+    &__submit {
+        @include below-md {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+
+    &__note {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+}
+
+// Správa: karty pod sebou, na počítači ve dvou sloupcích
+.email-watch-manage {
+    display: grid;
+    gap: var(--space-4);
+
+    @include from-lg {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+    }
+
+    &__card {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-3);
+
+        .account-choice {
+            width: 100%;
+        }
+    }
+}
+
+.email-watch-items {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: var(--space-2) 0;
+        border-bottom: 1px solid var(--color-border);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+
+    &__name {
+        min-width: 0;
+        font-weight: var(--font-weight-bold);
+        overflow-wrap: anywhere;
+    }
+}

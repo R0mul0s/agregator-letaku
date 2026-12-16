@@ -22,6 +22,10 @@ enum AnalyticsEvent: string
     case AddWatchItem = 'add_watch_item';
     // Parametr `item_type` (offer = akce, custom = vlastní položka) a `chain` (obchod, je-li)
     case AddToShoppingList = 'add_to_shopping_list';
+    // Hlídání na e-mail bez hesla (R202), parametr `frequency` (weekly, daily): odeslaná žádost
+    // a potvrzení odkazem z e-mailu — rozdíl je odpad mezi formulářem a e-mailem
+    case EmailWatchRequest = 'email_watch_request';
+    case EmailWatchConfirm = 'email_watch_confirm';
     // Průvodce prvním nastavením (R153), parametr `result` (finished = dokončený, dismissed = karta
     // „Dokončete nastavení“ zavřená)
     case CompleteOnboarding = 'onboarding_complete';

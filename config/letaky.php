@@ -90,7 +90,7 @@ return [
         'directory' => 'legal',
         'terms_version' => 1,
         'marketing_consent_version' => 1,
-        'effective_from' => '2026-11-25',
+        'effective_from' => '2026-12-16',
     ],
 
     /*
@@ -108,9 +108,9 @@ return [
         'max_age_days' => 180,
         // Stránky s tokenem nebo e-mailem v adrese (R69): do GA jde jen tento začátek cesty,
         // bez zbytku a parametrů — obnova hesla, ověření e-mailu, odhlášení z e-mailů, nákupní seznam
-        // sdílený odkazem (R130);
+        // sdílený odkazem (R130), hlídání na e-mail (R202);
         // Clarity se na nich vůbec nespustí (R103)
-        'redacted_paths' => ['/nove-heslo', '/overeni-emailu', '/odhlaseni', '/seznam/s'],
+        'redacted_paths' => ['/nove-heslo', '/overeni-emailu', '/odhlaseni', '/seznam/s', '/hlidani-emailem'],
     ],
 
     /*
@@ -1242,6 +1242,26 @@ return [
         'exclusion_suggestions' => 6,
         'exclusion_min_length' => 3,
         'exclusion_word_max_length' => 40,
+    ],
+
+    /*
+    | Hlídání na e-mail bez hesla (R202, App\Domain\EmailWatch): nepřihlášený zadá e-mail u produktu
+    | katalogu a hlídání potvrdí odkazem z e-mailu. Vypnutí (LETAKY_EMAIL_WATCH=false) skryje formulář
+    | — „Hlídat“ pak vede na registraci; správa a zrušení z odeslaných e-mailů fungují dál.
+    | Limity brání zasypání cizí adresy a vyčerpání limitu schránky (300 e-mailů za hodinu);
+    | adresa je v počítadle jen jako otisk.
+    */
+    'email_watch' => [
+        'enabled' => (bool) env('LETAKY_EMAIL_WATCH', true),
+        // Nabízené četnosti (DigestFrequency) a předvybraná
+        'frequencies' => ['weekly', 'daily'],
+        'default_frequency' => 'weekly',
+        // Platnost odkazu pro potvrzení hlídání a odkazu na dokončení účtu
+        'confirm_link_hours' => 48,
+        'account_link_minutes' => 60,
+        // Potvrzovacích e-mailů a odkazů na účet na jednu adresu za den a všem dohromady za hodinu
+        'emails_per_address_per_day' => 5,
+        'emails_per_hour_total' => 60,
     ],
 
     /*
