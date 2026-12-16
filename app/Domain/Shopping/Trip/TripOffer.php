@@ -21,11 +21,11 @@ final readonly class TripOffer
         public Offer $offer,
         /** Zaplacená cena v haléřích; null jen u akce na více kusů bez běžné ceny. */
         public ?int $price,
-        /** Hodnota k porovnání v haléřích: cena za jednotku, u zboží bez balení cena. */
+        /** Hodnota k porovnání v haléřích: cena za jednotku, u zboží bez balení cena (jen k řazení). */
         public int $compareBy,
         /**
          * Jde cenu porovnat s ostatními akcemi položky? Ne u akce na více kusů (cena kusu platí
-         * jen při koupi víc kusů) a u balení v jiné jednotce, než má většina akcí položky.
+         * jen při koupi víc kusů), bez známého balení a u balení v jiné jednotce, než má většina akcí položky.
          */
         public bool $comparable,
         /** Platí cena jen s kartou nebo aplikací obchodu? */

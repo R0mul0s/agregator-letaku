@@ -15,6 +15,7 @@ use App\Enums\Chain;
 use App\Enums\LoyaltyProgram;
 use App\Enums\MatchStatus;
 use App\Enums\OfferType;
+use App\Enums\PackageUnit;
 use App\Enums\StoreFormat;
 use App\Http\Controllers\ShoppingTripController;
 use App\Models\FollowedChain;
@@ -202,6 +203,37 @@ it('podezřele levná akce a akce na více kusů srovnání nevyhrají', functio
     expect($stores[0])->toMatchArray(['chain' => 'lidl', 'cheapest' => 1])
         ->and(array_column($stores, 'chain'))->not->toContain('tesco')
         ->and(collect($stores)->firstWhere('chain', 'norma')['cheapest'])->toBe(0);
+});
+
+it('bez známého balení ceny neporovnává: v akci je, ale bez „nejlevněji“ a úspory (R205)', function (): void {
+    $unknown = ['quantity' => null, 'unit' => null];
+    $detergent = tripProduct('Prací prostředek', [
+        'lidl' => ['price' => 9900, ...$unknown],
+        'penny' => ['price' => 3900, ...$unknown],
+        'billa' => ['price' => 19900, ...$unknown],
+    ]);
+
+    $plan = tripPage(['co' => (string) $detergent->id, 'obchod' => 'lidl'])['plan'];
+    expect(array_column($plan['stores'], 'count', 'chain'))->toBe(['lidl' => 1, 'penny' => 1, 'billa' => 1])
+        ->and(array_sum(array_column($plan['stores'], 'cheapest')))->toBe(0)
+        ->and($plan['seconds'])->toBe([])
+        ->and($plan['stops'][0]['items'][0]['cheapest'])->toBeFalse();
+
+    // Dvě akce se známým balením stačí, i když jich bez balení je víc
+    tripProductOffer($detergent, ['chain' => Chain::Tesco, 'price' => 20000, 'quantity' => 1000]);
+    tripProductOffer($detergent, ['chain' => Chain::Albert, 'price' => 15000, 'quantity' => 500]);
+    expect(array_column(tripPage(['co' => (string) $detergent->id])['plan']['stores'], 'cheapest', 'chain'))
+        ->toBe(['tesco' => 1, 'albert' => 0, 'lidl' => 0, 'penny' => 0, 'billa' => 0]);
+});
+
+it('po jednom kusu porovnává jen podobné zboží (R205)', function (): void {
+    $piece = fn (int $price): array => ['price' => $price, 'quantity' => 1, 'unit' => PackageUnit::Piece];
+    $avocado = tripProduct('Avokádo', ['lidl' => $piece(1990), 'penny' => $piece(2190), 'billa' => $piece(2490), 'tesco' => $piece(2290), 'albert' => $piece(2090)]);
+    $toys = tripProduct('Hračky', ['lidl' => $piece(4990), 'penny' => $piece(19900), 'billa' => $piece(99900), 'tesco' => $piece(1990), 'albert' => $piece(49900)]);
+    $cheapest = fn (Product $product): array => array_keys(array_filter(array_column(tripPage(['co' => (string) $product->id])['plan']['stores'], 'cheapest', 'chain')));
+
+    expect($cheapest($avocado))->toBe(['lidl'])
+        ->and($cheapest($toys))->toBe([]);
 });
 
 it('akce pro hypermarket a pro supermarket téhož obchodu nemíchá', function (): void {

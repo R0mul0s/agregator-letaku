@@ -60,6 +60,22 @@ it('uloží nabídku a zdroj a stažení zapíše jako úspěšné', function ()
     Http::assertSent(fn (Request $request): bool => $request->data()['kloffer-week'] === 'current');
 });
 
+it('toaletní papír v metrech uloží jako počet rolí, ostatní zboží nechá být (R205)', function (): void {
+    $html = str_replace(
+        ['Čerstvá vejce M20', '20 kusů'],
+        ['Zewa Toaletní papír', '8x19,3 m'],
+        responseFixture('kaufland/prehled-2026-10-02.html'),
+    );
+    Http::fake([KAUFLAND_OFFERS_URL => Http::response($html)]);
+
+    $this->artisan('letaky:import-offers', ['chain' => ['kaufland']])->assertSuccessful();
+
+    expect(kauflandOffer('00153062'))
+        ->package_text->toBe('8x19,3 m')
+        ->quantity->toBe(8.0)
+        ->unit->toBe(PackageUnit::Piece);
+});
+
 it('slevu s původní cenou uloží jako slevu a duplicitu z kampaně vynechá', function (): void {
     Http::fake([KAUFLAND_OFFERS_URL => Http::response(responseFixture('kaufland/prehled-2026-10-02.html'))]);
 

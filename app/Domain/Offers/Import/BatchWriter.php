@@ -19,6 +19,7 @@ use App\Domain\Offers\Data\LeafletData;
 use App\Domain\Offers\Data\LeafletPageData;
 use App\Domain\Offers\Data\OfferData;
 use App\Domain\Offers\Data\SourceBatch;
+use App\Domain\Offers\Parsing\PaperRolls;
 use App\Domain\Offers\Parsing\Text;
 use App\Domain\Offers\Parsing\WebUrl;
 use App\Enums\Chain;
@@ -62,7 +63,7 @@ final readonly class BatchWriter
     /** Délka sloupců s adresou; delší adresa se neuloží (zkrácená by nikam nevedla). */
     private const URL_LENGTH = 500;
 
-    public function __construct(private OfferContinuity $continuity) {}
+    public function __construct(private OfferContinuity $continuity, private PaperRolls $rolls) {}
 
     /**
      * Uloží zdroj a jeho nabídky; nabídku, kterou už uložila dřívější dávka, přeskočí.
@@ -183,6 +184,8 @@ final readonly class BatchWriter
     private function row(Chain $chain, Leaflet $leaflet, ScrapeRun $run, OfferData $offer): array
     {
         $now = CarbonImmutable::now();
+        // Role místo balení píše většina obchodů — doplní se tady za všechny (R205)
+        $package = $offer->package ?? $this->rolls->find($offer->name, $offer->packageText, $offer->description);
 
         $row = [
             'chain' => $chain->value,
@@ -196,8 +199,8 @@ final readonly class BatchWriter
             'description' => $offer->description,
             'variant_note' => $offer->variantNote,
             'package_text' => $offer->packageText,
-            'quantity' => $offer->package?->quantity,
-            'unit' => $offer->package?->unit->value,
+            'quantity' => $package?->quantity,
+            'unit' => $package?->unit->value,
             'price' => $offer->price,
             'original_price' => $offer->originalPrice,
             'loyalty_price' => $offer->loyaltyPrice,

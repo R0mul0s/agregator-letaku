@@ -11,7 +11,8 @@
  *
  * Jen akce, které dnes platí v prodejnách (bez e-shopů), a jistá shoda — „možná“ (R9) nemusí
  * být hledané zboží. Porovnává se cena za jednotku, a jen mezi akcemi s jednotkou, kterou má
- * většina akcí položky (jako stránka produktu, R195). Podezřele levná akce (špatně přečtené
+ * většina akcí položky (jako stránka produktu, R195). Akce bez známého balení se nesrovnává —
+ * nevíme, kolik zboží za tu cenu je (R205) — a po jednom kusu jen podobné zboží. Podezřele levná akce (špatně přečtené
  * balení, cizí zboží) se vynechá, jinak by vyhrála každé srovnání.
  *
  * @author Roman Hlaváček
@@ -237,9 +238,13 @@ final class TripOffers
             && $this->pricing->isAvailableTo($shopper, $offer)
             && ($this->pricing->price($shopper, $offer) !== null || $offer->offer_type === OfferType::Multibuy)));
         $group = self::dominantGroup($available);
-
-        $tripOffers = array_map(fn (Offer $offer): TripOffer => $this->tripOffer($shopper, $offer, $group), $available);
-        $spread = PriceSpread::of(collect($tripOffers)->filter(fn (TripOffer $offer): bool => $offer->comparable)->map(fn (TripOffer $offer): int => $offer->compareBy)->values());
+        $tripOffers = $this->tripOffers($shopper, $available, $group);
+        $spread = self::spread($tripOffers);
+        // Po jednom kusu jen podobné zboží jako v historii cen (R198): avokádo ano, „Hračky“ ne
+        if ($group === UnitPrice::SINGLE_PIECE_GROUP && $spread !== null && $spread->ratio > config()->float('letaky.price_history.single_piece_max_spread')) {
+            $tripOffers = $this->tripOffers($shopper, $available, UnitPrice::NO_PACKAGE_GROUP);
+            $spread = null;
+        }
 
         $byChain = [];
         foreach ($tripOffers as $offer) {
@@ -257,6 +262,27 @@ final class TripOffers
     }
 
     /**
+     * Akce položky s cenami uživatele; porovnat jde jen ty ze skupiny jednotek `$group`.
+     *
+     * @param  list<Offer>  $offers
+     * @return list<TripOffer>
+     */
+    private function tripOffers(User $shopper, array $offers, string $group): array
+    {
+        return array_map(fn (Offer $offer): TripOffer => $this->tripOffer($shopper, $offer, $group), $offers);
+    }
+
+    /**
+     * Rozptyl porovnatelných cen položky; null, když je jich málo na posouzení.
+     *
+     * @param  list<TripOffer>  $offers
+     */
+    private static function spread(array $offers): ?PriceSpread
+    {
+        return PriceSpread::of(collect($offers)->filter(fn (TripOffer $offer): bool => $offer->comparable)->map(fn (TripOffer $offer): int => $offer->compareBy)->values());
+    }
+
+    /**
      * Akce s cenou uživatele a údajem, jestli ji jde porovnat s ostatními.
      */
     private function tripOffer(User $shopper, Offer $offer, string $group): TripOffer
@@ -268,7 +294,8 @@ final class TripOffers
             $offer,
             $price,
             $compareBy,
-            $price !== null && $price > 0 && $offer->offer_type !== OfferType::Multibuy && self::comparisonGroup($offer) === $group,
+            $price !== null && $price > 0 && $offer->offer_type !== OfferType::Multibuy
+                && $group !== UnitPrice::NO_PACKAGE_GROUP && self::comparisonGroup($offer) === $group,
             $price !== null && $price === $offer->loyalty_price && $price !== $offer->price,
         );
     }
@@ -324,14 +351,15 @@ final class TripOffers
     }
 
     /**
-     * Skupina jednotek, kterou má většina akcí položky (UnitPrice::comparisonGroup) — cena za kus
-     * a za kilo se srovnat nedá.
+     * Skupina jednotek, kterou má většina akcí položky se známým balením (UnitPrice::comparisonGroup)
+     * — cena za kus a za kilo se srovnat nedá. Bez jediného balení NO_PACKAGE_GROUP.
      *
      * @param  list<Offer>  $offers
      */
     private static function dominantGroup(array $offers): string
     {
         $counts = array_count_values(array_map(self::comparisonGroup(...), $offers));
+        unset($counts[UnitPrice::NO_PACKAGE_GROUP]);
         arsort($counts);
 
         return (string) (array_key_first($counts) ?? UnitPrice::NO_PACKAGE_GROUP);
