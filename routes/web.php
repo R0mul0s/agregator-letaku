@@ -47,6 +47,7 @@ use App\Http\Controllers\ServiceWorkerController;
 use App\Http\Controllers\SharedShoppingListController;
 use App\Http\Controllers\ShoppingListController;
 use App\Http\Controllers\ShoppingPreferencesController;
+use App\Http\Controllers\ShoppingTripController;
 use App\Http\Controllers\SocialLoginController;
 use App\Http\Controllers\SocialRegistrationController;
 use App\Http\Controllers\UnsubscribeController;
@@ -116,6 +117,9 @@ Route::middleware('throttle:'.RateLimits::PUBLIC)->group(function (): void {
         ->whereIn('slug', array_map(fn (Chain $chain): string => $chain->value, Chain::cases()))
         ->where('store', '(?!'.implode('$|', OfferPages::RESERVED_STORE_SLUGS).'$)[a-z0-9]+(?:-[a-z0-9]+)*')
         ->name(OfferPages::STORE_ROUTE);
+
+    // Kam na nákup (R204): výběr položek je v adrese, veřejné i bez přihlášení
+    Route::get('/kam-na-nakup', [ShoppingTripController::class, 'show'])->name(ShoppingTripController::ROUTE);
 
     // Nejlepší slevy týdne s archivem po týdnech (R128): /tyden přesměruje na aktuální týden
     Route::get('/tyden', [WeeklyDealsController::class, 'current'])->name(WeeklyDeals::INDEX_ROUTE);
@@ -257,6 +261,8 @@ Route::middleware('auth')->group(function (): void {
     // Úklid skončených akcí, vlastní položka bez akce a nový odkaz ke sdílení (R130)
     Route::delete('/seznam/skoncene', [ShoppingListController::class, 'clearExpired'])->name('shopping-list.clear-expired');
     Route::post('/seznam/vlastni', [ShoppingListController::class, 'storeCustom'])->name('shopping-list.custom');
+    // Nákup z „Kam na nákup“ (R204) do seznamu
+    Route::post('/kam-na-nakup/seznam', [ShoppingTripController::class, 'save'])->name('shopping-trip.save');
     Route::post('/seznam/sdileni', [ShoppingListController::class, 'renewShare'])->name('shopping-list.share.renew');
     Route::patch('/seznam/{item}', [ShoppingListController::class, 'update'])->whereNumber('item')->name('shopping-list.update');
     Route::delete('/seznam/{item}', [ShoppingListController::class, 'destroy'])->whereNumber('item')->name('shopping-list.destroy');

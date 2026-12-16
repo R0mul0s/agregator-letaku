@@ -17,6 +17,7 @@ use App\Domain\Offers\WeeklyDeals;
 use App\Domain\Sources\SourceRegistry;
 use App\Enums\Chain;
 use App\Enums\OfferReportReason;
+use App\Http\Controllers\ShoppingTripController;
 use App\Http\Controllers\WatchItemController;
 use App\Models\OfferReport;
 use App\Models\ScrapeRun;
@@ -54,10 +55,11 @@ class HandleInertiaRequests extends Middleware
     /** Soubor s texty UI — jeho změna mění verzi Inertie (překlady se posílají jen jednou, R99). */
     private const TRANSLATIONS_FILE = 'lang/cs/app.php';
 
-    /** Navigace nepřihlášeného (R44): veřejné Všechny akce a Nejlepší slevy týdne (R128). */
+    /** Navigace nepřihlášeného (R44): Všechny akce, Nejlepší slevy týdne (R128) a Kam na nákup (R204). */
     private const GUEST_NAVIGATION = [
         'offers' => 'offers',
         WeeklyDeals::INDEX_ROUTE => 'weekly',
+        ShoppingTripController::ROUTE => 'shopping_trip',
     ];
 
     /**
@@ -173,6 +175,8 @@ class HandleInertiaRequests extends Middleware
                 'lastImportAt' => ScrapeRun::lastFinishedAt()?->toIso8601String(),
                 // Nejlepší slevy týdne (R128) — přihlášený je nemá v navigaci (spodní lišta je plná)
                 'weeklyUrl' => route(WeeklyDeals::INDEX_ROUTE, absolute: false),
+                // Kam na nákup (R204) — přihlášený na ně má odkaz i v Mých slevách a nákupním seznamu
+                'tripUrl' => route(ShoppingTripController::ROUTE, absolute: false),
                 'contactUrl' => route('contact', absolute: false),
                 'termsUrl' => route('legal.terms', absolute: false),
                 'privacyUrl' => route('legal.privacy', absolute: false),

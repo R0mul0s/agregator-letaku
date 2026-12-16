@@ -59,6 +59,10 @@ const updatedAgo = computed(() => (footer.value.lastImportAt ? formatRelativeTim
                         <li v-if="page.props.auth.user">
                             <Link :href="footer.weeklyUrl" class="app-footer__link">{{ t('footer.weekly') }}</Link>
                         </li>
+                        <!-- Kam na nákup (R204) stejně -->
+                        <li v-if="page.props.auth.user">
+                            <Link :href="footer.tripUrl" class="app-footer__link">{{ t('footer.shopping_trip') }}</Link>
+                        </li>
                         <template v-if="!page.props.auth.user">
                             <li>
                                 <Link :href="page.props.auth.registerUrl" class="app-footer__link">{{ t('auth.register.title') }}</Link>

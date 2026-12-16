@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Registr veřejných stránek mimo výpis akcí (podmínky, zásady, kontakt) — z něj berou
+ * Registr veřejných stránek mimo výpis akcí (podmínky, zásady, kontakt, Kam na nákup) — z něj berou
  * hlavička pro vyhledávače (SeoMeta: index, podmínky a zásady noindex — R121), schema.org (typ
  * stránky), sitemap.xml (jen indexované), llms.txt
  * a obsah pro roboty bez JavaScriptu (R45, R94, R99, R113). Dřív byl seznam na šesti místech
@@ -28,6 +28,7 @@ final class PublicPages
         'legal.terms' => 'terms',
         'legal.privacy' => 'privacy',
         'contact' => 'contact',
+        'shopping-trip' => 'shopping_trip',
     ];
 
     /**
@@ -36,6 +37,9 @@ final class PublicPages
      * přihlášení přes Google, Facebook a Seznam potřebuje zásady jen dostupné, ne v indexu.
      */
     private const NOT_INDEXED = ['terms', 'privacy'];
+
+    /** Druhy stránek s akcemi — mění se s nimi, ne s právními texty (lastmod v sitemap.xml). */
+    private const WITH_OFFERS = ['shopping_trip'];
 
     /** Typ schema.org podle druhu stránky; jiný druh je WebPage. */
     private const SCHEMA_TYPES = ['contact' => 'ContactPage'];
@@ -72,6 +76,14 @@ final class PublicPages
     public static function indexedRoutes(): array
     {
         return array_keys(array_filter(self::PAGES, self::isIndexed(...)));
+    }
+
+    /**
+     * Mění se stránka se staženými akcemi?
+     */
+    public static function hasOffers(string $routeName): bool
+    {
+        return in_array(self::kind($routeName), self::WITH_OFFERS, true);
     }
 
     /**

@@ -1,0 +1,143 @@
+// _pick-tile.scss
+// Výběr položek klepnutím: dlaždice produktu s kolečkem v rohu a čipy vybraných položek — průvodce
+// prvním nastavením (R153, OnboardingProducts.vue) a Kam na nákup (R204, TripPicker.vue); vyčleněno
+// z pages/_onboarding.scss.
+//
+// @author Roman Hlaváček
+// @created 2026-12-16
+
+@use '../abstracts/mixins' as *;
+
+// Dlaždice produktu: klepnutí vybere, kolečko s fajfkou v rohu
+.pick-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    width: 100%;
+    height: 100%;
+    min-height: var(--pick-tile-min-height);
+    padding: var(--space-2) calc(var(--pick-tile-check-size) + var(--space-3)) var(--space-2) var(--space-3);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out);
+
+    &:hover {
+        border-color: var(--color-input-border);
+    }
+
+    &[aria-pressed='true'] {
+        background: var(--color-accent-soft);
+        border-color: var(--color-accent);
+    }
+
+    // Kolečko v rohu, vybraná s fajfkou na akcentu
+    &__check {
+        position: absolute;
+        top: var(--space-2);
+        right: var(--space-2);
+        display: grid;
+        place-items: center;
+        width: var(--pick-tile-check-size);
+        height: var(--pick-tile-check-size);
+        border: 1.5px solid var(--color-input-border);
+        border-radius: 50%;
+
+        .pick-tile[aria-pressed='true'] & {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: var(--color-on-accent);
+        }
+
+        svg {
+            width: var(--icon-size-sm);
+            height: var(--icon-size-sm);
+            fill: none;
+            stroke: currentcolor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 3;
+        }
+    }
+
+    &__name {
+        font-weight: var(--font-weight-extrabold);
+        line-height: var(--line-height-heading);
+    }
+
+    &__offers {
+        color: var(--color-price);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
+
+        &--none {
+            color: var(--color-text-muted);
+            font-weight: var(--font-weight-semibold);
+        }
+    }
+
+    // „4 akce“ a „od 32,90 Kč“ se nelámou uprostřed
+    &__nowrap {
+        white-space: nowrap;
+
+        + .pick-tile__nowrap::before {
+            content: ' · ';
+        }
+    }
+}
+
+// Vybrané položky jako čipy s křížkem
+.pick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pick-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-pill);
+    color: var(--color-accent-strong);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-extrabold);
+
+    // Vlastní slova (bez produktu katalogu) modře, jako v náhledu
+    &--own {
+        background: var(--color-info-soft);
+        color: var(--color-info-text);
+    }
+
+    &__remove {
+        display: grid;
+        place-items: center;
+        width: var(--icon-button-size);
+        height: var(--icon-button-size);
+        padding: 0;
+        background: none;
+        border: 0;
+        border-radius: 50%;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    &__icon {
+        width: var(--icon-size-sm);
+        height: var(--icon-size-sm);
+        fill: none;
+        stroke: currentcolor;
+        stroke-linecap: round;
+        stroke-width: 2.5;
+    }
+}

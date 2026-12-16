@@ -52,6 +52,7 @@
 @use 'components/bottom-sheet';
 @use 'components/floating-filter-bar';
 @use 'components/scroll-row';
+@use 'components/pick-tile';
 @use 'components/watch-demo';
 @use 'components/price-quiz';
 @use 'pages/account';
@@ -63,6 +64,7 @@
 @use 'components/waiting-items';
 @use 'components/watch-suggestions';
 @use 'components/chain-overview';
+@use 'components/trip-link';
 @use 'components/offer-row';
 @use 'components/offer-actions';
 @use 'components/offer-detail';

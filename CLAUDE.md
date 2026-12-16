@@ -31,6 +31,7 @@ Hotové etapy a funkce jsou v PLAN.md (tabulka *Co platí a co ne*, kap. 6 Etapy
 | Úvodní stránka pro nepřihlášené / Moje slevy | `/` | R44, R90, R137 / R18, R43, R55, R76, R100–R102, R117, R118, R120, R125, R138, R140, R145, R153 |
 | Všechny akce (veřejné), obchod, produkt a prodejna čistou adresou, jejich kanál RSS | `/akce`, `/akce/lidl`, `/akce/pivo`, `/akce/kaufland/trutnov`, `/akce/lidl/rss` | R44, R71, R82, R94, R100–R102, R118, R119, R141, R149, R158 + R198 + R199 (stránka produktu, historie cen), R159 + R163 (detail akce s cenami v akcích), R162–R164 (ceny s kartou, prodejna), R171 (hledání bez výsledků), R172 (stránka prodejny) |
 | Nejlepší slevy týdne (veřejné) s archivem | `/tyden` → `/tyden/2026-41` | R128, R143 |
+| Kam na nákup (veřejné) | `/kam-na-nakup` | R204 |
 | Hlídám, katalog (admin), nákupní seznam (i sdílený odkazem) | `/hlidam`, `/katalog`, `/seznam`, `/seznam/s/{token}` | R39, R47, R144, R148, R152 / R24, R28–R31, R171 / R61, R130, R146, R148 |
 | Centrum upozornění, zprávy od nás (admin), uživatelé (admin), hlášení (admin), kvalita dat (admin) | `/upozorneni`, `/zpravy`, `/uzivatele`, `/hlaseni`, `/kvalita-dat` | R74, R84, R125, R129, R175 (odkazy v textu zprávy) |
 | Můj účet, Moje obchody | `/ucet`, `/obchody` | R40, R63, R64, R96, R98, R116 |
@@ -38,7 +39,7 @@ Hotové etapy a funkce jsou v PLAN.md (tabulka *Co platí a co ne*, kap. 6 Etapy
 | Hlídání na e-mail bez hesla: potvrzení, správa, dokončení účtu | `/hlidani-emailem/…` | R202 |
 | Přihlášení, registrace, kontakt, právní texty | `/prihlaseni`, `/registrace`, `/kontakt`, `/podminky`, `/ochrana-udaju` | R51, R72, R73, R116, R121, R123 |
 
-Produkce běží na `https://slevohlidka.cz` (nasazeno 2026-10-02, přestěhováno ze `slevohlidka.rhsoft.cz` R93, naposledy `7c44d04` 2026-12-16);
+Produkce běží na `https://slevohlidka.cz` (nasazeno 2026-10-02, přestěhováno ze `slevohlidka.rhsoft.cz` R93, naposledy `867d2be` 2026-12-16);
 postup aktualizace a nasazené verze jsou v `deploy/DEPLOYMENT.md`, poznámky k dřívějším nasazením
 v `deploy/HISTORIE_NASAZENI.md`. Sleduje se 10 obchodů (COOP jen Čechy); e-shopy Košík.cz a Rohlik.cz jsou hotové, ale vypnuté (nabídka podle oblasti doručení, R191); Makro zatím nejde (ochrana proti robotům).
 Etapa 6 (LLM) jen když bude potřeba.
@@ -137,7 +138,7 @@ MariaDB 11.4 · Pest 4 · Larastan · Pint. Text s polohou z PDF letáků: `pdft
 
 ## Pasti
 
-Podrobně po oblastech v **[docs/PASTI.md](docs/PASTI.md)** (76 bodů se stálými čísly) — **před prací
+Podrobně po oblastech v **[docs/PASTI.md](docs/PASTI.md)** (77 bodů se stálými čísly) — **před prací
 na oblasti si přečti její kapitolu**: ceny a platnost, stahování a zdroje, jednotlivé obchody
 (Tesco, Penny, Globus, Billa, Kaufland, PDF letáky), hlídání a katalog, výpisy a hledání,
 upozornění a e-maily, účty a právo, SEO, vzhled a přístupnost, aplikace v telefonu, nákupní

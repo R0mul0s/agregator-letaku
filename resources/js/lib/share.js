@@ -15,6 +15,7 @@ export const SHARE_CONTENT = Object.freeze({
     SHOPPING_LIST: 'shopping_list',
     SHOPPING_LIST_LINK: 'shopping_list_link',
     WEEKLY: 'weekly',
+    SHOPPING_TRIP: 'shopping_trip',
 });
 
 /** Jak se sdílelo — parametr `method` události share. */

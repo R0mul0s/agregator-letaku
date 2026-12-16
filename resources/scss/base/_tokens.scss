@@ -274,6 +274,33 @@
     --product-history-grow-duration: 0.6s;
     --product-history-stagger: 45ms;
     --watch-tile-min-width: 15rem;
+    // Kam na nákup (R204): sloupec výběru, ulička s obchody a košíkem, řádek položky
+    --trip-picker-width: 23rem;
+    --trip-chip-scale: 0.8;
+    --trip-shop-width: 11rem;
+    --trip-shop-height: 4.5rem;
+    --trip-shop-delay: 120ms;
+    --trip-logo-height: 3rem;
+    --trip-awning-height: 1.5rem;
+    --trip-awning-stripe: 1rem;
+    --trip-road-height: 2.75rem;
+    --trip-road-line: 3px;
+    --trip-pavement-height: 0.625rem;
+    --trip-cart-size: 3rem;
+    --trip-drive-duration: 1.4s;
+    --trip-drive-two-duration: 2.4s;
+    --trip-number-size: 2rem;
+    --trip-summary-min-width: 12rem;
+    --trip-image-size: 3.5rem;
+    --trip-image-zoom: 1.08;
+    --trip-guest-text-min-width: 16rem;
+    --trip-how-min-width: 15rem;
+    --gradient-trip-sky: linear-gradient(180deg, #e7f1fb 0%, #fff4f2 100%);
+    --color-trip-awning: #d91f29;
+    --color-trip-awning-light: #ffffff;
+    --color-trip-road: #5a606e;
+    --color-trip-road-line: rgb(255 255 255 / 70%);
+    --color-trip-placeholder: #a3a9b4;
     // Nákupní seznam (R61): řádek a zaškrtávátko dost velké pro palec v obchodě
     --shopping-row-min-height: 3rem;
     // Pozvánka na sdíleném nákupním seznamu (R130) a hodnota množství mezi −/+ (R133)

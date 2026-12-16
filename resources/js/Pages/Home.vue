@@ -32,6 +32,7 @@ import OfferFilterChips from '@/Components/OfferFilterChips.vue';
 import SetupChecklist from '@/Components/SetupChecklist.vue';
 import SortSelect from '@/Components/SortSelect.vue';
 import SortSheet from '@/Components/SortSheet.vue';
+import TripLink from '@/Components/TripLink.vue';
 import UpcomingSection from '@/Components/UpcomingSection.vue';
 import ViewToggle from '@/Components/ViewToggle.vue';
 import WaitingSection from '@/Components/WaitingSection.vue';
@@ -670,6 +671,8 @@ onMounted(async () => {
             </div>
 
             <div class="page__wrap home-groups">
+                <!-- Kam s tím jet (R204) -->
+                <TripLink v-if="byChain.length" />
                 <template v-if="showChains">
                     <ChainOverview :by-chain="byChain" :watch-items="watchItems" />
                 </template>

@@ -15,6 +15,7 @@ namespace App\Http\Controllers;
 use App\Domain\Catalog\CatalogBrowseTree;
 use App\Domain\Catalog\SearchMisses;
 use App\Domain\Catalog\WatchableProducts;
+use App\Domain\EmailWatch\EmailWatchForm;
 use App\Domain\Matching\Actions\AddWatchItem;
 use App\Domain\Matching\MyOffers;
 use App\Domain\Matching\TextNormalizer;
@@ -26,6 +27,7 @@ use App\Enums\AnalyticsEvent;
 use App\Enums\MatchStatus;
 use App\Enums\SearchMissSource;
 use App\Http\Requests\WatchItemRequest;
+use App\Http\Responses\RegisterResponse;
 use App\Models\Offer;
 use App\Models\User;
 use App\Models\WatchItem;
@@ -216,5 +218,24 @@ class WatchItemController extends Controller
         $watchItem->delete();
 
         return back(fallback: route('watch-items.index'))->with('status', self::STATUS_REMOVED);
+    }
+
+    /**
+     * Adresy a názvy parametrů tlačítka „Hlídat“ (WatchOfferButton.vue) — Všechny akce a Kam na nákup.
+     *
+     * @return array<string, mixed>
+     */
+    public static function pageUrls(Request $request): array
+    {
+        return [
+            'store' => route('watch-items.store', absolute: false),
+            'index' => route('watch-items.index', absolute: false),
+            'register' => route('register', absolute: false),
+            'prefillParameter' => self::PREFILL_PARAMETER,
+            'watchParameter' => RegisterResponse::WATCH_PARAMETER,
+            'stayField' => self::STAY_FIELD,
+            // Nepřihlášený: hlídat stačí na e-mail, bez hesla (R202); null = po staru na registraci
+            'emailWatch' => app(EmailWatchForm::class)->toArray($request),
+        ];
     }
 }

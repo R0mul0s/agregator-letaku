@@ -18,6 +18,7 @@ import EmptyState from '@/Components/EmptyState.vue';
 import InstallPrompt from '@/Components/InstallPrompt.vue';
 import ShoppingAdd from '@/Components/ShoppingAdd.vue';
 import ShoppingGroups from '@/Components/ShoppingGroups.vue';
+import TripLink from '@/Components/TripLink.vue';
 import WakeLockSwitch from '@/Components/WakeLockSwitch.vue';
 import WatchSuggestions from '@/Components/WatchSuggestions.vue';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -299,6 +300,9 @@ async function renewShare() {
         <InstallPrompt inline />
         <!-- Kupuje to opakovaně? Nabídnout hlídání (R148) -->
         <WatchSuggestions :suggestions="watchSuggestions" />
+
+        <!-- Kam na nákup (R204) -->
+        <TripLink />
 
         <EmptyState v-if="!groups.length" :text="t('shopping.empty')" />
 

@@ -77,6 +77,12 @@ return [
                 'heading' => 'Nejlepší slevy týdne :range',
                 'description' => 'Nejvyšší slevy z letáků Kauflandu, Tesca, Albertu, Lidlu, Penny, Globusu, Billy, Hrušky, Normy a COOP v týdnu :range — žebříček obchodů.',
             ],
+            // Kam na nákup (R204) — stránka bez výběru v adrese
+            'shopping_trip' => [
+                'title' => 'Kam na nákup? Kde je dnes nejvíc slev · Slevohlídka',
+                'heading' => 'Kam dnes na nákup?',
+                'description' => 'Naťukejte, co potřebujete koupit, a Slevohlídka řekne, do kterého obchodu jet: kde je toho dnes v akci nejvíc a nejlevněji za kilo nebo litr.',
+            ],
             // Přihlášení a registrace (noindex) — titulek a nadpis i pro roboty bez JS (R123)
             'login' => [
                 'title' => 'Přihlášení · Slevohlídka',
@@ -98,6 +104,7 @@ return [
         // Vue ho po načtení odstraní, lidé ho nevidí
         'content' => [
             'offers_title' => 'Aktuální akce',
+            'trip_stop' => 'Co dnes koupit v akci: :chain',
             'offers_empty' => 'Teď tu žádná akce není — Slevohlídka hlídá dál.',
             'with_card' => 's kartou :program',
             'discount' => 'sleva :percent %',
@@ -217,6 +224,7 @@ return [
         'terms' => 'Podmínky užití',
         'privacy' => 'Zásady zpracování osobních údajů',
         'contact' => 'Kontakt',
+        'shopping_trip' => 'Kam na nákup — do kterého obchodu jet s vybranými položkami podle dnešních akcí',
     ],
 
     // Propady kvality dat v upozornění adminům (R129, DataQuality) — klíč bez čísel pozná, že propad trvá
@@ -449,6 +457,7 @@ return [
             'preferences' => 'Obchody',
             'offers' => 'Všechny akce',
             'weekly' => 'Slevy týdne',
+            'shopping_trip' => 'Kam na nákup',
             'catalog' => 'Katalog',
             // Spodní lišta záložek na telefonu (R66, TabBar.vue) — krátké názvy, ať se jich pět vejde
             'tabs_label' => 'Hlavní stránky',
@@ -1435,6 +1444,87 @@ return [
             'date' => 'Aktualizováno :date v :time',
         ],
 
+        // Kam na nákup (R204, ShoppingTrip.vue) — do kterého obchodu s tím, co je potřeba koupit
+        'trip' => [
+            'intro' => 'Naťukejte, co potřebujete. Řekneme vám, do kterého obchodu s tím dnes jet — a jestli se vyplatí zastavit ještě v jednom.',
+            'pill_stores' => 'Nejvýš dva obchody',
+            'pill_unit_price' => 'Srovnáváme cenu za kilo a litr',
+            // Výběr položek (TripPicker.vue)
+            'add_label' => 'Co potřebujete koupit?',
+            'add_submit' => 'Přidat',
+            'add_empty' => 'Tohle v katalogu zatím nemáme. Zkuste obecnější název, třeba „sýr“ nebo „pečivo“.',
+            'add_chosen' => 'Vybráno',
+            'picked_label' => 'Co chcete koupit',
+            'remove' => 'Odebrat: :name',
+            'clear' => 'Začít znovu',
+            'browse_open' => 'Vybrat z běžného nákupu',
+            'browse_close' => 'Schovat nabídku',
+            'watched_group' => 'Co hlídáte',
+            'in_stores' => 'v akci v :count obchodě|v akci ve :count obchodech|v akci v :count obchodech',
+            'not_in_stores' => 'dnes bez akce',
+            'limit' => 'Víc než :count položek najednou nespočítáme. Nejdřív něco odeberte.',
+            'sample_note' => 'Na ukázku jsme vyplnili běžný nákup. Upravte si ho podle sebe.',
+            // Předvyplněný výběr přihlášeného
+            'watched_note' => 'Vyplnili jsme to, co hlídáte. Přidejte nebo odeberte, co potřebujete.',
+            'empty' => 'Zatím prázdný košík. Přidejte, co potřebujete koupit, a hned řekneme, kam pro to jet.',
+            'none' => 'Nic z toho dnes v akci není. Zkuste přidat další položky — nebo si je nechte pohlídat.',
+            // Výsledek (TripVerdict.vue); :chain je ve 2. pádě
+            'result_eyebrow' => 'Dnes to vychází takhle',
+            'result_one' => 'Jeďte do :chain',
+            'result_two' => 'Jeďte do :first a pak do :second',
+            'coverage' => 'V akci je :count z :total položek|V akci jsou :count z :total položek|V akci je :count z :total položek',
+            'coverage_all' => 'V akci je všechno, co potřebujete',
+            'stop_count' => ':count položka v akci|:count položky v akci|:count položek v akci',
+            'stop_cheapest' => ':count nejlevněji ze všech obchodů',
+            'stop_saving' => 'ušetříte :price',
+            'stop_offers' => 'Všechny akce :chain',
+            // Přepínání obchodů
+            'main_label' => 'Kam pojedete',
+            'main_count' => ':count z :total',
+            'second_label' => 'Ještě jedna zastávka',
+            'second_none' => 'Stačí mi jeden obchod',
+            'second_added' => '+:count položka|+:count položky|+:count položek',
+            'second_saving' => '−:price',
+            'saving_hint' => 'Úspora je proti 1. zastávce na stejném množství zboží.',
+            // Řádek položky (TripStop.vue)
+            'cheapest' => 'Nejlevněji',
+            'with_card' => 's kartou',
+            'item_saving' => 'o :price levněji',
+            'swap' => 'Jiný výrobek',
+            'swap_label' => 'Jiný výrobek: :name',
+            'swap_title' => ':name — co vezmete?',
+            'swap_hint' => 'Všechno z dnešních akcí téhož obchodu, od nejlevnějšího za kilo, litr nebo kus.',
+            // Co v akci není
+            'missing_title' => 'Tohle kupte za běžnou cenu',
+            'missing_text' => 'Ve zvolených obchodech to dnes v akci není.',
+            'missing_elsewhere' => 'V akci jinde:',
+            // Uložení a sdílení
+            'save' => 'Uložit do nákupního seznamu',
+            'share' => 'Poslat nákup',
+            'share_copy' => 'Zkopírovat nákup',
+            'share_copied' => 'Nákup je zkopírovaný — vložte ho třeba do zprávy.',
+            'share_failed' => 'Nákup se nepodařilo zkopírovat.',
+            'share_line' => '– :item (:offer), :price',
+            'share_missing' => 'Bez akce:',
+            'guest_note' => 'S účtem zdarma si nákup uložíte a v obchodě odškrtáváte. A počítáme jen s vašimi obchody, prodejnami a kartami.',
+            'guest_register' => 'Založit účet',
+            'scope_all' => 'Počítáme se všemi obchody a akcemi, které platí ve všech prodejnách, i s cenami s kartou.',
+            'scope_own' => 'Počítáme s vašimi obchody, prodejnami a kartami.',
+            'scope_change' => 'Změnit obchody',
+            'scope_choose' => 'Vybrat obchody',
+            // Jak to počítáme
+            'how_title' => 'Jak to počítáme',
+            'how' => [
+                ['title' => 'Jen dnešní akce', 'text' => 'Bereme akce z letáků, které platí dnes a v kamenných prodejnách. Ceny s kartou označíme.'],
+                ['title' => 'Cena za kilo, litr a kus', 'text' => 'Velké balení vypadá draze, malé levně. Proto srovnáváme cenu za jednotku, ne nápis na cenovce.'],
+                ['title' => 'Nejvýš dvě zastávky', 'text' => 'Druhý obchod doporučíme, jen když v něm něco dokoupíte nebo opravdu ušetříte. Objíždět pět obchodů kvůli rohlíku se nevyplatí.'],
+            ],
+            'how_note' => 'Cenu celého nákupu neukazujeme schválně — nevíme, kolik čeho koupíte, a zboží mimo akci v letácích není.',
+            // Odkazy na stránku odjinud
+            'link' => 'Kam na nákup?',
+            'link_text' => 'Spočítáme, ve kterém obchodě je dnes nejvíc toho, co potřebujete, v akci.',
+        ],
+
         // Nákupní seznam (R61, ShoppingList.vue, ShoppingToggle.vue)
         'shopping' => [
             'title' => 'Nákupní seznam',
@@ -1852,6 +1942,7 @@ return [
             'disclaimer' => 'Slevohlídka není oficiálním webem žádného obchodu. Názvy a loga obchodů jsou ochranné známky jejich vlastníků. Ceny jsou orientační, závazná je vždy cena v obchodě.',
             'copyright' => '© :year Slevohlídka',
             'weekly' => 'Nejlepší slevy týdne',
+            'shopping_trip' => 'Kam na nákup',
             'terms' => 'Podmínky užití',
             'privacy' => 'Ochrana osobních údajů',
             'contact' => 'Kontakt',
@@ -2220,6 +2311,8 @@ return [
                 'watch-item-added' => 'Hotovo, hlídáme to pro vás.',
                 'watch-item-updated' => 'Hlídaná položka je uložená.',
                 'watch-item-removed' => 'Už to nehlídáme.',
+                // ShoppingTripController (R204)
+                'shopping-trip-saved' => 'Nákup je v seznamu. Stačí odškrtávat.',
                 // ShoppingListController (R61)
                 'shopping-added' => 'Přidáno do nákupního seznamu.',
                 'shopping-removed' => 'Odebráno z nákupního seznamu.',

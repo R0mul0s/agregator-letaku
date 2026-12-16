@@ -22,7 +22,6 @@ namespace App\Http\Controllers;
 use App\Domain\Catalog\SearchMisses;
 use App\Domain\Catalog\WatchTargets;
 use App\Domain\Chains\ChainCatalog;
-use App\Domain\EmailWatch\EmailWatchForm;
 use App\Domain\Offers\OfferDepartments;
 use App\Domain\Offers\OfferFeed;
 use App\Domain\Offers\OfferFilters;
@@ -39,7 +38,6 @@ use App\Enums\OfferListSort;
 use App\Enums\SearchMissSource;
 use App\Enums\StoreFormat;
 use App\Http\Requests\OffersRequest;
-use App\Http\Responses\RegisterResponse;
 use App\Models\FollowedChain;
 use App\Models\Offer;
 use App\Models\Product;
@@ -125,16 +123,7 @@ class OffersController extends Controller
             'searchUrl' => route('offers', absolute: false),
             'suggestUrl' => route('offers.suggestions', absolute: false),
             'suggestMinLength' => config()->integer('letaky.offers.suggest_min_length'),
-            'watchUrls' => [
-                'store' => route('watch-items.store', absolute: false),
-                'index' => route('watch-items.index', absolute: false),
-                'register' => route('register', absolute: false),
-                'prefillParameter' => WatchItemController::PREFILL_PARAMETER,
-                'watchParameter' => RegisterResponse::WATCH_PARAMETER,
-                'stayField' => WatchItemController::STAY_FIELD,
-                // Nepřihlášený: hlídat stačí na e-mail, bez hesla (R202); null = po staru na registraci
-                'emailWatch' => app(EmailWatchForm::class)->toArray($request),
-            ],
+            'watchUrls' => WatchItemController::pageUrls($request),
             'offers' => $appending
                 ? Inertia::merge($offersPage)->append('data', 'id')
                 : $offersPage,

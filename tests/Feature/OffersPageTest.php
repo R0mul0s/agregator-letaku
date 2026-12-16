@@ -57,7 +57,7 @@ function offerNames(array $query = []): array
     return $names;
 }
 
-it('je veřejná: nepřihlášený vidí akce a v navigaci jen Všechny akce (R44)', function (): void {
+it('je veřejná: nepřihlášený vidí akce a v navigaci jen veřejné stránky (R44)', function (): void {
     auth()->logout();
     Offer::factory()->create(['name' => 'Vejce M']);
 
@@ -71,6 +71,8 @@ it('je veřejná: nepřihlášený vidí akce a v navigaci jen Všechny akce (R4
                 ['url' => '/akce', 'key' => 'offers', 'label' => 'nav.offers', 'tab' => false, 'active' => true],
                 // Nejlepší slevy týdne (R128)
                 ['url' => '/tyden', 'key' => 'weekly', 'label' => 'nav.weekly', 'tab' => false, 'active' => false],
+                // Kam na nákup (R204)
+                ['url' => '/kam-na-nakup', 'key' => 'shopping_trip', 'label' => 'nav.shopping_trip', 'tab' => false, 'active' => false],
             ]));
     $this->get(route('offers.suggestions', ['q' => 'vej']))->assertOk();
 });

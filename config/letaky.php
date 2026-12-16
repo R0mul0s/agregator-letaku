@@ -748,6 +748,26 @@ return [
     ],
 
     /*
+    | Kam na nákup (R204, App\Domain\Shopping\Trip): do kterých nejvýš dvou obchodů jet s vybranými
+    | položkami. Úspory jsou v haléřích na množství zboží z hlavního obchodu.
+    */
+    'shopping_trip' => [
+        // Nejvíc položek jednoho nákupu
+        'max_items' => 40,
+        // Druhý obchod se nabídne, až když dá aspoň tolik; tolik se počítá i za položku navíc
+        'min_saving' => 2000,
+        // Kvůli menší úspoře se položka z hlavního obchodu do druhého nepřesune
+        'min_item_saving' => 100,
+        // Kolik jiných výrobků u položky nabídnout na výměnu
+        'max_alternatives' => 8,
+        // Výchozí nákup, dokud si člověk nevybere sám (nepřihlášený, nebo bez hlídaných položek)
+        'sample_products' => [
+            'Máslo', 'Polotučné mléko', 'Eidam', 'Vejce', 'Šunka', 'Kuřecí prsa', 'Jablka',
+            'Pivo', 'Mletá káva', 'Toaletní papír',
+        ],
+    ],
+
+    /*
     | Aplikace v telefonu (PWA, R66): service worker (/sw.js) a offline režim. Stránky v seznamu
     | offline_paths si service worker ukládá a bez připojení ukáže poslední verzi; ostatní
     | stránky ukážou bez připojení stránku „Jste offline“. Po network_timeout_ms bez odpovědi

@@ -8,6 +8,9 @@
     24,90 Kč“ — hned je vidět, jestli se hlídání vyplatí. Vlastní slova s živým náhledem,
     kolik akcí by našla. Překlep („pyzza“) nabídne nejpodobnější produkty.
 
+    Totéž pole vybírá položky v Kam na nákup (R204) — jen z katalogu (`with-own` false), s vlastními
+    popisky a souhrnem u produktu.
+
     @author Roman Hlaváček
     @created 2026-10-02
 -->
@@ -45,6 +48,16 @@ const props = defineProps({
     products: { type: Array, required: true },
     /** Adresa náhledu vlastních slov (WatchItemController::preview). */
     previewUrl: { type: String, default: null },
+    /** Nabídnout i hlídání vlastními slovy. */
+    withOwn: { type: Boolean, default: true },
+    /** Popisek pole, text tlačítka a štítek už vybraného produktu; bez nich texty hlídání. */
+    label: { type: String, default: null },
+    submitLabel: { type: String, default: null },
+    chosenLabel: { type: String, default: null },
+    /** Text, když katalog nic nenašel (bez vlastních slov). */
+    emptyText: { type: String, default: null },
+    /** Souhrn u produktu místo počtu akcí: (product) => text. */
+    summary: { type: Function, default: null },
 });
 
 const emit = defineEmits(['product', 'own']);
@@ -131,8 +144,11 @@ const typoMatches = computed(() => {
 /** Volby seznamu: produkty (nebo podobné při překlepu), pak vždy hlídání vlastními slovy. */
 const options = computed(() => [
     ...(matches.value.length ? matches.value : typoMatches.value).map((product) => ({ type: 'product', product })),
-    ...(query.value ? [{ type: 'own' }] : []),
+    ...(query.value && props.withOwn ? [{ type: 'own' }] : []),
 ]);
+
+/** Katalog nic nenašel a vlastní slova se nenabízejí — místo návrhů se ukáže `emptyText`. */
+const isEmpty = computed(() => Boolean(props.emptyText && query.value && !options.value.length));
 
 const { activeIndex, activeId, activeOption, moveByArrow } = useListbox(options, listId);
 
@@ -152,7 +168,7 @@ const preview = useWatchPreview(props.previewUrl, () => ({
 /** Po změně textu otevře seznam od začátku. */
 function onInput() {
     activeIndex.value = -1;
-    open.value = options.value.length > 0;
+    open.value = options.value.length > 0 || isEmpty.value;
 }
 
 /** Zavře seznam. */
@@ -221,6 +237,9 @@ function onKeydown(event) {
  * @returns {string}
  */
 function offersSummary(product) {
+    if (props.summary) {
+        return props.summary(product);
+    }
     if (!product.offersCount) {
         return t('watch.no_offers_now');
     }
@@ -232,14 +251,14 @@ function offersSummary(product) {
 
 <template>
     <div class="watch-add">
-        <label :for="id" class="watch-add__label">{{ t('watch.add_label') }}</label>
+        <label :for="id" class="watch-add__label">{{ label ?? t('watch.add_label') }}</label>
         <div class="search-suggest" :class="{ 'search-suggest--focused': focused }">
             <!-- Sdílené pole ve tvaru pilulky (R147) — stejné jako ve Všech akcích -->
             <SearchField
                 :id="id"
                 ref="field"
                 v-model="text"
-                :submit-label="t('watch.add_submit')"
+                :submit-label="submitLabel ?? t('watch.add_submit')"
                 enterkeyhint="go"
                 :placeholder="placeholder"
                 role="combobox"
@@ -248,7 +267,7 @@ function offersSummary(product) {
                 :aria-expanded="open ? 'true' : 'false'"
                 :aria-controls="listId"
                 :aria-activedescendant="activeId"
-                :aria-describedby="`${id}-hint`"
+                :aria-describedby="withOwn ? `${id}-hint` : undefined"
                 @input="onInput"
                 @focus="
                     focused = true;
@@ -264,8 +283,9 @@ function offersSummary(product) {
             <!-- Počet návrhů pro čtečky (R99) -->
             <p class="visually-hidden" role="status">{{ open ? t('search.status', { count: options.length }) : '' }}</p>
             <div v-show="open" class="search-panel">
-                <p v-if="!matches.length && options.length > 1" class="search-panel__notice">{{ t('watch.did_you_mean') }}</p>
-                <ul :id="listId" class="search-panel__list" role="listbox" :aria-label="t('watch.add_label')">
+                <p v-if="isEmpty" class="search-panel__notice">{{ emptyText }}</p>
+                <p v-else-if="!matches.length && options.length > (withOwn ? 1 : 0)" class="search-panel__notice">{{ t('watch.did_you_mean') }}</p>
+                <ul :id="listId" class="search-panel__list" role="listbox" :aria-label="label ?? t('watch.add_label')">
                     <!-- mousedown místo click — click by přišel až po blur pole, který seznam zavře -->
                     <li
                         v-for="(option, index) in options"
@@ -292,7 +312,7 @@ function offersSummary(product) {
                                     <span :class="{ 'search-panel__hot': option.product.offersCount > 0 }">{{ offersSummary(option.product) }}</span>
                                 </span>
                             </span>
-                            <span v-if="option.product.watched" class="tag tag--accent">✓ {{ t('watch.watching') }}</span>
+                            <span v-if="option.product.watched" class="tag tag--accent">✓ {{ chosenLabel ?? t('watch.watching') }}</span>
                         </template>
                         <template v-else>
                             <span class="search-panel__badge search-panel__badge--accent" aria-hidden="true">+</span>
@@ -310,7 +330,7 @@ function offersSummary(product) {
                 </ul>
             </div>
         </div>
-        <p :id="`${id}-hint`" class="form-field__hint">
+        <p v-if="withOwn" :id="`${id}-hint`" class="form-field__hint">
             {{ t('watch.add_hint') }}
             <button type="button" class="link-button" @click="emit('own', query)">{{ t('watch.own_link') }}</button>
         </p>

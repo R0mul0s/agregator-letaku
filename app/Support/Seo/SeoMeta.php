@@ -6,7 +6,7 @@
  * vidět robot bez JavaScriptu nebo náhled odkazu, musí být v šabloně ze serveru.
  *
  * Indexovat se smí jen veřejné stránky: úvodní stránka, Všechny akce (bez hledání), akce
- * obchodu a produktu katalogu na čisté adrese (R94), Nejlepší slevy týdne (R128), kontakt (R72).
+ * obchodu a produktu katalogu na čisté adrese (R94), Nejlepší slevy týdne (R128), Kam na nákup bez výběru (R204), kontakt (R72).
  * Přihlášení a registrace „noindex, follow“, vše za přihlášením „noindex, nofollow“.
  *
  * @author Roman Hlaváček
@@ -26,6 +26,7 @@ use App\Domain\Offers\OfferSearch;
 use App\Domain\Offers\ProductOfferSummary;
 use App\Domain\Offers\WeeklyDeals;
 use App\Enums\Chain;
+use App\Http\Controllers\ShoppingTripController;
 use App\Http\Requests\OffersRequest;
 use App\Support\PriceFormatter;
 use Illuminate\Http\Request;
@@ -341,8 +342,9 @@ final class SeoMeta
                 : self::INDEX;
         }
         if (PublicPages::isPublic($page)) {
-            // Podmínky a zásady veřejné, ale ne ve výsledcích hledání (R121)
-            return PublicPages::isIndexed($page) ? self::INDEX : self::NOINDEX_FOLLOW;
+            // Podmínky a zásady veřejné, ale ne ve výsledcích hledání (R121); Kam na nákup s výběrem
+            // v adrese (R204) taky ne — nekonečně kombinací
+            return PublicPages::isIndexed($page) && ! $this->hasTrip($request, $routeName) ? self::INDEX : self::NOINDEX_FOLLOW;
         }
 
         return in_array($routeName, self::AUTH_ROUTES, true) ? self::NOINDEX_FOLLOW : self::NOINDEX;
@@ -358,6 +360,10 @@ final class SeoMeta
     private function canonical(Request $request, string $routeName, ?Chain $chain, ?int $productId, ?string $storeCode = null): string
     {
         if (! $this->isOffers($routeName)) {
+            if ($this->hasTrip($request, $routeName)) {
+                return url()->current().'?'.Arr::query($request->query());
+            }
+
             // Úvodní stránka s koncovým lomítkem ("https://…/"), ostatní bez
             return $request->is('/') ? self::homeUrl() : url()->current();
         }
@@ -375,6 +381,14 @@ final class SeoMeta
             [OffersRequest::PAGE => $page > 1 ? $page : null],
             absolute: true,
         );
+    }
+
+    /**
+     * Je to Kam na nákup s výběrem v adrese (R204)? Indexuje se jen čistá adresa.
+     */
+    private function hasTrip(Request $request, string $routeName): bool
+    {
+        return $routeName === ShoppingTripController::ROUTE && $request->query() !== [];
     }
 
     /**

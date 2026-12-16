@@ -194,7 +194,7 @@ funkce, změřit, co lidé opravdu používají, a nepoužívané schovat nebo z
 
 **Odkud:** návrh nových funkcí 9. 10. 2026 (po R124).
 
-- **„Kam dnes na nákup?“** — z nákupního seznamu nebo hlídaných položek spočítat, ve kterém obchodě (nebo kombinaci dvou) vyjde nákup nejlevněji a kolik se ušetří; podklad je cena za jednotku a `UserPricing`. Odliší nás od agregátorů: ne „kde je co v akci“, ale „kam jít“
+- **Kam na nákup (R204) — dál:** začít z položek nákupního seznamu (dnes z hlídaných); zvolit den nákupu (viz „Nakupuji v sobotu“); vzdálenost prodejen od bydliště — jen se souhlasem s polohou; připomínka „vaše položky jsou dnes nejvíc v akci v Lidlu“
 - **cílová cena u hlídané položky** — „ozvi se, až bude máslo pod 180 Kč/kg“ (cena za jednotku); dnes jen minimální sleva pro celý účet (R41). Méně, ale trefnějších upozornění
 - „Tohle ne“ a hlášení chyb hotové (R125) — dál: z hlášení rovnou opravit akci (ručně přepsat cenu nebo ji skrýt všem), e-mail adminovi při novém hlášení (upozornění v telefonu je hotové), poděkovat uživateli v centru upozornění, až je hlášení vyřešené
 - jak často bývá zboží v akci je na stránce produktu po obchodech (R198) — dál: odhad „příště asi za 2 týdny“, až bude historie přes půl roku, a propojení s „Vyplatí se počkat“ (R76)

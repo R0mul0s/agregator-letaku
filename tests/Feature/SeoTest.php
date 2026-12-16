@@ -184,7 +184,7 @@ it('sitemap.xml: kontakt má datum účinnosti právních textů, ne čas staže
 });
 
 it('podmínky a zásady jsou veřejné, ale noindex a mimo sitemap; kontakt indexovaný (R121)', function (): void {
-    expect(PublicPages::indexedRoutes())->toBe(['contact']);
+    expect(PublicPages::indexedRoutes())->toBe(['contact', 'shopping-trip']);
 
     $this->get('/sitemap.xml')
         ->assertDontSee('<loc>'.route('legal.terms').'</loc>', false)

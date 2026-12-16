@@ -14,11 +14,21 @@ declare(strict_types=1);
 
 namespace App\Domain\Offers;
 
+use App\Enums\OfferType;
 use App\Models\Offer;
 use App\Models\User;
 
 final class UserPricing
 {
+    /**
+     * Je nabídka pro uživatele akcí? Akce jen s kartou bez karty není.
+     */
+    public function isAvailableTo(User $user, Offer $offer): bool
+    {
+        return $offer->offer_type !== OfferType::LoyaltyOnly
+            || ($offer->loyalty_program !== null && $user->hasLoyaltyProgram($offer->loyalty_program));
+    }
+
     /**
      * Cena, kterou uživatel zaplatí: s kartou, pokud ji má a je nižší, jinak cena bez karty.
      */

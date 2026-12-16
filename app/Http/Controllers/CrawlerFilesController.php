@@ -89,7 +89,10 @@ class CrawlerFilesController extends Controller
             ...$this->storeUrls($chainChanges),
             ...$this->weeklyUrls($weekly, $changes),
             // Podmínky a zásady ne — jsou noindex (R121)
-            ...array_map(fn (string $route): array => ['loc' => route($route), 'lastmod' => $legalModified], PublicPages::indexedRoutes()),
+            ...array_map(fn (string $route): array => [
+                'loc' => route($route),
+                'lastmod' => PublicPages::hasOffers($route) ? $offersModified : $legalModified,
+            ], PublicPages::indexedRoutes()),
         ];
 
         return response()

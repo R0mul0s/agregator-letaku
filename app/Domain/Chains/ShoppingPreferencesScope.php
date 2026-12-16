@@ -70,11 +70,11 @@ final class ShoppingPreferencesScope
 
     /**
      * Bez akcí jen s kartou, kterou uživatel nemá — bez karty by platil běžnou cenu (R19).
-     * Stejné pravidlo jako MyOffers::isAvailableTo.
+     * Stejné pravidlo jako UserPricing::isAvailableTo.
      *
      * @param  Builder<Offer>  $query
      */
-    private function whereAvailableTo(Builder $query, User $user): void
+    public function whereAvailableTo(Builder $query, User $user): void
     {
         $programs = $user->loyalty_programs?->map(fn (LoyaltyProgram $program): string => $program->value)->values()->all() ?? [];
 

@@ -1,0 +1,52 @@
+// _trip-link.scss
+// Odkaz na Kam na nákup (TripLink.vue, R204) v Mých slevách a nákupním seznamu.
+//
+// @author Roman Hlaváček
+// @created 2026-12-16
+
+@use '../abstracts/mixins' as *;
+
+.trip-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    text-decoration: none;
+
+    &__icon,
+    &__arrow {
+        flex: none;
+        width: var(--department-icon-size);
+        height: var(--department-icon-size);
+        fill: none;
+        stroke: var(--color-accent-strong);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: var(--svg-stroke-icon);
+    }
+
+    &__arrow {
+        transition: transform var(--duration-fast) var(--ease-out);
+    }
+
+    &__body {
+        display: grid;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__text {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    @include hover {
+        .trip-link__arrow {
+            transform: translateX(var(--space-1));
+        }
+    }
+}

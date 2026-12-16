@@ -48,6 +48,18 @@ export function formatPrice(halers, locale) {
     return cachedFormatter(Intl.NumberFormat, locale, { style: 'currency', currency: CURRENCY }).format(halers / HALERS_PER_CROWN);
 }
 
+/**
+ * Orientační částka v haléřích na celé koruny: „25 Kč“ — úspora v Kam na nákup (R204), kde by
+ * haléře předstíraly přesnost, kterou nemá.
+ *
+ * @param {number} halers
+ * @param {string} locale
+ * @returns {string}
+ */
+export function formatRoundedPrice(halers, locale) {
+    return cachedFormatter(Intl.NumberFormat, locale, { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 }).format(halers / HALERS_PER_CROWN);
+}
+
 /** Znaménko minus a nezlomitelná mezera štítku slevy — „−25 %“ se nezalomí. */
 const MINUS_SIGN = '−';
 const NO_BREAK_SPACE = ' ';

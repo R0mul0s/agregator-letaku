@@ -24,6 +24,8 @@ export const WATCH_PLACEMENT = Object.freeze({
     SUGGEST: 'suggest',
     /** Hledání bez výsledku — hlídat hledaná slova (R171). */
     SEARCH: 'search',
+    /** Kam na nákup — položka, která dnes v akci není (R204). */
+    TRIP: 'trip',
 });
 
 /**

@@ -1,0 +1,835 @@
+// _shopping-trip.scss
+// Kam na nákup (ShoppingTrip.vue, R204): na širokém displeji vlevo výběr položek a vpravo odpověď,
+// na telefonu pod sebou. Odpověď je ulička s obchody (TripVerdict.vue), ke kterým dojede košík
+// Slevohlídky, přepínače obchodů a zastávky s výrobky (TripStop.vue). Po změně výběru položky
+// vklouznou na své místo, odebrané zmizí.
+//
+// @author Roman Hlaváček
+// @created 2026-12-16
+
+@use '../abstracts/mixins' as *;
+
+// Pohyb jen pro ty, kdo ho nevypnuli v systému (přechody vypíná _reset.scss)
+@mixin motion {
+    @media (prefers-reduced-motion: no-preference) {
+        @content;
+    }
+}
+
+// Karty vedou přes oblý konec červeného pruhu jako na ostatních stránkách (_page-hero.scss) —
+// tady nejsou hned za pruhem, ale ve sloupcích
+.trip-hero {
+    padding-bottom: calc(var(--home-toolbar-overlap-mobile) + var(--space-4));
+
+    @include from-md {
+        padding-bottom: calc(var(--home-toolbar-overlap) + var(--space-4));
+    }
+}
+
+.trip {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: var(--space-3);
+    margin-top: calc(-1 * var(--home-toolbar-overlap-mobile) - var(--space-4));
+
+    @include from-md {
+        margin-top: calc(-1 * var(--home-toolbar-overlap) - var(--space-4));
+    }
+
+    @include from-lg {
+        grid-template-columns: var(--trip-picker-width) minmax(0, 1fr);
+        align-items: start;
+        gap: var(--space-4);
+    }
+
+    &__picker {
+        // Našeptávač vede přes kartu s výsledkem
+        position: relative;
+        z-index: 1;
+        min-width: 0;
+        box-shadow: var(--shadow-card-hover);
+    }
+
+    &__result {
+        display: grid;
+        gap: var(--space-3);
+        min-width: 0;
+        transition: opacity var(--duration-medium) var(--ease-out);
+
+        // Přepočítává se — stará odpověď chvilku ztlumeně zůstane, stránka neposkočí
+        &--loading {
+            opacity: var(--opacity-loading);
+        }
+    }
+}
+
+// ---------- Výběr položek ----------
+.trip-picker {
+    display: grid;
+    gap: var(--space-3);
+
+    @include below-md {
+        padding: var(--space-3);
+    }
+
+    &__note {
+        margin: 0;
+        padding: var(--space-2) var(--space-3);
+        background: var(--color-info-soft);
+        border-radius: var(--radius-md);
+        color: var(--color-info-text);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-semibold);
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-3);
+    }
+
+    &__browse {
+        display: grid;
+        gap: var(--space-3);
+
+        @include motion {
+            animation: trip-reveal var(--duration-medium) var(--ease-out);
+        }
+    }
+
+    &__group {
+        display: grid;
+        gap: var(--space-2);
+    }
+
+    &__group-title {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin: 0;
+        font-size: var(--font-size-md);
+        font-weight: var(--font-weight-black);
+    }
+
+    &__group-icon {
+        display: grid;
+        place-items: center;
+        color: var(--color-text-muted);
+
+        .department-icon {
+            width: var(--department-icon-size);
+            height: var(--department-icon-size);
+        }
+    }
+
+    &__tiles {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-2);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        // Mezi telefonem a dvěma sloupci stránky je karta přes celou šířku
+        @include from-md {
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--pick-tile-min-width)), 1fr));
+        }
+
+        @include from-lg {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+}
+
+// Čip položky naskočí a po odebrání zmizí, ostatní se plynule přisunou
+.pick-chip-enter-active,
+.pick-chip-leave-active,
+.pick-chip-move {
+    transition: opacity var(--duration-medium) var(--ease-out), transform var(--duration-medium) var(--ease-spring);
+}
+
+.pick-chip-enter-from,
+.pick-chip-leave-to {
+    opacity: 0;
+    transform: scale(var(--trip-chip-scale));
+}
+
+.pick-chip-leave-active {
+    position: absolute;
+}
+
+// ---------- Odpověď ----------
+.trip-verdict {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    min-width: 0;
+    box-shadow: var(--shadow-card-hover);
+
+    @include below-md {
+        padding: var(--space-3);
+    }
+
+    &__text {
+        text-align: center;
+    }
+
+    &__eyebrow {
+        margin: 0;
+        color: var(--color-accent-strong);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-extrabold);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-black);
+        text-wrap: balance;
+
+        @include from-md {
+            font-size: var(--font-size-landing-section-title);
+        }
+    }
+
+    &__coverage {
+        margin: var(--space-1) 0 0;
+        color: var(--color-text-muted);
+        font-weight: var(--font-weight-bold);
+    }
+}
+
+// Ulička: obchody s markýzou u silnice, po které přijede košík
+.trip-street {
+    --trip-cart-stop: 50%;
+
+    position: relative;
+    display: flex;
+    justify-content: space-around;
+    overflow: hidden;
+    padding: var(--space-3) 0 calc(var(--trip-road-height) + var(--trip-pavement-height));
+    background: var(--gradient-trip-sky);
+    border-radius: var(--radius-lg);
+
+    // Druhý ze dvou obchodů je ve třech čtvrtinách šířky (space-around)
+    &--two {
+        --trip-cart-stop: 75%;
+    }
+
+    &__shop {
+        width: min(var(--trip-shop-width), 42%);
+
+        @include motion {
+            animation: trip-shop-in var(--duration-pop) var(--ease-spring) backwards;
+
+            & + & {
+                animation-delay: var(--trip-shop-delay);
+            }
+        }
+    }
+
+    // Pruhovaná markýza s obloučky
+    &__awning {
+        display: block;
+        height: var(--trip-awning-height);
+        margin-inline: calc(-1 * var(--space-2));
+        background: repeating-linear-gradient(90deg, var(--color-trip-awning) 0 var(--trip-awning-stripe), var(--color-trip-awning-light) var(--trip-awning-stripe) calc(2 * var(--trip-awning-stripe)));
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        mask:
+            linear-gradient(#000 0 0) top / 100% calc(100% - var(--trip-awning-stripe) / 2) no-repeat,
+            radial-gradient(circle at 50% 0, #000 70%, transparent 72%) left bottom / var(--trip-awning-stripe) calc(var(--trip-awning-stripe) / 2) repeat-x;
+    }
+
+    &__front {
+        display: grid;
+        place-items: center;
+        min-height: var(--trip-shop-height);
+        padding: var(--space-2);
+        background: var(--color-logo-bg);
+        border: 1px solid var(--color-border);
+        border-top: 0;
+
+        .chain-logo {
+            max-width: 100%;
+        }
+
+        .chain-logo__image {
+            // Pevná výška — logo bez rozměrů v SVG (Lidl, Penny, Globus) by se s auto smrsklo na nulu
+            width: auto;
+            max-width: 100%;
+            height: var(--trip-logo-height);
+            object-fit: contain;
+            border: 0;
+        }
+    }
+
+    &__road {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: var(--trip-road-height);
+        background:
+            repeating-linear-gradient(90deg, var(--color-trip-road-line) 0 var(--space-3), transparent var(--space-3) calc(2 * var(--space-3))) center / 100% var(--trip-road-line) no-repeat,
+            var(--color-trip-road);
+    }
+
+    &__cart {
+        position: absolute;
+        bottom: calc(var(--trip-road-height) / 6);
+        left: var(--trip-cart-stop);
+        width: var(--trip-cart-size);
+        height: var(--trip-cart-size);
+        transform: translateX(-50%);
+
+        @include motion {
+            animation: trip-cart-drive var(--trip-drive-duration) var(--ease-out) backwards;
+        }
+    }
+
+    // Se dvěma zastávkami košík u první přibrzdí
+    &--two &__cart {
+        @include motion {
+            animation-name: trip-cart-drive-two;
+            animation-duration: var(--trip-drive-two-duration);
+            animation-timing-function: ease-in-out;
+        }
+    }
+}
+
+// Přepnutí hlavního a druhého obchodu
+.trip-switch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    min-width: 0;
+
+    &__label {
+        margin: 0;
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-extrabold);
+    }
+
+    &__row {
+        display: flex;
+        gap: var(--space-2);
+        // Místo pro obrys fokusu, posuvný řádek by ho uřízl
+        padding: var(--space-1);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    &__item {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--control-size);
+        padding: var(--space-1) var(--space-3);
+        background: var(--color-surface);
+        border: 1.5px solid var(--color-border);
+        border-radius: var(--radius-pill);
+        color: var(--color-text);
+        font: inherit;
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-bold);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: border-color var(--duration-fast) var(--ease-out), background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+
+        @include hover {
+            border-color: var(--color-input-border);
+        }
+
+        @include press;
+
+        &[aria-pressed='true'] {
+            background: var(--color-accent-soft);
+            border-color: var(--color-accent);
+            color: var(--color-accent-strong);
+        }
+    }
+
+    &__value {
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__hint {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-xs);
+    }
+}
+
+.trip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+
+    @include below-md {
+        .button {
+            flex: 1 1 auto;
+        }
+    }
+}
+
+.trip-scope {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+// ---------- Zastávka ----------
+.trip-stop {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+
+    @include below-md {
+        padding: var(--space-3);
+    }
+
+    &__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+    }
+
+    &__number {
+        display: grid;
+        place-items: center;
+        width: var(--trip-number-size);
+        height: var(--trip-number-size);
+        background: var(--color-accent);
+        border-radius: 50%;
+        color: var(--color-on-accent);
+        font-weight: var(--font-weight-black);
+    }
+
+    &__title {
+        display: flex;
+        margin: 0;
+    }
+
+    &__summary {
+        flex: 1 1 var(--trip-summary-min-width);
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__items {
+        position: relative;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__more {
+        justify-self: start;
+        font-size: var(--font-size-sm);
+    }
+}
+
+.trip-item {
+    display: grid;
+    grid-template-columns: var(--trip-image-size) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--color-border);
+
+    &:first-child {
+        border-top: 0;
+    }
+
+    @include below-md {
+        gap: var(--space-2);
+    }
+
+    // Fotka na bílém podkladu i v tmavém režimu — obchody ji mívají s bílým pozadím
+    &__image {
+        display: grid;
+        place-items: center;
+        width: var(--trip-image-size);
+        height: var(--trip-image-size);
+        padding: var(--space-1);
+        overflow: hidden;
+        background: var(--color-logo-bg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+        color: var(--color-trip-placeholder);
+        cursor: pointer;
+
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform var(--duration-medium) var(--ease-out);
+        }
+
+        .department-icon {
+            width: var(--department-icon-size);
+            height: var(--department-icon-size);
+        }
+
+        @include hover {
+            img {
+                transform: scale(var(--trip-image-zoom));
+            }
+        }
+    }
+
+    &__body {
+        min-width: 0;
+    }
+
+    &__label {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1) var(--space-2);
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-extrabold);
+    }
+
+    &__name {
+        padding: 0;
+        background: none;
+        border: 0;
+        color: var(--color-text);
+        font: inherit;
+        font-weight: var(--font-weight-bold);
+        line-height: var(--line-height-heading);
+        text-align: left;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+
+        @include hover {
+            text-decoration: underline;
+        }
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 var(--space-2);
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    &__swap {
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__prices {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    &__price {
+        color: var(--color-price);
+        font-size: var(--font-size-card-title);
+        font-weight: var(--font-weight-black);
+        white-space: nowrap;
+    }
+
+    // „3 za cenu 2“ — dlouhý text by jinak roztáhl řádek přes displej
+    &__promotion {
+        max-width: var(--offer-row-text-max-width);
+        color: var(--color-price);
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-black);
+        text-align: right;
+    }
+
+    &__card {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-xs);
+        font-weight: var(--font-weight-bold);
+    }
+}
+
+// Položka přejde na jiné místo plynule, nová vklouzne a odebraná zmizí
+.trip-item-enter-active,
+.trip-item-move {
+    transition: opacity var(--duration-medium) var(--ease-out), transform var(--duration-medium) var(--ease-out);
+}
+
+.trip-item-enter-from {
+    opacity: 0;
+    transform: translateY(var(--enter-travel));
+}
+
+// Odebraná položka mizí hned — prolínat se s ostatními, které se už přisouvají, by jen rušilo
+.trip-item-leave-active {
+    display: none;
+}
+
+// ---------- Co v akci není ----------
+.trip-missing {
+    display: grid;
+    gap: var(--space-2);
+
+    @include below-md {
+        padding: var(--space-3);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: var(--font-size-card-title);
+    }
+
+    &__text {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    &__items {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: var(--shopping-row-min-height);
+        padding: var(--space-2) 0;
+        border-top: 1px solid var(--color-border);
+
+        &:first-child {
+            border-top: 0;
+        }
+    }
+
+    &__icon {
+        display: grid;
+        place-items: center;
+        color: var(--color-text-muted);
+
+        .department-icon {
+            width: var(--department-icon-size);
+            height: var(--department-icon-size);
+        }
+    }
+
+    &__name {
+        flex: 1 1 auto;
+        font-weight: var(--font-weight-bold);
+    }
+
+    &__elsewhere {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1);
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+}
+
+// Nepřihlášený: co přidá účet
+.trip-guest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-md);
+
+    &__text {
+        flex: 1 1 var(--trip-guest-text-min-width);
+        margin: 0;
+        font-weight: var(--font-weight-semibold);
+    }
+}
+
+// ---------- Jak to počítáme ----------
+.trip-how {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+
+    &__title {
+        margin: 0;
+        font-size: var(--font-size-lg);
+        font-weight: var(--font-weight-black);
+    }
+
+    &__items {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--trip-how-min-width)), 1fr));
+        gap: var(--space-3);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    &__item {
+        padding: var(--space-3);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+    }
+
+    &__item-title {
+        margin: 0 0 var(--space-1);
+        font-size: var(--font-size-md);
+    }
+
+    &__item-text,
+    &__note {
+        margin: 0;
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+}
+
+// ---------- Výměna výrobku ----------
+.trip-swap {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__hint {
+        margin: 0 0 var(--space-2);
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    &__option {
+        display: grid;
+        grid-template-columns: var(--trip-image-size) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--space-3);
+        width: 100%;
+        padding: var(--space-2);
+        background: none;
+        border: 0;
+        border-radius: var(--radius-md);
+        color: var(--color-text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        @include hover {
+            background: var(--color-bg);
+        }
+    }
+
+    &__image {
+        display: grid;
+        place-items: center;
+        width: var(--trip-image-size);
+        height: var(--trip-image-size);
+        padding: var(--space-1);
+        background: var(--color-logo-bg);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    &__body {
+        display: grid;
+        min-width: 0;
+    }
+
+    &__name {
+        font-weight: var(--font-weight-bold);
+        line-height: var(--line-height-heading);
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 var(--space-2);
+        color: var(--color-text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    &__price {
+        display: grid;
+        justify-items: end;
+        max-width: var(--offer-row-text-max-width);
+        color: var(--color-price);
+        font-weight: var(--font-weight-black);
+        text-align: right;
+    }
+
+    &__card {
+        color: var(--color-text-muted);
+        font-size: var(--font-size-xs);
+    }
+}
+
+@keyframes trip-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(calc(-1 * var(--space-2)));
+    }
+}
+
+// Obchod vyroste ze země
+@keyframes trip-shop-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--trip-shop-height));
+    }
+}
+
+@keyframes trip-cart-drive {
+    from {
+        left: calc(-1 * var(--trip-cart-size));
+    }
+
+    40% {
+        rotate: -4deg;
+    }
+
+    70% {
+        rotate: 3deg;
+    }
+}
+
+@keyframes trip-cart-drive-two {
+    from {
+        left: calc(-1 * var(--trip-cart-size));
+    }
+
+    20% {
+        rotate: -4deg;
+    }
+
+    40%,
+    55% {
+        left: 25%;
+        rotate: 0deg;
+    }
+
+    80% {
+        rotate: -4deg;
+    }
+}

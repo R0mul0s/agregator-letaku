@@ -26,7 +26,8 @@
         --page-hero-gutter-right: var(--space-4);
     }
 
-    > :not(.page-hero) {
+    // Okno (<dialog>) se umisťuje k displeji, odsazení stránky by ho posunulo ke straně (R204)
+    > :not(.page-hero, dialog) {
         margin-right: max(var(--page-hero-gutter-right), calc((100% - var(--content-max-width)) / 2 + var(--page-hero-gutter-right)));
         margin-left: max(var(--page-hero-gutter-left), calc((100% - var(--content-max-width)) / 2 + var(--page-hero-gutter-left)));
     }

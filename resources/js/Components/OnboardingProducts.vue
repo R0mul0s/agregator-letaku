@@ -146,11 +146,11 @@ function offersLabel(product) {
         <WatchAdd :products="products" :preview-url="urls.preview" @product="pickProduct" @own="pickOwn" />
         <p v-if="error" class="form-field__error" role="alert">{{ error }}</p>
 
-        <ul v-if="watchItems.length" class="onboarding-products__picked" :aria-label="t('onboarding.picked_label')">
-            <li v-for="item in watchItems" :key="item.id" class="onboarding-products__chip" :class="{ 'onboarding-products__chip--own': !item.productId }">
+        <ul v-if="watchItems.length" class="pick-chips" :aria-label="t('onboarding.picked_label')">
+            <li v-for="item in watchItems" :key="item.id" class="pick-chip" :class="{ 'pick-chip--own': !item.productId }">
                 {{ item.name }}
-                <button type="button" class="onboarding-products__chip-remove" :aria-label="t('onboarding.remove', { name: item.name })" @click="remove(item)">
-                    <svg class="onboarding-products__chip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                <button type="button" class="pick-chip__remove" :aria-label="t('onboarding.remove', { name: item.name })" @click="remove(item)">
+                    <svg class="pick-chip__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                 </button>
             </li>
         </ul>

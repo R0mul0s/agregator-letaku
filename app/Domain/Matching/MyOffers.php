@@ -185,7 +185,7 @@ final class MyOffers
             ->with(['offer' => fn ($query) => $query->withoutRaw()])
             ->get();
         foreach ($assignments as $assignment) {
-            if ($this->isAvailableTo($user, $assignment->offer) && $this->meetsMinDiscount($user, $assignment->offer)) {
+            if ($this->pricing->isAvailableTo($user, $assignment->offer) && $this->meetsMinDiscount($user, $assignment->offer)) {
                 $offersByProduct[$assignment->product_id][$assignment->offer_id] = $assignment->offer;
             }
         }
@@ -256,7 +256,7 @@ final class MyOffers
     {
         $available = array_values(array_filter(
             $matches,
-            fn (array $match): bool => $this->isAvailableTo($user, $match['offer']) && $this->meetsMinDiscount($user, $match['offer']),
+            fn (array $match): bool => $this->pricing->isAvailableTo($user, $match['offer']) && $this->meetsMinDiscount($user, $match['offer']),
         ));
         usort($available, fn (array $a, array $b): int => $this->sortKey($user, $a) <=> $this->sortKey($user, $b));
 
@@ -352,14 +352,5 @@ final class MyOffers
                     $query->orWhere(fn (Builder $query) => $this->preferences->whereFollowed($query, $chain));
                 }
             });
-    }
-
-    /**
-     * Je nabídka pro uživatele akcí? Akce jen s kartou bez karty není.
-     */
-    private function isAvailableTo(User $user, Offer $offer): bool
-    {
-        return $offer->offer_type !== OfferType::LoyaltyOnly
-            || ($offer->loyalty_program !== null && $user->hasLoyaltyProgram($offer->loyalty_program));
     }
 }

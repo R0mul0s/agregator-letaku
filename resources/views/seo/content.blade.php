@@ -14,7 +14,7 @@
     $offerPages = app(\App\Domain\Offers\OfferPages::class);
     $withLinks = in_array($component, ['Landing', 'Offers'], true);
 @endphp
-@if (in_array($component, ['Landing', 'Offers', 'Weekly', 'Contact', 'Legal', 'Auth/Login', 'Auth/Register'], true))
+@if (in_array($component, ['Landing', 'Offers', 'Weekly', 'ShoppingTrip', 'Contact', 'Legal', 'Auth/Login', 'Auth/Register'], true))
     <div class="seo-content" data-seo-content>
         <h1>{{ $seo['heading'] }}</h1>
 
@@ -79,6 +79,19 @@
                         <li><a href="{{ $item['url'] }}">{{ __('app.ui.weekly.archive_item', ['number' => $item['number'], 'year' => $item['year'], 'range' => $item['range']]) }}</a></li>
                     @endforeach
                 </ul>
+                @break
+
+            {{-- Kam na nákup (R204): co stránka umí a ukázkový nákup po obchodech --}}
+            @case('ShoppingTrip')
+                <p>{{ __('app.ui.trip.intro') }}</p>
+                @foreach ($props['plan']['stops'] ?? [] as $stop)
+                    @include('seo.offers', ['offers' => array_column($stop['items'], 'offer'), 'title' => __('app.seo.content.trip_stop', ['chain' => \App\Enums\Chain::from($stop['chain'])->label()])])
+                @endforeach
+                <h2>{{ __('app.ui.trip.how_title') }}</h2>
+                @foreach (__('app.ui.trip.how') as $item)
+                    <h3>{{ $item['title'] }}</h3>
+                    <p>{{ $item['text'] }}</p>
+                @endforeach
                 @break
 
             @case('Contact')

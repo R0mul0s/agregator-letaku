@@ -29,4 +29,7 @@ enum AnalyticsEvent: string
     // Průvodce prvním nastavením (R153), parametr `result` (finished = dokončený, dismissed = karta
     // „Dokončete nastavení“ zavřená)
     case CompleteOnboarding = 'onboarding_complete';
+    // Nákup z „Kam na nákup“ uložený do nákupního seznamu (R204), parametry `items` (kolik položek)
+    // a `stores` (kolik obchodů); první úpravu výběru měří prohlížeč (`shopping_trip_plan`)
+    case SaveShoppingTrip = 'shopping_trip_save';
 }
