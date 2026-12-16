@@ -146,6 +146,43 @@ it('akci staženou obchodem počítá jen do stažení a podezřelou cenu skonč
         ->and($history['weeks'][7]['low'])->toBeNull();
 });
 
+it('skončenou akci za zlomek ceny stejného zboží v obchodě nepočítá, skutečnou slevu ano (R201)', function (int $price, bool $counted): void {
+    butterOffer(Chain::Kaufland, 4000, '2026-10-05', '2026-10-25');
+    butterOffer(Chain::Kaufland, 4000, '2026-11-16', '2026-11-29');
+    butterOffer(Chain::Kaufland, 4000, '2026-12-14', '2026-12-20');
+    butterOffer(Chain::Kaufland, $price, '2026-11-02', '2026-11-08');
+
+    $history = app(ProductPriceHistory::class)->for($this->product->id);
+
+    expect($history['lowest']['price'])->toBe($counted ? $price * 4 : 16000)
+        ->and($history['weeks'][5]['low'] !== null)->toBe($counted);
+})->with([
+    'pod 40 % obvyklé akce' => [1590, false],
+    'přesně 40 %' => [1600, true],
+    'polovina' => [2000, true],
+]);
+
+it('zlomek ceny počítá, když platí dnes, je to jiné balení, nebo se nemá s čím porovnat (R201)', function (): void {
+    butterOffer(Chain::Kaufland, 4000, '2026-10-05', '2026-11-08');
+    butterOffer(Chain::Kaufland, 4000, '2026-11-16', '2026-11-29');
+    $cheap = butterOffer(Chain::Kaufland, 1500, '2026-12-14', '2026-12-20');
+    $lowest = fn (): int => app(ProductPriceHistory::class)->for($this->product->id)['lowest']['price'];
+
+    // Dnes platná je vidět ve výpisu
+    expect($lowest())->toBe(6000);
+
+    // Skončená včera: vyřadí se, ale ne v jiném balení
+    $cheap->update(['valid_to' => '2026-12-14']);
+    expect($lowest())->toBe(16000);
+    $cheap->update(['quantity' => 200]);
+    expect($lowest())->toBe(7500);
+
+    // Jen dvě akce stejného zboží
+    $cheap->update(['quantity' => 250]);
+    Offer::query()->where('valid_from', '2026-11-16')->delete();
+    expect($lowest())->toBe(6000);
+});
+
 it('bez dnes platné akce historii ukáže, jen bez dnešní ceny', function (): void {
     butterOffer(Chain::Kaufland, 3000, '2026-10-05', '2026-11-08');
 

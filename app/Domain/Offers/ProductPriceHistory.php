@@ -8,8 +8,9 @@
  * Zdrojem jsou akce, které jsme viděli (R10) — běžné ceny mimo akci neznáme. Porovnávají se akce
  * ve stejné jednotce jako v titulku a pruhu stránky (ProductOfferSummary); produkt, u kterého
  * většina akcí balení nemá nebo který je směs různého zboží po kusech, historii nemá. Skončené akce
- * s podezřelou cenou (PriceSpread — starší čtení balení, cizí zboží) a jen v pár prodejnách
- * (doprodej v jednom hypermarketu) se vynechají, dnes platné ne: ty jsou vidět ve výpisu.
+ * s podezřelou cenou (PriceSpread — starší čtení balení, cizí zboží; nebo zlomek ceny, za kterou
+ * obchod totéž zboží dává do akce jindy, R201) a jen v pár prodejnách (doprodej v jednom
+ * hypermarketu) se vynechají, dnes platné ne: ty jsou vidět ve výpisu.
  *
  * @author Roman Hlaváček
  *
@@ -20,6 +21,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Offers;
 
+use App\Domain\Matching\TextNormalizer;
 use App\Domain\Offers\Quality\PriceSpread;
 use App\Enums\Chain;
 use App\Enums\PackageUnit;
@@ -41,6 +43,7 @@ final class ProductPriceHistory
     public function __construct(
         private readonly ProductOfferSummary $summaries,
         private readonly LocalCalendar $calendar,
+        private readonly TextNormalizer $normalizer,
     ) {}
 
     /**
@@ -74,7 +77,9 @@ final class ProductPriceHistory
             return null;
         }
         // Dnes platná akce zůstane i s podezřelou cenou — je vidět ve výpisu i v titulku
-        $offers = $offers->filter(fn (stdClass $offer): bool => $offer->current || $spread?->isOutlier($offer->unit_price) !== true)->values();
+        $offers = $this->withoutImplausibleDrops($offers)
+            ->filter(fn (stdClass $offer): bool => $offer->current || $spread?->isOutlier($offer->unit_price) !== true)
+            ->values();
 
         $weeks = $this->weeks($offers, min($trackedSince), $today);
         $lows = array_values(array_filter(array_map(fn (array $week): ?int => $week['low']['price'] ?? null, $weeks)));
@@ -148,6 +153,28 @@ final class ProductPriceHistory
     private static function isLocal(int $storeCount): bool
     {
         return $storeCount > 0 && $storeCount < config()->integer('letaky.price_history.min_stores');
+    }
+
+    /**
+     * Bez skončených akcí za zlomek ceny, za kterou obchod stejné zboží (název a balení) dává do akce
+     * jindy — spíš chyba v datech obchodu než sleva (Heffron Cremoso za 79,90 místo 219,90 Kč, R201).
+     *
+     * @param  Collection<int, stdClass>  $offers
+     * @return Collection<int, stdClass>
+     */
+    private function withoutImplausibleDrops(Collection $offers): Collection
+    {
+        $minRatio = config()->float('letaky.price_history.same_item_min_ratio');
+        $minOffers = config()->integer('letaky.price_history.same_item_min_offers');
+
+        return $offers
+            ->groupBy(fn (stdClass $offer): string => implode('|', [$offer->chain, $offer->quantity, $offer->unit, $this->normalizer->normalize($offer->name)]))
+            ->flatMap(function (Collection $sameItem) use ($minRatio, $minOffers): Collection {
+                $lowestPlausible = $sameItem->count() < $minOffers ? 0.0 : $minRatio * (float) $sameItem->median('unit_price');
+
+                return $sameItem->filter(fn (stdClass $offer): bool => $offer->current || $offer->unit_price >= $lowestPlausible);
+            })
+            ->values();
     }
 
     /**

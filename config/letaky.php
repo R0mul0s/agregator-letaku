@@ -731,6 +731,11 @@ return [
         // Skončená akce v méně prodejnách se nepočítá — Globus doprodává v jednom hypermarketu
         // třeba vejce po 1 Kč jediný den, to není cena, kterou si šlo koupit
         'min_stores' => 4,
+        // Skončená akce levnější než tento podíl mediánu akcí stejného zboží (název a balení) v obchodě se
+        // nepočítá (R201). Skutečné slevy bývají nejhlouběji na 0,48 (chipsy za 29,90 místo 61,90 Kč)
+        'same_item_min_ratio' => 0.4,
+        // Posoudit jde až od tolika akcí stejného zboží — ze dvou se nepozná, která cena je chybná
+        'same_item_min_offers' => 3,
     ],
 
     /*
