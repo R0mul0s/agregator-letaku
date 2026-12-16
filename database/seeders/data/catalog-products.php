@@ -346,7 +346,7 @@ return [
         'category' => ['Úklid', 'Čištění']],
     ['name' => 'Papírové kapesníky', 'keywords' => 'kapesník', 'variant_keywords' => null, 'exclude_keywords' => null,
         'category' => ['Úklid', 'Papírové potřeby']],
-    ['name' => 'Kuchyňské utěrky', 'keywords' => 'utěrk', 'variant_keywords' => null, 'exclude_keywords' => 'kosmetick houbov víceúčel dezinfek f&f tesco.home go.cook interiér ostřikova',
+    ['name' => 'Kuchyňské utěrky', 'keywords' => 'utěrk', 'variant_keywords' => null, 'exclude_keywords' => 'kosmetick houbov víceúčel dezinfek f&f tesco.home go.cook interiér ostřikova mikrovlák prachov vlhčen vaflov zamlžení huggies mop',
         'category' => ['Úklid', 'Papírové potřeby']],
     ['name' => 'Pleny', 'keywords' => 'pleny|plenky|pampers|huggies', 'variant_keywords' => null, 'exclude_keywords' => 'ubrousk sáčky panenk',
         'category' => ['Dítě', 'Pleny a vlhčené ubrousky']],

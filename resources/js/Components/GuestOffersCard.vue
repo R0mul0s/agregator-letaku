@@ -14,9 +14,9 @@ import { computed } from 'vue';
 const t = useTranslations();
 const page = usePage();
 
-/** Body karty (pole v překladech, :chains = počet sledovaných obchodů ze sdílených chainInfo). */
+/** Body karty (pole v překladech, :chains = počet obchodů z patičky — chainInfo má i vypnuté, R206). */
 const points = computed(() => {
-    const chains = Object.keys(page.props.chainInfo ?? {}).length;
+    const chains = page.props.siteFooter.chains.length;
 
     return (page.props.translations?.offers_guest?.points ?? []).map((point) => point.replace(':chains', String(chains)));
 });

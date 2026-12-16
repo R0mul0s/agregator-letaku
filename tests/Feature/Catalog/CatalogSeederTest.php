@@ -108,5 +108,15 @@ it('pravidla produktů nechytají slova se stejným začátkem z drogerie a dom�
     'likér s náplní' => ['Likér', 'After Eight Hořká čokoláda s peprmintovou náplní', false],
     'vaječný likér' => ['Likér', 'Vaječný sen čokoláda 15% 0,5l', true],
     'dort s ořechy' => ['Ořechy', 'Marlenka Medový dort s vlašskými ořechy 800g', false],
+    // Historie cen papírových utěrek (R206): hadříky určovaly nejnižší cenu
+    'papírové utěrky' => ['Kuchyňské utěrky', 'Tento Finest Papírová utěrka 3-vrstvá 1 rolka', true],
+    'kuchyňské utěrky' => ['Kuchyňské utěrky', 'KUCHYŇSKÉ UTĚRKY WIPPY 2vrstvé', true],
+    'prachová utěrka' => ['Kuchyňské utěrky', 'Doma Prachová utěrka', false],
+    'utěrky z mikrovlákna' => ['Kuchyňské utěrky', 'UTĚRKY Z MIKROVLÁKNA SPONTEX', false],
+    'utěrka na okna' => ['Kuchyňské utěrky', 'UTĚRKA NA OKNA proti zamlžení skel, 34 x 31cm', false],
+    'vaflová utěrka' => ['Kuchyňské utěrky', 'PREGO HOME KUCHYŇSKÁ UTĚRKA VAFLOVÁ 3KS', false],
+    'vlhčené utěrky' => ['Kuchyňské utěrky', 'Vlhčené utěrky', false],
+    'dětské utěrky' => ['Kuchyňské utěrky', 'Huggies All Over Clean dětské utěrky 56 ks', false],
+    'mop s utěrkou' => ['Kuchyňské utěrky', 'Spontex Easy System Max+ mop + utěrka MF Window', false],
     'kytice lízátek' => ['Kytice a květiny', 'Chupa Chups Kytice lízátek (19 kusů)', false],
 ]);
